@@ -19,6 +19,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ### Removed
 - **The Icons toolbar.** The ribbon is now Magnolia's only toolbar, so **Toolbar Style** has gone from Preferences → Appearance. If you used the Icons toolbar, Magnolia shows the ribbon instead; double-click one of its tabs to fold it away to just the tabs.
+- **.avi video.** Magnolia no longer imports `.avi` files. It accepted them, but only Linux could ever play one — on Windows and macOS the web view they play through has no AVI support, so an imported recording sat there and said it couldn't be played. Rather than a format that works on one computer and not another, `.avi` is now declined on every system, with a note saying so; convert such a recording to `.mp4` and import that. A project that already holds an `.avi` keeps the document, its transcript and its codings, and saves as it always did.
 
 ### Fixed
 - **Undo can no longer empty a project.** Undo's history began before a project finished opening, so pressing Undo enough times, or once, straight after opening, stepped back past the opening to an empty project, which the next automatic save wrote over the file. Undo now starts afresh whenever a project is opened or created.

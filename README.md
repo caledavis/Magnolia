@@ -119,7 +119,7 @@ Of course, there are some features in Magnolia which the QDPX format does not su
 - Text: .txt, .md, .markdown, .pdf, .docx, .rtf, .odt (Magnolia converts .docx, .rtf, and .odt files to .pdf when they are imported)
 - Images: .jpg, .jpeg, .png, .gif, .webp, .tif, .tiff, .heic, .heif 
 - Audio: .wav, .mp3, .ogg, .flac, .m4a, .aac
-- Video: .mp4, .mov, .avi
+- Video: .mp4, .mov
 - Surveys: .csv, .xlsx
 
 ## No AI, no cloud, no subscription

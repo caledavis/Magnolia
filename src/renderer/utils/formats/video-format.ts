@@ -8,6 +8,6 @@ import type { FormatDef } from '../format-registry'
 export const videoFormat: FormatDef = {
   sourceType: 'video',
   label: 'Video Files',
-  extensions: ['mp4', 'mov', 'avi'],
+  extensions: ['mp4', 'mov'],
   parseDocument: () => null
 }

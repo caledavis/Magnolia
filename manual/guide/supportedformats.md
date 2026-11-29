@@ -4,7 +4,7 @@
 | ------ | --------------------------------------------------- |
 | Text   | `.txt .md .markdown .pdf .docx .rtf .odt`           |
 | Image  | `.jpg .jpeg .png .gif .webp .tif .tiff .heic .heif` |
-| Video  | `.mp4 .mov .avi`                                    |
+| Video  | `.mp4 .mov`                                         |
 | Audio  | `.wav .mp3 .ogg .flac .m4a .aac`                    |
 | Survey | `.csv .xlsx`                                        |
 

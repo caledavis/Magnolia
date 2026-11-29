@@ -29,7 +29,7 @@ const SYSTEM = '/usr/lib/x86_64-linux-gnu/gstreamer-1.0'
 if (process.platform !== 'linux' || !existsSync(SYSTEM)) process.exit(0)
 
 // What WebKit builds playback from, for the formats Magnolia imports (MP4,
-// MOV, M4A, AAC, AVI, WebM, MP3, WAV, Ogg, FLAC), by plugin file (libgst
+// MOV, M4A, AAC, WebM, MP3, WAV, Ogg, FLAC), by plugin file (libgst
 // <name>.so). Names differ between GStreamer versions (videoconvert and
 // videoscale became videoconvertscale in 1.22), so missing ones are skipped.
 const NEEDED = [
@@ -41,7 +41,7 @@ const NEEDED = [
   // Video: conversion, scaling, rotation, frame rate, and drawing (OpenGL).
   'videoconvert', 'videoscale', 'videoconvertscale', 'videofilter', 'videorate', 'opengl',
   // Containers and parsers.
-  'isomp4', 'matroska', 'avi', 'wavparse', 'ogg', 'id3demux', 'apetag', 'audioparsers', 'videoparsersbad',
+  'isomp4', 'matroska', 'wavparse', 'ogg', 'id3demux', 'apetag', 'audioparsers', 'videoparsersbad',
   // Decoders: FFmpeg (H.264, H.265, AAC, MPEG-4…), VP8/VP9, Opus, Vorbis, FLAC, MP3.
   'libav', 'vpx', 'opus', 'vorbis', 'flac', 'mpg123',
   // WebKit's stand-in sinks (fakevideosink, fakeaudiosink), and timestamps

@@ -329,7 +329,6 @@ fn mime_for(handle: &str) -> &'static str {
         "mp4" | "m4v" => "video/mp4",
         "mov" => "video/quicktime",
         "webm" => "video/webm",
-        "avi" => "video/x-msvideo",
         "mkv" => "video/x-matroska",
         "mp3" => "audio/mpeg",
         "m4a" => "audio/mp4",

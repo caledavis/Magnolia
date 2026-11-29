@@ -706,13 +706,13 @@ fn error_box(app: &AppHandle, title: &str, message: &str) {
 const SUPPORTED: &[&str] = &[
     "txt", "md", "markdown", "pdf", "docx", "rtf", "odt", "doc", "csv", "xlsx", "wav", "mp3",
     "ogg", "flac", "m4a", "aac", "jpg", "jpeg", "png", "gif", "webp", "tif", "tiff", "heic",
-    "heif", "mp4", "mov", "avi",
+    "heif", "mp4", "mov",
 ];
 const AUDIO: &[&str] = &["wav", "mp3", "ogg", "flac", "m4a", "aac"];
 const IMAGE: &[&str] = &["jpg", "jpeg", "png", "gif", "webp"];
 /// Accepted but decoded to PNG on import — not displayable everywhere.
 const DECODED_IMAGE: &[&str] = &["tif", "tiff", "heic", "heif"];
-const VIDEO: &[&str] = &["mp4", "mov", "avi"];
+const VIDEO: &[&str] = &["mp4", "mov"];
 
 fn audio_mime(ext: &str) -> &'static str {
     match ext {
@@ -739,7 +739,6 @@ fn image_mime(ext: &str) -> &'static str {
 fn video_mime(ext: &str) -> &'static str {
     match ext {
         "mov" => "video/quicktime",
-        "avi" => "video/x-msvideo",
         _ => "video/mp4",
     }
 }

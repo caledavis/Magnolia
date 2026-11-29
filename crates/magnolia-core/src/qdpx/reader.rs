@@ -46,6 +46,11 @@ const IMAGE_MIME: &[(&str, &str)] = &[
     ("gif", "image/gif"),
     ("webp", "image/webp"),
 ];
+/// `avi` is here although Magnolia no longer imports one: versions up to
+/// 2.2 did, so a project may hold one, and it keeps its document, its
+/// transcript and its codings, and is carried forward when the project is
+/// saved. It won't play — it never did outside Linux — and no new one can
+/// be imported.
 const VIDEO_MIME: &[(&str, &str)] = &[
     ("mp4", "video/mp4"),
     ("mov", "video/quicktime"),
