@@ -615,6 +615,10 @@ const api: MagnoliaAPI = {
   toggleMaximizeWindow: () => void current.toggleMaximize(),
   closeWindow: () => void current.close(),
   isWindowMaximized: () => current.isMaximized(),
+  isFullscreen: () => current.isFullscreen(),
+  toggleFullscreen: async () => {
+    await current.setFullscreen(!(await current.isFullscreen()))
+  },
   onWindowMaximizedChanged: (callback) => {
     let unlisten: (() => void) | null = null
     let disposed = false
@@ -719,6 +723,25 @@ document.addEventListener('click', (e) => {
 // clears the macOS traffic lights, and on macOS the panes in a window's
 // bottom corners, pop-outs included, follow its rounded corners.
 document.documentElement.setAttribute('data-platform', platform)
+// F11 toggles full screen, as it does in every Windows program. View →
+// Full Screen carries F11 as a menu accelerator, which is all macOS and
+// Linux need — but on Windows a key pressed inside the webview never
+// reaches the window that owns the menu, so the accelerator never fired
+// and F11 did nothing. Taken here instead, which also answers it in the
+// pop-out windows, where there is no menu to carry it. Not on Linux,
+// where the accelerator does fire and this would toggle twice; macOS has
+// its own full-screen key.
+if (platform === 'win32') {
+  window.addEventListener('keydown', (e) => {
+    // Plain F11 only: with a modifier it belongs to whatever else wants it.
+    if (e.key !== 'F11' || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return
+    e.preventDefault()
+    void (async () => {
+      await current.setFullscreen(!(await current.isFullscreen()))
+    })().catch(() => { /* window gone */ })
+  })
+}
+
 // …and whether the window is full screen, where macOS hides the traffic
 // lights and squares the window's corners, so neither needs room. Entering
 // or leaving full screen resizes the window.

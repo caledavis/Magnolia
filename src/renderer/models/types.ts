@@ -818,6 +818,10 @@ export interface MagnoliaAPI {
   toggleMaximizeWindow: () => void
   closeWindow: () => void
   isWindowMaximized: () => Promise<boolean>
+  /** Whether this window is full screen, and a toggle for it — what
+   *  View → Full Screen and F11 do (platform/tauri-api.ts). */
+  isFullscreen: () => Promise<boolean>
+  toggleFullscreen: () => Promise<void>
   onWindowMaximizedChanged: (callback: (isMax: boolean) => void) => () => void
   // Software update window (Sparkle-style; opened and driven by the backend)
   getUpdateView: () => Promise<UpdateView | null>
