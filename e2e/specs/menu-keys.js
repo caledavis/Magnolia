@@ -13,11 +13,12 @@
 // the menu, so the same dispatch has to do nothing: that is checked here
 // too, so this can't quietly start answering twice somewhere.
 //
-// Ctrl+S, Ctrl+O, Ctrl+I and Ctrl+Shift+S aren't pressed here: Open,
-// Import and Save As put up a native file dialog, which nothing in a test
-// can dismiss. Nor is Ctrl+Q, which would quit Magnolia before the harness
-// could report that the run finished. Their mapping is covered by
-// test/renderer/menu-keys.test.ts.
+// Ctrl+Q, Ctrl+I and Ctrl+O would quit Magnolia or put up a native file
+// dialog nothing can dismiss, so what they call is stood in for first and
+// the stand-in is what's counted. Ctrl+S and Ctrl+Shift+S are left to
+// test/renderer/menu-keys.test.ts for the mapping and to save-and-reopen
+// for the saving: the save goes through a queue rather than one call
+// worth standing in for.
 
 async function spec(t) {
   const docs = (await t.module('stores/document-store')).useDocumentStore
@@ -80,4 +81,43 @@ async function spec(t) {
     await t.until(() => !modal(), 4000, 100)
     t.check('Escape closes it again', !modal())
   }
+
+  // ── Ctrl+Q, Ctrl+I, Ctrl+O, against stand-ins ──
+  let quits = 0
+  let imports = 0
+  let opens = 0
+  window.api.quitApp = () => { quits++ }
+  window.api.importTextFile = async () => { imports++; return null }
+  window.api.pickProjectFile = async () => { opens++; return null }
+  const want = onWindows ? 1 : 0
+
+  document.body.focus()
+  press('q')
+  press('i')
+  press('o')
+  await t.sleep(500)
+  t.check(onWindows ? 'Ctrl+Q quits' : 'Ctrl+Q is left to the menu', quits === want, `${quits} calls`)
+  t.check('Ctrl+I imports', imports === want, `${imports} calls`)
+  t.check('Ctrl+O opens', opens === want, `${opens} calls`)
+
+  // Ctrl+I is italic in rich text, so Import stands down there — but only
+  // there: in a plain field it means nothing, so it still imports.
+  const field = document.createElement('input')
+  const rich = document.createElement('div')
+  rich.setAttribute('contenteditable', 'true')
+  document.body.append(field, rich)
+
+  field.focus()
+  press('i')
+  await t.sleep(300)
+  t.check('Ctrl+I still imports from a plain field', imports === want * 2, `${imports} calls`)
+
+  rich.focus()
+  press('i')
+  press('q')
+  await t.sleep(300)
+  t.check('Ctrl+I leaves rich text to its italic', imports === want * 2, `${imports} calls`)
+  t.check('…while Ctrl+Q still quits from rich text', quits === want * 2, `${quits} calls`)
+  field.remove()
+  rich.remove()
 }

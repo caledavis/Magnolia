@@ -33,17 +33,20 @@ export function useProjectShortcuts(
     // A note's editor keeps no native undo history (every keystroke is a
     // project edit — see CodedTextView), so undo there is project undo.
     const inNoteEditor = () => !!(document.activeElement as HTMLElement | null)?.closest?.('[data-note-editor]')
+    // Rich text, where Ctrl+I is italic — not a plain input or textarea.
+    const inRichText = () => (document.activeElement as HTMLElement | null)?.isContentEditable === true
     const handleKeydown = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return
       if (isWindows) {
         const action = menuActionForKey(e)
-        // Ctrl+I is italic while you're typing: a note's own editor stops
-        // the key before it reaches here (CodedTextView), but the
-        // Markdown editor behind code descriptions, project details,
-        // reports and map notes leaves it to bubble, so Import Document
-        // stands down in any text rather than putting a file dialog over
-        // what someone is writing.
-        if (action && !(action === 'import-document' && isTextInput())) {
+        // Ctrl+I is italic in rich text: a note's own editor stops the key
+        // before it reaches here (CodedTextView), but the Markdown editor
+        // behind code descriptions, project details, reports and map notes
+        // leaves it to bubble, so Import Document stands down there rather
+        // than putting a file dialog over what someone is writing. Only
+        // there: in a plain field — a search or filter box — Ctrl+I means
+        // nothing, so it still imports.
+        if (action && !(action === 'import-document' && inRichText())) {
           e.preventDefault()
           runMenuAction(action)
           return
