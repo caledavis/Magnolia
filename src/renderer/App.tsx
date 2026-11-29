@@ -153,6 +153,18 @@ async function flushProject(filePath: string): Promise<{ error?: string; lockedB
 }
 
 /** How often a failing save is retried. */
+/** Equal shares of a PanelGroup that add up to exactly 100, the last one
+ *  taking the remainder. react-resizable-panels warns and renormalises if
+ *  a group's defaultSizes don't total 100, and how many panes are in a
+ *  group changes with the View menu, so fixed sizes can only ever be right
+ *  for one combination. The proportions came out right either way (it
+ *  scales them), but the warning drowned out ones that matter. */
+function equalShares(count: number): number[] {
+  if (count < 1) return []
+  const each = Math.floor(100 / count)
+  return Array.from({ length: count }, (_, i) => (i === count - 1 ? 100 - each * (count - 1) : each))
+}
+
 const SAVE_RETRY_MS = 20_000
 
 function App() {
@@ -2251,10 +2263,12 @@ function App() {
                   const leftKey = `left-${panelVisibility.documents}-${panelVisibility.codes}`
                   const rh = { height: 1, background: 'var(--border-color)', cursor: 'row-resize' as const }
                   const panels: React.ReactNode[] = []
+                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes].filter(Boolean).length)
+                  let at = 0
                   if (panelVisibility.documents) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-d" style={rh} />)
                     panels.push(
-                      <Panel key="documents" defaultSize={35} minSize={15}>
+                      <Panel key="documents" defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('documents')}>
                           <DocumentBrowser
                             onSurveyImport={queueSurveyImport}
@@ -2270,7 +2284,7 @@ function App() {
                   if (panelVisibility.codes) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-c" style={rh} />)
                     panels.push(
-                      <Panel key="codes" defaultSize={35} minSize={15}>
+                      <Panel key="codes" defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(reportsToolActive || mergeActive)} style={{ height: '100%', opacity: (reportsToolActive || mergeActive) ? 0.62 : 1, pointerEvents: (reportsToolActive || mergeActive) ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : reportsToolActive ? t('app.noCodesInReport') : undefined} onMouseDown={() => setActivePanel('codes')}>
                           <CodeBrowser onNewCode={handleNewCode} onClose={() => closePanel('codes')} />
                         </div>
@@ -2310,10 +2324,12 @@ function App() {
                   const rightKey = `right-${panelVisibility.memos}-${panelVisibility.quotes}-${panelVisibility.analyses}`
                   const rh = { height: 1, background: 'var(--border-color)', cursor: 'row-resize' as const }
                   const panels: React.ReactNode[] = []
+                  const shares = equalShares([panelVisibility.memos, panelVisibility.quotes, panelVisibility.analyses].filter(Boolean).length)
+                  let at = 0
                   if (panelVisibility.memos) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-m" style={rh} />)
                     panels.push(
-                      <Panel key="memos" defaultSize={33} minSize={15}>
+                      <Panel key="memos" defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined}>
                           <MemosPane onClose={() => closePanel('memos')} />
                         </div>
@@ -2323,7 +2339,7 @@ function App() {
                   if (panelVisibility.quotes) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-qt" style={rh} />)
                     panels.push(
-                      <Panel key="quotes" defaultSize={33} minSize={15}>
+                      <Panel key="quotes" defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(queryBuilderActive || mergeActive)} style={{ height: '100%', opacity: (queryBuilderActive || mergeActive) ? 0.62 : 1, pointerEvents: (queryBuilderActive || mergeActive) ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : queryBuilderActive ? t('app.noQuotesInQuery') : undefined}>
                           <QuotesPane onClose={() => closePanel('quotes')} />
                         </div>
@@ -2333,7 +2349,7 @@ function App() {
                   if (panelVisibility.analyses) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-a" style={rh} />)
                     panels.push(
-                      <Panel key="analyses" defaultSize={34} minSize={15}>
+                      <Panel key="analyses" defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(queryBuilderActive || mergeActive)} style={{ height: '100%', opacity: (queryBuilderActive || mergeActive) ? 0.62 : 1, pointerEvents: (queryBuilderActive || mergeActive) ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : queryBuilderActive ? t('app.noAnalysesInQuery') : undefined}>
                           <SavedAnalyses
                             onOpen={openSavedAnalysis}

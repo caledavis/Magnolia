@@ -17,7 +17,10 @@
   const origWarn = console.warn
   console.warn = (...a) => {
     const s = a.map(String).join(' ')
-    if (/React|Maximum update depth|act\(/i.test(s)) log('ERROR console.warn: ' + s.slice(0, 400))
+    // "Invalid layout" is react-resizable-panels saying a PanelGroup's
+    // sizes don't add up to 100 (App.tsx equalShares): a real mistake, and
+    // one that only shows in the console, so let it fail the run.
+    if (/React|Maximum update depth|act\(|Invalid layout/i.test(s)) log('ERROR console.warn: ' + s.slice(0, 400))
     origWarn(...a)
   }
   addEventListener('error', (e) => log('ERROR ' + e.message))
