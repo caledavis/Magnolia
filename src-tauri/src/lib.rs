@@ -8,6 +8,7 @@ mod commands;
 mod i18n;
 #[cfg(target_os = "linux")]
 mod linux;
+mod logging;
 mod media;
 mod menu;
 mod print;
@@ -222,6 +223,9 @@ pub fn run() {
                 app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             }
             storage::init(app.handle());
+            // Before anything that might have something to report: until
+            // now log::warn! and friends go nowhere (logging.rs).
+            logging::init(&app.package_info().version.to_string());
             i18n::init_from_preferences(&storage::load_preferences());
             // AI apps on this computer may use Magnolia (Preferences → AI
             // Assistance): listen for them.

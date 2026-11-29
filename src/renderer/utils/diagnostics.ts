@@ -42,6 +42,7 @@ interface SystemInfo {
   osVersion: string | null
   webview: string | null
   projectFileBytes: number | null
+  logFile: string | null
 }
 
 const n = (x: number) => x.toLocaleString('en')
@@ -71,6 +72,9 @@ export async function buildDiagnostics(): Promise<string> {
       `${n(useCodeStore.getState().flatCodes().length)} codes, ${n(codings)} codings, ${n(useMemoStore.getState().memos.length)} memos, ` +
       `${n(useQueryStore.getState().savedQueries.length)} saved queries, ${n(project.savedAnalyses?.length ?? 0)} saved analyses; file ${size}`,
     `Open tabs: ${docs.openTabs.length}`,
+    // The backend's own log, which the renderer never sees: named so a bug
+    // report can ask for it.
+    `Log file: ${sys.logFile ?? 'unknown'}`,
     '',
     errors.length ? 'Recent errors (oldest first):' : 'Recent errors: none',
     ...errors.map((e) => `${e.at}  ${e.message}`)

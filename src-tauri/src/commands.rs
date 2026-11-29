@@ -1563,6 +1563,9 @@ pub fn diagnostics_info(app: AppHandle, file_path: Option<String>) -> Value {
         "osVersion": os_version(),
         "webview": tauri::webview_version().ok(),
         "projectFileBytes": project_bytes,
+        // Where the backend's own warnings and errors are (logging.rs), so
+        // a bug report can ask for the file rather than guess at a folder.
+        "logFile": crate::logging::path().to_string_lossy(),
     })
 }
 

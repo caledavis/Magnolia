@@ -884,6 +884,7 @@ export interface MagnoliaAPI {
    *  Information (utils/diagnostics.ts). */
   diagnosticsInfo: (filePath: string | null) => Promise<{
     appVersion: string; os: string; arch: string; osVersion: string | null; webview: string | null; projectFileBytes: number | null
+    logFile: string | null
   }>
   /** Ask a yes-or-no question in a native dialog; true for `okLabel`
    *  (default OK). Use this, not window.confirm, whose answer here is a
