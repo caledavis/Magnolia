@@ -143,7 +143,14 @@ pub fn html_to_pdf(
     PAGES.lock().unwrap().as_mut().map(|m| m.remove(&id));
     let pdf = result?;
     if opts.header_logo_svg.is_some() || opts.page_numbers {
-        return stamp::stamp(&pdf, opts).or(Ok(pdf));
+        // Rather than no PDF at all, one without the wordmark and page
+        // numbers — but say so: each platform's engine writes the PDF its
+        // own way, so a stamping failure is a difference between them and
+        // nothing in the export itself shows it.
+        return Ok(stamp::stamp(&pdf, opts).unwrap_or_else(|e| {
+            log::warn!("exported the PDF without its wordmark and page numbers: {e}");
+            pdf
+        }));
     }
     Ok(pdf)
 }

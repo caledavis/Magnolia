@@ -705,6 +705,14 @@ fn remembered_size(label: &str, min: (f64, f64)) -> Option<(f64, f64)> {
 
 /// Keep `w`'s size up to date as it changes (however it's resized:
 /// dragging, zooming or tiling), and on disk once it closes.
+///
+/// A maximised window's size is kept on macOS and not elsewhere. On
+/// Windows and Linux maximising is the real thing, which the plugin puts
+/// back at the next launch: what's wanted here is the size to restore
+/// *down* to, so a window maximised when it closed doesn't come back
+/// filling the screen with nothing smaller to return to. macOS reports a
+/// zoomed or tiled window as maximised as well, and those do need their
+/// size kept (see `window_state_plugin`).
 fn remember_size(w: &WebviewWindow) {
     let label = w.label().to_string();
     if !remembers(&label) {
@@ -717,6 +725,7 @@ fn remember_size(w: &WebviewWindow) {
                 || size.height == 0
                 || win.is_minimized().unwrap_or(false)
                 || win.is_fullscreen().unwrap_or(false)
+                || (!cfg!(target_os = "macos") && win.is_maximized().unwrap_or(false))
             {
                 return;
             }

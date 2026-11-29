@@ -542,9 +542,12 @@ fn create_project_copy_now(app: &AppHandle, data: SaveData) -> CmdResult<Value> 
     // The open project, which the copy is made beside.
     access::check_writable_project(&current)?;
     let dir = current.parent().map(Path::to_path_buf).unwrap_or_default();
+    // file_stem, not a trim of ".qdpx": the extension is any case on
+    // Windows and macOS, so "Study.QDPX" would otherwise have become
+    // "261129Cale Study.QDPX.qdpx".
     let base = current
-        .file_name()
-        .map(|n| n.to_string_lossy().trim_end_matches(".qdpx").to_string())
+        .file_stem()
+        .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let date = chrono::Local::now().format("%y%m%d").to_string();
     let safe: String = data

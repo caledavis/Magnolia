@@ -467,6 +467,13 @@ pub fn installing() -> bool {
 /// window's Destroyed handler, on the event loop: a deb or rpm install
 /// waits there for the password prompt, which froze every window —
 /// the "Installing…" one too — until it was answered.
+///
+/// On Windows the install never comes back: it hands the downloaded
+/// installer to Windows and ends this process there and then, so that the
+/// installer can replace a Magnolia that is no longer running (the new
+/// one is started again afterwards). Nothing after `install` runs, and
+/// neither does `RunEvent::Exit`, so whatever that would have tidied up
+/// is tidied up first.
 fn install_then(app: &AppHandle, finish: impl FnOnce(&AppHandle, Result<(), tauri_plugin_updater::Error>) + Send + 'static) {
     let Some(d) = DOWNLOADED.lock().unwrap().take() else {
         finish(app, Ok(()));
@@ -475,6 +482,9 @@ fn install_then(app: &AppHandle, finish: impl FnOnce(&AppHandle, Result<(), taur
     INSTALLING.store(true, Ordering::SeqCst);
     let app = app.clone();
     std::thread::spawn(move || {
+        // AI apps can't reach this Magnolia once it has gone, so don't
+        // leave them its address (as RunEvent::Exit does on quitting).
+        crate::mcp::stop_listening();
         let result = d.update.install(&d.bytes);
         let handle = app.clone();
         let ran = app.run_on_main_thread(move || {

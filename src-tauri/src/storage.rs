@@ -48,9 +48,11 @@ fn write_json(name: &str, v: &Value, pretty: bool) -> std::io::Result<()> {
 }
 
 /// Replace `path` with `bytes` all at once: write a temporary file beside
-/// it, flush it to disk, then rename it over. A crash or a full disk leaves
-/// the old file whole rather than half-written (and, for the preferences,
-/// the user's name — the project lock's identity — lost with it).
+/// it, flush it to disk, then move it over (`util::replace_file`, which
+/// waits out another program holding the file open on Windows). A crash or
+/// a full disk leaves the old file whole rather than half-written (and,
+/// for the preferences, the user's name — the project lock's identity —
+/// lost with it).
 fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -64,7 +66,7 @@ fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()>
         let mut f = std::fs::File::create(&tmp)?;
         f.write_all(bytes)?;
         f.sync_all()?;
-        std::fs::rename(&tmp, path)
+        magnolia_core::util::replace_file(&tmp, path)
     })();
     if result.is_err() {
         let _ = std::fs::remove_file(&tmp);

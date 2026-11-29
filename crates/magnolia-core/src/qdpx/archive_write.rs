@@ -1,9 +1,10 @@
 //! Atomic .qdpx writing.
 //!
 //! The archive streams into a sibling temp file which is fsynced and then
-//! renamed over the target. The rename is atomic on every platform, so a
-//! crash or quit mid-save can never leave a half-written project behind —
-//! worst case is a stray `.tmp` beside an intact original.
+//! renamed over the target (`util::replace_file`). The rename is atomic on
+//! every platform, so a crash or quit mid-save can never leave a
+//! half-written project behind — worst case is a stray `.tmp` beside an
+//! intact original.
 
 use std::fs::File;
 use std::io::{BufReader, BufWriter, Write};
@@ -151,7 +152,7 @@ impl AtomicZip {
             }
             file.sync_all()?;
             drop(file);
-            std::fs::rename(&self.tmp, &self.target)
+            crate::util::replace_file(&self.tmp, &self.target)
         })();
         if result.is_err() {
             let _ = std::fs::remove_file(&self.tmp);

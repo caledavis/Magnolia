@@ -6,8 +6,43 @@
 //! renderer adds therefore round-trip untouched. These helpers give that
 //! dynamic model JavaScript-like semantics (truthiness, `parseInt`, number
 //! formatting) where the on-disk format depends on them.
+//!
+//! `replace_file` is here too: both crates write files whole and move them
+//! into place.
 
 use serde_json::{Map, Value};
+use std::path::Path;
+
+/// Move `tmp` onto `target`, replacing whatever is there: the last step of
+/// writing a file whole, so a crash or a full disk leaves the old file
+/// intact rather than half of a new one.
+///
+/// On Windows the move fails outright while any other program has the
+/// target open — a virus scanner reading it, a sync client (OneDrive,
+/// Dropbox) uploading it, Explorer showing a preview — and each of those
+/// lets go again within moments. A save mustn't be lost to one, so there
+/// the move is retried for up to half a second. Everywhere else a rename
+/// over an open file always succeeds, so it is done once.
+pub fn replace_file(tmp: &Path, target: &Path) -> std::io::Result<()> {
+    // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION:
+    // "someone else has it open just now". Any other error is the answer.
+    const BUSY: [i32; 3] = [5, 32, 33];
+    const TRIES: u32 = 10;
+    const WAIT: std::time::Duration = std::time::Duration::from_millis(50);
+    for attempt in 1..=TRIES {
+        match std::fs::rename(tmp, target) {
+            Ok(()) => return Ok(()),
+            Err(e) => {
+                let busy = cfg!(windows) && e.raw_os_error().is_some_and(|n| BUSY.contains(&n));
+                if !busy || attempt == TRIES {
+                    return Err(e);
+                }
+                std::thread::sleep(WAIT);
+            }
+        }
+    }
+    unreachable!("the last attempt returns")
+}
 
 pub type Obj = Map<String, Value>;
 
