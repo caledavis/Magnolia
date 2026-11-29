@@ -591,13 +591,25 @@ git checkout package.json package-lock.json src-tauri/Cargo.toml
      install hands the installer to Windows and ends Magnolia there and
      then, so that the installer can replace a Magnolia which is no longer
      running (`updater::install_then`); every window still open goes with
-     it. That is expected. Anything *left behind* afterwards is not: no
-     stray window, and no `mcp.json` in `%APPDATA%\Magnolia` if AI
-     Assistance was on (Magnolia removes it as it goes).
-   - Reinstall 2.0.0 and check that closing the window at "Ready to
-     Install" and then quitting installs on quit — and that the project is
-     saved first: edit something, don't save, then quit.
-   - Preferences and the recent list are the ones from before the update.
+     it. That is expected; a stray window left behind is not.
+   - Cancel is hard to reach: over localhost a 22 MB download finishes in
+     well under the time it takes to click. Serve it through a
+     rate-limited server (~5 MB/s) for that step, or treat it as untested
+     rather than passed.
+5. Reinstall 2.0.0 and check the **install-on-quit** path: Install Update,
+   let it reach "Ready to Install", close the update window without
+   installing, then quit. Magnolia installs as it goes and **stays
+   closed**. Check too that the project is saved first: edit something,
+   don't save, then quit.
+
+   This is also the only run that shows whether Magnolia tidies up before
+   it goes — turn on Preferences → AI Assistance first, note the port in
+   `%APPDATA%\Magnolia\mcp.json`, and it should be **gone** afterwards
+   (`install_then` removes it, since `RunEvent::Exit` never runs here).
+   Don't look for that after Install and Relaunch: the relaunched app
+   writes a fresh `mcp.json` of its own, so a stale one would be
+   overwritten either way and the check proves nothing.
+6. Preferences and the recent list are the ones from before the update.
 
 **Electron 1.x → Tauri (`latest.yml`)**
 
