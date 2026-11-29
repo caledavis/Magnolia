@@ -330,8 +330,23 @@ pub async fn missing_files(paths: Vec<String>) -> CmdResult<Vec<String>> {
 /// Only project files are looked for (they're all a comparison can open),
 /// so a page can't use this to find out whether any other file exists.
 /// Anything else counts as missing.
+///
+/// The paths come out of the open project (a saved analysis names each
+/// coder's file) and this runs on its own, whenever that list is shown or
+/// the window is focused — nobody asked for it. So a path off this
+/// computer is left alone unless the user has chosen that file here: on
+/// Windows merely asking whether `\\host\share\Theirs.qdpx` exists
+/// connects to `host` and authenticates to it, and a project someone
+/// shared could name any host (access::is_local). One of those is
+/// reported as present, so no warning is shown about it.
 fn is_missing_project(path: &str) -> bool {
-    access::check_project(path).is_err() || !Path::new(path).is_file()
+    if access::check_project(path).is_err() {
+        return true;
+    }
+    if !access::is_local(path) && !access::is_granted(path) {
+        return false;
+    }
+    !Path::new(path).is_file()
 }
 
 /// Load a second .qdpx for comparison without touching the active project.
@@ -1507,6 +1522,16 @@ mod dialog_tests {
         assert!(super::is_missing_project(d.path().join("Gone.qdpx").to_str().unwrap()));
         // Not a project: never looked at, so it says nothing about the file.
         assert!(super::is_missing_project(other.to_str().unwrap()));
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn a_project_on_another_computer_is_not_looked_for() {
+        // Never looked for, so never reported missing: looking would
+        // authenticate this user to `host` (access::is_local).
+        assert!(!super::is_missing_project(r"\\host\share\Theirs.qdpx"));
+        // Still only project files.
+        assert!(super::is_missing_project(r"\\host\share\secrets.txt"));
     }
 
     #[test]

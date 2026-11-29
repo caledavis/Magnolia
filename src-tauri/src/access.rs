@@ -19,6 +19,9 @@
 //!   projects, merging and checking locks: saved Inter-coder Agreement
 //!   analyses keep their projects' paths in the project, from earlier
 //!   sessions. A .qdpx yields only project data, never other files.
+//! - Such a path came out of a project rather than from the user, so on
+//!   Windows it is checked against this computer (`is_local`) before
+//!   anything looks for the file: see that function.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -29,7 +32,16 @@ static WRITABLE: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(|| Mutex::new
 
 /// One spelling per file: resolved if it exists (so `a/../b` and links
 /// match), as given if it doesn't yet (a project about to be created).
+///
+/// Resolving means opening the file, which for a path off this computer
+/// means connecting to another computer and authenticating to it — the
+/// very thing `is_local` is here to avoid, and this is asked about paths
+/// the page sends. One of those is taken as it is written instead, so it
+/// matches only the spelling that was granted and nothing is looked up.
 fn key(path: &Path) -> PathBuf {
+    if !is_local(path) {
+        return path.to_path_buf();
+    }
     std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
@@ -68,6 +80,56 @@ fn is_writable_project(path: &Path) -> bool {
     is_project(path) && holds(&WRITABLE, path)
 }
 
+/// Whether the path names a file on a disk of this computer.
+///
+/// On Windows `\\host\share\Study.qdpx` is a perfectly good path, and
+/// merely asking whether it exists makes Windows connect to `host` and
+/// authenticate to it — handing a stranger's server the user's name and a
+/// password hash. `\\.\pipe\…` isn't a file at all. Paths the user chose
+/// (a share they opened in a dialog) are theirs to use; paths that came
+/// out of a project's own contents are not followed off this computer.
+/// Everywhere but Windows there is no such path, so every path is local.
+///
+/// A drive letter counts as local even when it's a mapped network drive:
+/// the user mapped it and is already connected to that server, so a path
+/// can't name a server of its own choosing that way.
+pub fn is_local(path: impl AsRef<Path>) -> bool {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        if let Some(Component::Prefix(prefix)) = path.as_ref().components().next() {
+            return matches!(prefix.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_));
+        }
+        // No prefix: relative, or rooted on the current drive.
+        true
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        true
+    }
+}
+
+/// A path Windows resolves to something that isn't a file on a disk: a
+/// named pipe or a device (`\\.\…`, `\\?\pipe\…`). No project is
+/// there, and opening one can block on whatever is at the other end.
+fn is_device(path: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        matches!(
+            path.components().next(),
+            Some(Component::Prefix(p))
+                if matches!(p.kind(), Prefix::DeviceNS(_) | Prefix::Verbatim(_))
+        )
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        false
+    }
+}
+
 /// A project file, by its extension.
 pub fn is_project(path: impl AsRef<Path>) -> bool {
     path.as_ref()
@@ -97,7 +159,11 @@ pub fn check_writable_project(path: impl AsRef<Path>) -> Result<(), String> {
 /// A project file, for reading.
 pub fn check_project(path: impl AsRef<Path>) -> Result<(), String> {
     let path = path.as_ref();
-    if is_project(path) { Ok(()) } else { Err(refused(path)) }
+    if is_project(path) && !is_device(path) {
+        Ok(())
+    } else {
+        Err(refused(path))
+    }
 }
 
 #[cfg(test)]
@@ -158,6 +224,33 @@ mod tests {
         std::fs::create_dir(d.path().join("sub")).unwrap();
         assert!(check_writable_project(d.path().join("sub/../Mine.qdpx")).is_ok());
         assert!(is_granted(&mine));
+    }
+
+    #[test]
+    #[cfg(windows)]
+    fn paths_off_this_computer_are_told_apart() {
+        assert!(is_local(r"C:\Users\me\Study.qdpx"));
+        assert!(is_local(r"\\?\C:\Users\me\Study.qdpx"));
+        assert!(is_local("Study.qdpx"));
+        assert!(is_local(r"\Projects\Study.qdpx"));
+        // A share: looking for it would authenticate to `host`.
+        assert!(!is_local(r"\\host\share\Study.qdpx"));
+        assert!(!is_local(r"\\?\UNC\host\share\Study.qdpx"));
+        // Not a file on a disk at all, and never a project: refused.
+        assert!(check_project(r"\\.\pipe\Study.qdpx").is_err());
+        assert!(check_project(r"\\?\pipe\Study.qdpx").is_err());
+        // A share is still a project file; whether it is looked for is the
+        // caller's call (commands::is_missing_project).
+        assert!(check_project(r"\\host\share\Study.qdpx").is_ok());
+        // Asking about one never resolves it (which would connect to
+        // `host`): it is matched as written, and only as written. Its own
+        // name, since what's granted is granted for the whole test run.
+        let share = r"\\host\share\Chosen by the user.qdpx";
+        assert!(!is_granted(share));
+        grant_project(share);
+        assert!(is_granted(share));
+        assert!(check_writable_project(share).is_ok());
+        assert!(!is_granted(r"\\host\share\sub\..\Chosen by the user.qdpx"));
     }
 
     #[test]
