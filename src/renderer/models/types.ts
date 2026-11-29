@@ -813,6 +813,10 @@ export interface MagnoliaAPI {
   exportCsv: (content: string, defaultName: string) => Promise<string | null>
   exportSvg: (content: string, defaultName: string) => Promise<string | null>
   focusWindow: () => void
+  /** Quit, as File → Quit does: the project is saved and memo windows are
+   *  asked about first. Needed because Windows never delivers the menu's
+   *  own Ctrl+Q (utils/menu-keys.ts). */
+  quitApp: () => void
   // Custom window controls (Windows/Linux frameless main window)
   minimizeWindow: () => void
   toggleMaximizeWindow: () => void

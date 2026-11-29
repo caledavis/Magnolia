@@ -1321,6 +1321,20 @@ pub async fn drain_queued_events(
     Ok(windows::drain_queued(&app, window.label(), &event))
 }
 
+/// Quit, as the File menu's Quit item does: the project is saved and open
+/// memo windows are asked about first (`windows::quit`).
+///
+/// Only Windows asks for this. There the menu's Ctrl+Q never fires — a key
+/// pressed inside the webview doesn't reach the window that owns the menu —
+/// so the page answers the key itself and comes here
+/// (utils/menu-keys.ts). macOS and Linux deliver their own accelerator to
+/// the menu item, which calls the same thing.
+#[tauri::command]
+pub async fn quit_app(app: AppHandle) -> CmdResult<()> {
+    windows::quit(&app);
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn focus_main_window(app: AppHandle) -> CmdResult<()> {
     if let Some(w) = app.get_webview_window(MAIN) {

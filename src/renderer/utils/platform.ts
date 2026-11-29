@@ -8,6 +8,12 @@ import { t } from '../i18n'
  */
 export const isMac = window.api?.platform === 'darwin'
 
+/** True on Windows, where the menu's own accelerators never fire: a key
+ *  pressed inside the webview doesn't reach the window that owns the menu.
+ *  The page has to answer those keys itself (app/keyboard-shortcuts.ts,
+ *  and F11 in platform/tauri-api.ts). */
+export const isWindows = window.api?.platform === 'win32'
+
 /** OS-appropriate "Cmd/Ctrl+<key>" label, e.g. modKey(5) → "⌘5" on macOS,
  *  "Ctrl+5" elsewhere. */
 export function modKey(key: string | number): string {

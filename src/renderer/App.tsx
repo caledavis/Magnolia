@@ -1740,6 +1740,11 @@ function App() {
         case 'new-code':
           handleNewCode()
           break
+        // Windows only: its menu's Ctrl+Q never reaches the page, so the
+        // key is answered there and quits the same way the item does.
+        case 'quit':
+          window.api.quitApp()
+          break
         case 'new-doc-folder':
           documentStore.addFolder(t('documents.defaultFolderName'))
           break
@@ -1818,10 +1823,16 @@ function App() {
   })
   useEffect(() => window.api.onMenuAction((action) => menuActionRef.current(action)), [])
 
-  useProjectShortcuts(activePanelRef, useCallback(() => {
-    setQueryResultsClosed(false)
-    setShowFindDialog(true)
-  }, []))
+  useProjectShortcuts(
+    activePanelRef,
+    useCallback(() => {
+      setQueryResultsClosed(false)
+      setShowFindDialog(true)
+    }, []),
+    // On Windows the menu's accelerators never reach the page, so the
+    // shortcuts run the same actions the menu items send.
+    useCallback((action: string) => menuActionRef.current(action), [])
+  )
 
   // Update window title with project file name and dirty indicator
   useEffect(() => {

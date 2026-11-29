@@ -182,6 +182,7 @@ pub fn run() {
             commands::drain_queued_events,
             commands::raise_other_windows,
             commands::focus_main_window,
+            commands::quit_app,
             commands::update_panel_visibility,
             commands::flush_complete,
             commands::flush_heartbeat,

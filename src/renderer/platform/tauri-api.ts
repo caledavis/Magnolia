@@ -609,6 +609,7 @@ const api: MagnoliaAPI = {
   exportCsv: (content, defaultName) => invoke('export_csv', { content, defaultName }),
   exportSvg: (content, defaultName) => invoke('export_svg', { content, defaultName }),
   focusWindow: () => void invoke('raise_other_windows'),
+  quitApp: () => void invoke('quit_app'),
 
   // Custom window controls (Windows/Linux frameless windows)
   minimizeWindow: () => void current.minimize(),

@@ -2,16 +2,24 @@
  * The main window's project-level keyboard shortcuts.
  */
 import { useEffect } from 'react'
-import { isMac } from '../utils/platform'
+import { isMac, isWindows } from '../utils/platform'
 import { useDocumentStore } from '../stores/document-store'
 import { useUndoStore } from '../stores/undo-store'
 import { isLetterKey } from '../utils/keys'
+import { menuActionForKey } from '../utils/menu-keys'
 import { projectUndo } from '../utils/edit-undo'
 
 /** Cmd/Ctrl shortcuts that act on the project rather than on text: switch
  *  tabs, select every document or code (in the pane `activePanelRef`
- *  names), project undo and redo, and Find (`openFind`). */
-export function useProjectShortcuts(activePanelRef: { readonly current: string | null }, openFind: () => void): void {
+ *  names), project undo and redo, and Find (`openFind`). On Windows it
+ *  also answers the menu's accelerators, which the menu itself can't
+ *  (`menuActionForKey`), running them through `runMenuAction` as though
+ *  the item had been chosen. */
+export function useProjectShortcuts(
+  activePanelRef: { readonly current: string | null },
+  openFind: () => void,
+  runMenuAction: (action: string) => void
+): void {
   // Custom keyboard shortcuts for project-level operations.
   // Native text undo/redo/selectAll is handled by the menu's predefined items.
   // When no text input is focused, these shortcuts trigger project-level actions instead.
@@ -27,6 +35,20 @@ export function useProjectShortcuts(activePanelRef: { readonly current: string |
     const inNoteEditor = () => !!(document.activeElement as HTMLElement | null)?.closest?.('[data-note-editor]')
     const handleKeydown = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return
+      if (isWindows) {
+        const action = menuActionForKey(e)
+        // Ctrl+I is italic while you're typing: a note's own editor stops
+        // the key before it reaches here (CodedTextView), but the
+        // Markdown editor behind code descriptions, project details,
+        // reports and map notes leaves it to bubble, so Import Document
+        // stands down in any text rather than putting a file dialog over
+        // what someone is writing.
+        if (action && !(action === 'import-document' && isTextInput())) {
+          e.preventDefault()
+          runMenuAction(action)
+          return
+        }
+      }
       // The other standard pair for switching tabs (the View menu has
       // Ctrl+Tab / Ctrl+Shift+Tab): Cmd+Shift+] / [ on macOS, as in
       // Safari and Finder; Ctrl+PageDown / PageUp elsewhere.
@@ -81,5 +103,5 @@ export function useProjectShortcuts(activePanelRef: { readonly current: string |
       window.removeEventListener('keydown', handleKeydown)
       window.removeEventListener('magnolia-project-undo', onProjectUndo)
     }
-  }, [activePanelRef, openFind])
+  }, [activePanelRef, openFind, runMenuAction])
 }
