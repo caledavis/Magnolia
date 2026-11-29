@@ -539,6 +539,86 @@ Back up `~/.config/Magnolia` (shared by the Electron and Tauri builds)
 before testing and restore it afterwards. The Tauri tests add
 `magnolia-update-state.json` there, which holds Skip This Version.
 
+### On Windows
+
+Needs a Windows PC (or VM) set up as "Building for Windows" describes, with
+the signing key and its password exported. The steps above carry over with
+these changes; run the commands in PowerShell.
+
+**Build the two versions** — only the installer is needed:
+```powershell
+npm version 2.0.0 --no-git-tag-version
+npm run tauri build -- --bundles nsis
+node scripts/release.mjs collect win
+mkdir $HOME\update-test; mv release $HOME\update-test\2.0.0
+
+npm version 2.0.1 --no-git-tag-version     # throwaway; don't commit it
+npm run tauri build -- --bundles nsis
+node scripts/release.mjs collect win
+mv release $HOME\update-test\2.0.1
+"Test release notes — **markdown** works." > $HOME\update-test\notes.md
+git checkout package.json package-lock.json src-tauri/Cargo.toml
+```
+
+**Tauri → Tauri (`latest.json`)**
+
+1. Install 2.0.0: run `$HOME\update-test\2.0.0\Magnolia-win-x64.exe`. It
+   installs per user, into `%LOCALAPPDATA%\Magnolia`, with no UAC prompt.
+   Windows builds are unsigned, so SmartScreen may ask first — "More info"
+   → "Run anyway". The updater's own install doesn't ask: it runs an
+   installer it wrote itself, which carries no download mark.
+2. Write the 2.0.1 manifest with local download links, and serve it
+   (`manifests` writes `latest.yml` beside `latest.json` whenever the
+   Windows installer is among the assets — that one is for 1.x):
+   ```powershell
+   node scripts/release.mjs manifests 2.0.1 $HOME\update-test\2.0.1 $HOME\update-test\notes.md --base-url http://localhost:8000/
+   python -m http.server 8000 -d $HOME\update-test\2.0.1
+   ```
+3. Launch 2.0.0 pointed at it, in another PowerShell window (quit Magnolia
+   first):
+   ```powershell
+   $env:MAGNOLIA_UPDATE_ENDPOINT = "http://localhost:8000/latest.json"
+   & "$env:LOCALAPPDATA\Magnolia\magnolia.exe"
+   ```
+4. Check the same run of things as on macOS: the prompt appears with the
+   notes; Remind Me Later; Skip This Version (then Help → Check for
+   Updates… still offers it); Install Update → progress → Cancel; Install
+   Update again → Install and Relaunch. Then, on Windows in particular:
+   - The NSIS installer runs in passive mode: a progress window appears,
+     Magnolia closes, and the new version opens by itself. Help → About
+     says 2.0.1.
+   - **"Installing…" vanishes rather than closing.** On Windows the
+     install hands the installer to Windows and ends Magnolia there and
+     then, so that the installer can replace a Magnolia which is no longer
+     running (`updater::install_then`); every window still open goes with
+     it. That is expected. Anything *left behind* afterwards is not: no
+     stray window, and no `mcp.json` in `%APPDATA%\Magnolia` if AI
+     Assistance was on (Magnolia removes it as it goes).
+   - Reinstall 2.0.0 and check that closing the window at "Ready to
+     Install" and then quitting installs on quit — and that the project is
+     saved first: edit something, don't save, then quit.
+   - Preferences and the recent list are the ones from before the update.
+
+**Electron 1.x → Tauri (`latest.yml`)**
+
+The same shape as the Linux AppImage rehearsal: install 1.9.0 from its
+GitHub release, write `app-update.yml` (`provider: generic`, `url:
+http://localhost:8000/`, `updaterCacheDirName: magnolia-updater`) into the
+`resources` folder beside its `app.asar`, serve the 2.0.0 manifests, and
+let it update itself. Nothing is signed on Windows, so there is no
+re-signing step. Check that the Tauri 2.0.0 opens afterwards, that
+preferences and recent projects are still there (both builds keep them in
+`%APPDATA%\Magnolia`), and that the Start-menu shortcut points at the new
+app. The two builds install into different folders, so 1.x's entry stays
+in "Installed apps" until the user removes it — the known behaviour the
+first Tauri release's notes warn about.
+
+Back up `%APPDATA%\Magnolia` before testing and restore it afterwards,
+since every run reads and writes it. The Tauri tests add
+`magnolia-update-state.json` there, which holds Skip This Version. When
+done, uninstall from "Installed apps" (or
+`%LOCALAPPDATA%\Magnolia\uninstall.exe`) and install the real release.
+
 ---
 
 ## Skipping a platform

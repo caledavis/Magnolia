@@ -90,6 +90,13 @@ function runInApp(name, script, project, dataDir) {
   })
 }
 
+/** Remove a spec's folder. Windows refuses while the app it just ran
+ *  still has a file open — its handles go moments after it exits — so the
+ *  removal is retried rather than failing the run. */
+function removeTree(dir) {
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+}
+
 /** A fresh project folder: a copy of `from`, and settings of its own. */
 function workspace(from, fileName = 'Project.qdpx') {
   const dir = mkdtempSync(join(tmpdir(), 'magnolia-e2e-'))
@@ -149,7 +156,7 @@ async function main() {
         copyFileSync(ws.project, out)
         console.log(`wrote ${out}`)
       }
-      rmSync(ws.dir, { recursive: true, force: true })
+      removeTree(ws.dir)
       return allOk
     }
     if (!existsSync(FIXTURE)) throw new Error(perf ? 'no large project: run `node e2e/run.mjs --make-large`' : 'no sample project: run `node e2e/run.mjs --make-fixture`')
@@ -171,7 +178,7 @@ async function main() {
         const okAfter = report(`${name} (reopened)`, await runInApp(`${name}.after`, withHarness(readFileSync(after, 'utf8')), ws.project, ws.data))
         allOk = allOk && okAfter
       }
-      rmSync(ws.dir, { recursive: true, force: true })
+      removeTree(ws.dir)
     }
   } finally {
     stop()
