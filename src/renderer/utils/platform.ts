@@ -15,10 +15,14 @@ export function modKey(key: string | number): string {
 }
 
 /** Whether a click or marquee adds to the selection rather than replacing
- *  it: Option or Command on a Mac, as in the Finder; Shift elsewhere too,
- *  because Xfce, Cinnamon and MATE keep Alt-drag for moving windows. */
-export function addsToSelection(e: { altKey: boolean; metaKey: boolean; shiftKey: boolean }): boolean {
-  return e.altKey || e.metaKey || (!isMac && e.shiftKey)
+ *  it: Option or Command on a Mac, as in the Finder; Shift or Control
+ *  elsewhere too — Shift because Xfce, Cinnamon and MATE keep Alt-drag for
+ *  moving windows, and Control because that is how Windows and Linux file
+ *  managers do it, and how the documents and codes lists already do
+ *  (DocumentBrowser, CodeBrowser). Control is not an adding click on a
+ *  Mac, where it is the secondary click. */
+export function addsToSelection(e: { altKey: boolean; ctrlKey?: boolean; metaKey: boolean; shiftKey: boolean }): boolean {
+  return e.altKey || e.metaKey || (!isMac && (e.shiftKey || !!e.ctrlKey))
 }
 
 /** How to click to select several, in the interface language. */
