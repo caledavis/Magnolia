@@ -89,26 +89,43 @@ You can see the suggestions in two ways: `Focused`, one at a time; or, `List`, a
 
 1. Move to it with `↑` and `↓`, or click it;
 2. Read the passage and the app's reason (in `List` view, press `Space` to open it); and,
-3. Click `Approve` (or press `R`); or, `Reject` (or press `E`).
+3. Click `Approve` (or press `W`); or, `Reject` (or press `Q`).
 
 `Approve All` and `Reject All` decide every suggestion at once.
+
+::: info
+`Q` and `W` are the two keys at the left of the top row of letters. On a keyboard that isn't QWERTY, the same two keys are used, whatever letters they show: `A` and `Z` on a French keyboard, for example.
+:::
 
 | Key | What it does |
 | --- | --- |
 | `↑` `↓` | Move to the previous or next suggestion. |
-| `R` or `Enter` | Approve it. |
-| `E` or `Delete` | Reject it. |
+| `W` or `Enter` | Approve it. |
+| `Q` or `Delete` | Reject it. |
 | `→` | Open a coding in its document. |
 | `Space` | Open or close a suggestion (`List` view). |
 
 ## Deciding in the document
 
-To see a coding in context, click it, or press `→`. Its document opens with the passage highlighted, and a bar at the bottom shows the code. Click `Approve` (`R`) or `Reject` (`E`), and you are taken back to the AI Assistance tool, where you left off. Click `Back to Review` (or press `←`) to go back without deciding.
+To see a coding in context, click it, or press `→`. Its document opens with the passage highlighted, and a bar at the bottom shows the code. Click `Approve` (`W`) or `Reject` (`Q`), and you are taken back to the AI Assistance tool, where you left off. Click `Back to Review` (or press `←`) to go back without deciding.
 
 <figure>
      <img src="./images/AiInDocument.png" alt="A suggested coding highlighted in its document, with the Approve and Reject bar.">
      <figcaption>A suggested coding, in its document.</figcaption>
 </figure>
+
+## Codings made with AI Assistance
+
+When you approve a coding, Magnolia records it as made by a coder named after you and the app that suggested it, such as `Dr Jane Smith (AI: Claude Desktop)`. Your name is the one in `Preferences` → `General` → `Your Name`. Other programs that open the project see the same coder, so the project shows who made each coding, and with what.
+
+In the document, a sparkle beside the code's name shows a coding made with AI Assistance. Hover over the name to see `Coded with AI Assistance`.
+
+<figure>
+     <img src="./images/AiCoded.png" alt="A coding made with AI Assistance, with a sparkle beside its code's name in the margin.">
+     <figcaption>A coding made with AI Assistance: the sparkle beside Part-time work.</figcaption>
+</figure>
+
+A code you approve has a line at the end of its description saying which app added it, and when, such as `[Added by Claude Desktop on 30 November 2026 at 14:05]`.
 
 ## Undoing a decision
 
