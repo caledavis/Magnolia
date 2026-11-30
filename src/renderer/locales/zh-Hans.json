@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} 现在控制此项目",
       "openAnyway": "仍然打开",
       "closeAnyway": "仍然关闭",
+      "replaceTitle": "“{{name}}”已存在。要替换它吗?",
+      "replaceMessage": "“{{folder}}”中已有同名文件。替换会覆盖其当前内容。",
+      "replace": "替换",
       "cancel": "取消"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "无法打开项目：{{detail}}",
       "qdpxNoProject": "无效的 QDPX 文件：缺少 project.qde",
       "qdpxUnreadableProject": "无效的 QDPX 文件：无法读取 project.qde",
+      "qdpxTextTooLarge": "此项目在一处(“{{entry}}”)包含的文本超出 Magnolia 能打开的量:超过 512 MB。项目中的内容没有任何改动。",
       "invalidProjectXml": "无效的项目 XML：{{detail}}",
       "notAProject": "无效的项目 XML：根元素不是 <Project>",
       "invalidCodebookXml": "无效的代码本 XML：{{detail}}",

@@ -121,6 +121,9 @@
       "unsavedLockedBy": "ara {{name}} té el control del projecte",
       "openAnyway": "Obre igualment",
       "closeAnyway": "Tanca igualment",
+      "replaceTitle": "«{{name}}» ja existeix. El vols substituir?",
+      "replaceMessage": "Ja hi ha un fitxer amb el mateix nom a «{{folder}}». Si el substitueixes, se’n sobreescriurà el contingut actual.",
+      "replace": "Substitueix",
       "cancel": "Cancel·la"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "No s’ha pogut obrir el projecte: {{detail}}",
       "qdpxNoProject": "Fitxer QDPX no vàlid: falta project.qde",
       "qdpxUnreadableProject": "Fitxer QDPX no vàlid: project.qde no es pot llegir",
+      "qdpxTextTooLarge": "Aquest projecte conté més text en un sol lloc («{{entry}}») del que Magnolia pot obrir: més de 512 MB. No s’ha canviat res del projecte.",
       "invalidProjectXml": "XML de projecte no vàlid: {{detail}}",
       "notAProject": "XML de projecte no vàlid: l’element arrel no és <Project>",
       "invalidCodebookXml": "XML de llibre de codis no vàlid: {{detail}}",

@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} har nu kontrollen over projektet",
       "openAnyway": "Åbn alligevel",
       "closeAnyway": "Luk alligevel",
+      "replaceTitle": "„{{name}}“ findes allerede. Vil du erstatte den?",
+      "replaceMessage": "Der findes allerede en fil med samme navn i „{{folder}}“. Hvis du erstatter den, overskrives dens nuværende indhold.",
+      "replace": "Erstat",
       "cancel": "Annuller"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Projektet kunne ikke åbnes: {{detail}}",
       "qdpxNoProject": "Ugyldig QDPX-fil: project.qde mangler",
       "qdpxUnreadableProject": "Ugyldig QDPX-fil: project.qde kan ikke læses",
+      "qdpxTextTooLarge": "Projektet indeholder mere tekst ét sted („{{entry}}“), end Magnolia kan åbne: over 512 MB. Intet i projektet er ændret.",
       "invalidProjectXml": "Ugyldig projekt-XML: {{detail}}",
       "notAProject": "Ugyldig projekt-XML: rodelementet er ikke <Project>",
       "invalidCodebookXml": "Ugyldig kodebogs-XML: {{detail}}",

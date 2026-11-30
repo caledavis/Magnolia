@@ -115,11 +115,37 @@ fn save_dialog(
         .filter(filter.0, filter.1)
         .blocking_save_file()
         .and_then(to_path)?;
+    let chosen = path.clone();
     let path = with_extension(path, filter.1);
+    // The dialog asked about replacing the name the user typed, not the
+    // one with the extension added ("Study" → "Study.qdpx"), so that one
+    // is asked about here, as the dialog would have.
+    if path != chosen && path.exists() && !confirm_replace(app, parent, &path) {
+        return None;
+    }
     // Chosen in a Save dialog: a project saved here is the user's to save
     // over again.
     access::grant_project(&path);
     Some(path)
+}
+
+/// "“Study.qdpx” already exists. Do you want to replace it?" True to
+/// replace it.
+fn confirm_replace(app: &AppHandle, parent: &WebviewWindow, path: &Path) -> bool {
+    use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogKind};
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let folder = path
+        .parent()
+        .and_then(Path::file_name)
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    app.dialog()
+        .message(t_with("dialog.replaceMessage", &[("folder", &folder)]))
+        .title(t_with("dialog.replaceTitle", &[("name", &name)]))
+        .kind(MessageDialogKind::Warning)
+        .parent(parent)
+        .buttons(MessageDialogButtons::OkCancelCustom(t("dialog.replace"), t("dialog.cancel")))
+        .blocking_show()
 }
 
 /// GTK doesn't append the filter's extension, so "Study" was saved as

@@ -26,6 +26,9 @@ pub struct Archive {
     zip: ZipArchive<BufReader<File>>,
     /// File (non-directory) entry names, in archive order.
     names: Vec<String>,
+    /// Text entries left unread for being over `MAX_TEXT_READ` (see
+    /// `refused_text`).
+    refused_text: Vec<String>,
 }
 
 impl Archive {
@@ -40,7 +43,7 @@ impl Archive {
             })
             .filter(|n| !n.ends_with('/'))
             .collect();
-        Ok(Archive { zip, names })
+        Ok(Archive { zip, names, refused_text: Vec::new() })
     }
 
     pub fn names(&self) -> &[String] {
@@ -80,14 +83,39 @@ impl Archive {
 
     /// Read a text entry, tolerating Windows-1252 transcripts from other tools.
     pub fn read_text(&mut self, name: &str) -> Option<String> {
-        self.read_limited(name, MAX_TEXT_READ)
+        self.read_text_limited(name, MAX_TEXT_READ)
             .map(|b| decode_maybe_windows1252(&b))
     }
 
     /// Strict UTF-8 read (lossy on invalid bytes), as JSZip's `'string'` did.
     pub fn read_utf8(&mut self, name: &str) -> Option<String> {
-        self.read_limited(name, MAX_TEXT_READ)
+        self.read_text_limited(name, MAX_TEXT_READ)
             .map(|b| String::from_utf8_lossy(strip_bom(&b)).into_owned())
+    }
+
+    /// A text entry's bytes, noting it in `refused_text` if it's there but
+    /// too big to read.
+    fn read_text_limited(&mut self, name: &str, limit: u64) -> Option<Vec<u8>> {
+        let bytes = self.read_limited(name, limit);
+        if bytes.is_none() && self.has(name) && self.unpacks_past(name, limit) {
+            self.refused_text.push(name.to_string());
+        }
+        bytes
+    }
+
+    /// Whether `name` says, or turns out, to be more than `limit` bytes.
+    fn unpacks_past(&mut self, name: &str, limit: u64) -> bool {
+        let Ok(f) = self.zip.by_name(name) else { return false };
+        f.size() > limit
+            || matches!(read_capped(f, limit), Err(e) if e.kind() == std::io::ErrorKind::InvalidData)
+    }
+
+    /// Text entries too big to read (a document's text, a transcript, the
+    /// project's XML). Read as missing they would open empty, and the next
+    /// save would write them back empty, so a project with any can't be
+    /// opened (reader.rs) rather than lose them.
+    pub fn refused_text(&self) -> &[String] {
+        &self.refused_text
     }
 
     /// REFI-QDA doesn't fix the case of the sources folder: Magnolia writes
@@ -170,4 +198,28 @@ pub fn read_archive_file(path: impl AsRef<Path>, internal_name: &str) -> Option<
     let mut a = Archive::open(path).ok()?;
     let name = format!("{}/{internal_name}", a.sources_dir());
     a.read(&name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Archive;
+    use std::io::Write;
+
+    #[test]
+    fn a_text_too_big_to_read_is_noted_not_just_left_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("t.qdpx");
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("sources/big.txt", opts).unwrap();
+        zip.write_all(&[b'a'; 100]).unwrap();
+        zip.start_file("sources/small.txt", opts).unwrap();
+        zip.write_all(b"fine").unwrap();
+        zip.finish().unwrap();
+        let mut a = Archive::open(&path).unwrap();
+        assert!(a.read_text_limited("sources/big.txt", 50).is_none());
+        assert_eq!(a.read_text_limited("sources/small.txt", 50).as_deref(), Some(&b"fine"[..]));
+        assert!(a.read_text_limited("sources/missing.txt", 50).is_none());
+        assert_eq!(a.refused_text(), ["sources/big.txt"]);
+    }
 }

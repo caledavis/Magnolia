@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} さんが現在このプロジェクトを操作しています",
       "openAnyway": "このまま開く",
       "closeAnyway": "このまま閉じる",
+      "replaceTitle": "「{{name}}」はすでに存在します。置き換えますか?",
+      "replaceMessage": "「{{folder}}」に同じ名前のファイルがすでにあります。置き換えると、現在の内容は上書きされます。",
+      "replace": "置き換える",
       "cancel": "キャンセル"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "プロジェクトを開けませんでした：{{detail}}",
       "qdpxNoProject": "無効な QDPX ファイル：project.qde がありません",
       "qdpxUnreadableProject": "無効な QDPX ファイル：project.qde を読めません",
+      "qdpxTextTooLarge": "このプロジェクトには、Magnolia が開ける量を超えるテキストが 1 か所(「{{entry}}」)にあります(512 MB 超)。プロジェクトは何も変更されていません。",
       "invalidProjectXml": "プロジェクトの XML が無効です：{{detail}}",
       "notAProject": "プロジェクトの XML が無効です：ルート要素が <Project> ではありません",
       "invalidCodebookXml": "コードブックの XML が無効です：{{detail}}",

@@ -121,6 +121,9 @@
       "unsavedLockedBy": "dabar projektą valdo {{name}}",
       "openAnyway": "Vis tiek atverti",
       "closeAnyway": "Vis tiek užverti",
+      "replaceTitle": "„{{name}}“ jau yra. Ar norite jį pakeisti?",
+      "replaceMessage": "Aplanke „{{folder}}“ jau yra failas tokiu pačiu pavadinimu. Jį pakeitus, dabartinis turinys bus perrašytas.",
+      "replace": "Pakeisti",
       "cancel": "Atšaukti"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Nepavyko atverti projekto: {{detail}}",
       "qdpxNoProject": "Netinkamas QDPX failas: trūksta project.qde",
       "qdpxUnreadableProject": "Netinkamas QDPX failas: project.qde neperskaitomas",
+      "qdpxTextTooLarge": "Šiame projekte vienoje vietoje („{{entry}}“) yra daugiau teksto, nei Magnolia gali atidaryti: daugiau nei 512 MB. Projekte niekas nepakeista.",
       "invalidProjectXml": "Netinkamas projekto XML: {{detail}}",
       "notAProject": "Netinkamas projekto XML: šakninis elementas nėra <Project>",
       "invalidCodebookXml": "Netinkamas kodų knygos XML: {{detail}}",

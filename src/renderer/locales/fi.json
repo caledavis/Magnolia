@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} hallitsee nyt projektia",
       "openAnyway": "Avaa silti",
       "closeAnyway": "Sulje silti",
+      "replaceTitle": "”{{name}}” on jo olemassa. Haluatko korvata sen?",
+      "replaceMessage": "Kansiossa ”{{folder}}” on jo samanniminen tiedosto. Korvaaminen kirjoittaa sen nykyisen sisällön yli.",
+      "replace": "Korvaa",
       "cancel": "Kumoa"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Projektin avaaminen epäonnistui: {{detail}}",
       "qdpxNoProject": "Virheellinen QDPX-tiedosto: project.qde puuttuu",
       "qdpxUnreadableProject": "Virheellinen QDPX-tiedosto: project.qde ei ole luettavissa",
+      "qdpxTextTooLarge": "Projektissa on yhdessä kohdassa (”{{entry}}”) enemmän tekstiä kuin Magnolia pystyy avaamaan: yli 512 Mt. Projektiin ei ole tehty muutoksia.",
       "invalidProjectXml": "Virheellinen projektin XML: {{detail}}",
       "notAProject": "Virheellinen projektin XML: juurielementti ei ole <Project>",
       "invalidCodebookXml": "Virheellinen koodikirjan XML: {{detail}}",

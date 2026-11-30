@@ -121,6 +121,9 @@
       "unsavedLockedBy": "проєктом тепер керує {{name}}",
       "openAnyway": "Усе одно відкрити",
       "closeAnyway": "Усе одно закрити",
+      "replaceTitle": "«{{name}}» уже існує. Замінити його?",
+      "replaceMessage": "У теці «{{folder}}» уже є файл із такою назвою. Заміна перезапише його поточний вміст.",
+      "replace": "Замінити",
       "cancel": "Скасувати"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Не вдалося відкрити проєкт: {{detail}}",
       "qdpxNoProject": "Недійсний файл QDPX: бракує project.qde",
       "qdpxUnreadableProject": "Недійсний файл QDPX: project.qde не читається",
+      "qdpxTextTooLarge": "У цьому проєкті в одному місці («{{entry}}») більше тексту, ніж може відкрити Magnolia: понад 512 МБ. У проєкті нічого не змінено.",
       "invalidProjectXml": "Недійсний XML проєкту: {{detail}}",
       "notAProject": "Недійсний XML проєкту: кореневий елемент не <Project>",
       "invalidCodebookXml": "Недійсний XML книги кодів: {{detail}}",

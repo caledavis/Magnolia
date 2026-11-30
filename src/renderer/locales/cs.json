@@ -121,6 +121,9 @@
       "unsavedLockedBy": "kontrolu nad projektem má teď {{name}}",
       "openAnyway": "Přesto otevřít",
       "closeAnyway": "Přesto zavřít",
+      "replaceTitle": "„{{name}}“ už existuje. Chcete ho nahradit?",
+      "replaceMessage": "Ve složce „{{folder}}“ už existuje soubor se stejným názvem. Nahrazením se přepíše jeho současný obsah.",
+      "replace": "Nahradit",
       "cancel": "Zrušit"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Projekt se nepodařilo otevřít: {{detail}}",
       "qdpxNoProject": "Neplatný soubor QDPX: chybí project.qde",
       "qdpxUnreadableProject": "Neplatný soubor QDPX: project.qde nelze přečíst",
+      "qdpxTextTooLarge": "Tento projekt obsahuje na jednom místě („{{entry}}“) víc textu, než dokáže Magnolia otevřít: přes 512 MB. V projektu se nic nezměnilo.",
       "invalidProjectXml": "Neplatné XML projektu: {{detail}}",
       "notAProject": "Neplatné XML projektu: kořenový prvek není <Project>",
       "invalidCodebookXml": "Neplatné XML kódovací knihy: {{detail}}",

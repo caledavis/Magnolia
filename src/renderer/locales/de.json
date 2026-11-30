@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} hat jetzt die Kontrolle über das Projekt",
       "openAnyway": "Trotzdem öffnen",
       "closeAnyway": "Trotzdem schließen",
+      "replaceTitle": "„{{name}}“ ist bereits vorhanden. Möchten Sie die Datei ersetzen?",
+      "replaceMessage": "In „{{folder}}“ gibt es bereits eine Datei mit diesem Namen. Wenn Sie sie ersetzen, wird ihr aktueller Inhalt überschrieben.",
+      "replace": "Ersetzen",
       "cancel": "Abbrechen"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Projekt konnte nicht geöffnet werden: {{detail}}",
       "qdpxNoProject": "Ungültige QDPX-Datei: project.qde fehlt",
       "qdpxUnreadableProject": "Ungültige QDPX-Datei: project.qde ist nicht lesbar",
+      "qdpxTextTooLarge": "Dieses Projekt enthält an einer Stelle („{{entry}}“) mehr Text, als Magnolia öffnen kann: über 512 MB. Am Projekt wurde nichts geändert.",
       "invalidProjectXml": "Ungültiges Projekt-XML: {{detail}}",
       "notAProject": "Ungültiges Projekt-XML: Das Wurzelelement ist nicht <Project>",
       "invalidCodebookXml": "Ungültiges Codebuch-XML: {{detail}}",

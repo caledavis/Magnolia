@@ -121,6 +121,9 @@
       "unsavedLockedBy": "τον έλεγχο του έργου έχει τώρα ο/η {{name}}",
       "openAnyway": "Άνοιγμα παρ’ όλα αυτά",
       "closeAnyway": "Κλείσιμο παρ’ όλα αυτά",
+      "replaceTitle": "Το «{{name}}» υπάρχει ήδη. Θέλετε να το αντικαταστήσετε;",
+      "replaceMessage": "Υπάρχει ήδη αρχείο με το ίδιο όνομα στο «{{folder}}». Η αντικατάσταση θα αντικαταστήσει το τρέχον περιεχόμενό του.",
+      "replace": "Αντικατάσταση",
       "cancel": "Ακύρωση"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Δεν ήταν δυνατό το άνοιγμα του έργου: {{detail}}",
       "qdpxNoProject": "Μη έγκυρο αρχείο QDPX: λείπει το project.qde",
       "qdpxUnreadableProject": "Μη έγκυρο αρχείο QDPX: το project.qde δεν διαβάζεται",
+      "qdpxTextTooLarge": "Αυτό το έργο περιέχει σε ένα σημείο («{{entry}}») περισσότερο κείμενο από όσο μπορεί να ανοίξει το Magnolia: πάνω από 512 MB. Τίποτα στο έργο δεν έχει αλλάξει.",
       "invalidProjectXml": "Μη έγκυρο XML έργου: {{detail}}",
       "notAProject": "Μη έγκυρο XML έργου: το ριζικό στοιχείο δεν είναι <Project>",
       "invalidCodebookXml": "Μη έγκυρο XML βιβλίου κωδικών: {{detail}}",

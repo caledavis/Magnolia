@@ -121,6 +121,9 @@
       "unsavedLockedBy": "{{name}} שולט/ת עכשיו בפרויקט",
       "openAnyway": "לפתוח בכל זאת",
       "closeAnyway": "לסגור בכל זאת",
+      "replaceTitle": "„{{name}}” כבר קיים. להחליף אותו?",
+      "replaceMessage": "כבר קיים קובץ באותו שם ב־„{{folder}}”. החלפה תדרוס את התוכן הנוכחי שלו.",
+      "replace": "החלפה",
       "cancel": "ביטול"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "לא ניתן לפתוח את הפרויקט: {{detail}}",
       "qdpxNoProject": "קובץ QDPX לא תקין: חסר project.qde",
       "qdpxUnreadableProject": "קובץ QDPX לא תקין: לא ניתן לקרוא את project.qde",
+      "qdpxTextTooLarge": "הפרויקט הזה מכיל במקום אחד („{{entry}}”) יותר טקסט ממה ש־Magnolia יכול לפתוח: יותר מ־512MB. שום דבר בפרויקט לא השתנה.",
       "invalidProjectXml": "XML לא תקין בפרויקט: {{detail}}",
       "notAProject": "XML לא תקין בפרויקט: רכיב השורש אינו <Project>",
       "invalidCodebookXml": "XML לא תקין בספר הקודים: {{detail}}",

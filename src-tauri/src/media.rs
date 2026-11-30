@@ -185,7 +185,11 @@ pub mod http {
         let (app, prefix) = (app.clone(), format!("/{secret}/"));
         tauri::async_runtime::spawn(async move {
             let Ok(server) = tokio::net::TcpListener::from_std(listener) else { return };
+            let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(MAX_CONNECTIONS));
             loop {
+                // Wait for a free slot before taking the next connection,
+                // so nothing on this computer can hold open more than that.
+                let Ok(slot) = slots.clone().acquire_owned().await else { return };
                 let Ok((sock, peer)) = server.accept().await else { continue };
                 if !peer.ip().is_loopback() {
                     continue;
@@ -193,6 +197,7 @@ pub mod http {
                 let (app, prefix) = (app.clone(), prefix.clone());
                 tauri::async_runtime::spawn(async move {
                     let _ = connection(app, sock, &prefix).await;
+                    drop(slot);
                 });
             }
         });
@@ -202,6 +207,25 @@ pub mod http {
     /// Bytes read from the file at a time: what a response holds in memory.
     const CHUNK: u64 = 1 << 20;
 
+    /// Connections served at once. A player opens a few (one per seek,
+    /// and the audio and video of a recording each their own), so this is
+    /// far more than one window playing needs.
+    const MAX_CONNECTIONS: usize = 32;
+
+    /// How long a request may take to send its headers, all of them.
+    const HEAD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+    /// How long a player may read nothing before its connection is let go:
+    /// a paused player stops reading, and asks again (from where it was)
+    /// when it plays on, so this only ends one that has gone away.
+    const WRITE_STALL: std::time::Duration = std::time::Duration::from_secs(300);
+
+    async fn write(sock: &mut tokio::net::TcpStream, bytes: &[u8]) -> std::io::Result<()> {
+        tokio::time::timeout(WRITE_STALL, sock.write_all(bytes))
+            .await
+            .map_err(|_| std::io::Error::from(std::io::ErrorKind::TimedOut))?
+    }
+
     /// One request, one response, then close: each seek opens its own. A
     /// range is sent whole, a piece at a time: GStreamer takes a shorter
     /// answer for the end of the file, so the 4 MB answers the custom
@@ -209,8 +233,11 @@ pub mod http {
     async fn connection(app: AppHandle, mut sock: tokio::net::TcpStream, prefix: &str) -> std::io::Result<()> {
         let mut head = Vec::new();
         let mut buf = [0u8; 4096];
+        // The whole of the headers within HEAD_TIMEOUT, not each read: a
+        // byte every few seconds would otherwise hold the connection open.
+        let deadline = tokio::time::Instant::now() + HEAD_TIMEOUT;
         while !head.windows(4).any(|w| w == b"\r\n\r\n") {
-            let n = tokio::time::timeout(std::time::Duration::from_secs(10), sock.read(&mut buf))
+            let n = tokio::time::timeout_at(deadline, sock.read(&mut buf))
                 .await
                 .map_err(|_| std::io::ErrorKind::TimedOut)??;
             if n == 0 || head.len() > 16 * 1024 {
@@ -227,15 +254,15 @@ pub mod http {
         };
         match answer {
             Answer::Done(response) => {
-                sock.write_all(&response_head(&response)).await?;
-                sock.write_all(response.body()).await?;
+                write(&mut sock, &response_head(&response)).await?;
+                write(&mut sock, response.body()).await?;
             }
             Answer::Range { head, source, handle, start, end, len } => {
                 let response = partial(head, start, end, len)
                     .header(tauri::http::header::CONTENT_LENGTH, end + 1 - start)
                     .body(Cow::Borrowed(&[][..]))
                     .unwrap();
-                sock.write_all(&response_head(&response)).await?;
+                write(&mut sock, &response_head(&response)).await?;
                 let mut at = start;
                 while at <= end {
                     let stop = (at + CHUNK).min(end + 1);
@@ -245,7 +272,7 @@ pub mod http {
                         .map_err(std::io::Error::other)?
                         .inspect_err(|e| log::warn!("could not stream {handle}: {e}"))?;
                     // The player closes the connection when it seeks: stop.
-                    sock.write_all(&bytes).await?;
+                    write(&mut sock, &bytes).await?;
                     at = stop;
                 }
             }

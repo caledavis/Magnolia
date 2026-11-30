@@ -121,6 +121,9 @@
       "unsavedLockedBy": "projenin denetimi artık {{name}} adlı kişide",
       "openAnyway": "Yine de aç",
       "closeAnyway": "Yine de kapat",
+      "replaceTitle": "“{{name}}” zaten var. Değiştirmek istiyor musunuz?",
+      "replaceMessage": "“{{folder}}” içinde aynı ada sahip bir dosya zaten var. Değiştirirseniz mevcut içeriğinin üzerine yazılır.",
+      "replace": "Değiştir",
       "cancel": "Vazgeç"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "Proje açılamadı: {{detail}}",
       "qdpxNoProject": "Geçersiz QDPX dosyası: project.qde eksik",
       "qdpxUnreadableProject": "Geçersiz QDPX dosyası: project.qde okunamıyor",
+      "qdpxTextTooLarge": "Bu proje tek bir yerde (“{{entry}}”) Magnolia’nın açabileceğinden fazla metin içeriyor: 512 MB’tan fazla. Projede hiçbir şey değiştirilmedi.",
       "invalidProjectXml": "Geçersiz proje XML’i: {{detail}}",
       "notAProject": "Geçersiz proje XML’i: kök öğe <Project> değil",
       "invalidCodebookXml": "Geçersiz kod kitabı XML’i: {{detail}}",

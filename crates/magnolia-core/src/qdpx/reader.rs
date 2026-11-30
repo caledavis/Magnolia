@@ -211,6 +211,9 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         0,
     );
     let xml = zip.read_utf8(&qde).ok_or_else(|| {
+        if !zip.refused_text().is_empty() {
+            return too_big(&qde);
+        }
         crate::message::tr(
             "qdpxUnreadableProject",
             "Invalid QDPX file: unreadable project.qde",
@@ -460,9 +463,23 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         take(&mut project, k);
     }
     give_memos_their_own_guids(&mut project);
+    // A text left unread for its size would open empty, and be saved
+    // empty: refuse the project instead, which leaves the file as it is.
+    if let Some(name) = zip.refused_text().first() {
+        return Err(too_big(name));
+    }
     project["sourceContents"] = Value::Object(source_contents);
     project["missingBinaries"] = missing.into();
     Ok(project)
+}
+
+/// The project holds text (`entry`) too big for Magnolia to read.
+fn too_big(entry: &str) -> String {
+    crate::message::tr(
+        "qdpxTextTooLarge",
+        "This project holds more text in one place (“{{entry}}”) than Magnolia can open: over 512 MB. Nothing in the project has been changed.",
+        &[("entry", entry)],
+    )
 }
 
 /// A document's guid names its files in the archive (`sources/<guid>.txt`),

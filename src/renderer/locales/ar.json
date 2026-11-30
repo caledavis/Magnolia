@@ -121,6 +121,9 @@
       "unsavedLockedBy": "أصبح {{name}} يتحكم في المشروع الآن",
       "openAnyway": "فتح على أي حال",
       "closeAnyway": "إغلاق على أي حال",
+      "replaceTitle": "«{{name}}» موجود بالفعل. هل تريد استبداله؟",
+      "replaceMessage": "يوجد ملف بالاسم نفسه في «{{folder}}». سيؤدي استبداله إلى الكتابة فوق محتواه الحالي.",
+      "replace": "استبدال",
       "cancel": "إلغاء"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "تعذّر فتح المشروع: {{detail}}",
       "qdpxNoProject": "ملف QDPX غير صالح: الملف project.qde مفقود",
       "qdpxUnreadableProject": "ملف QDPX غير صالح: تتعذّر قراءة project.qde",
+      "qdpxTextTooLarge": "يحتوي هذا المشروع على نص في موضع واحد («{{entry}}») أكبر مما يستطيع Magnolia فتحه: أكثر من 512 ميغابايت. لم يتغير شيء في المشروع.",
       "invalidProjectXml": "ملف XML للمشروع غير صالح: {{detail}}",
       "notAProject": "ملف XML للمشروع غير صالح: العنصر الجذري ليس <Project>",
       "invalidCodebookXml": "ملف XML لدليل الرموز غير صالح: {{detail}}",

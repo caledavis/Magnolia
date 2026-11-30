@@ -121,6 +121,9 @@
       "unsavedLockedBy": "अब परियोजना का नियंत्रण {{name}} के पास है",
       "openAnyway": "फिर भी खोलें",
       "closeAnyway": "फिर भी बंद करें",
+      "replaceTitle": "“{{name}}” पहले से मौजूद है। क्या आप इसे बदलना चाहते हैं?",
+      "replaceMessage": "“{{folder}}” में इसी नाम की एक फ़ाइल पहले से है। बदलने पर उसकी मौजूदा सामग्री मिट जाएगी।",
+      "replace": "बदलें",
       "cancel": "रद्द करें"
     },
     "import": {
@@ -167,6 +170,7 @@
       "openProject": "परियोजना नहीं खोली जा सकी: {{detail}}",
       "qdpxNoProject": "अमान्य QDPX फ़ाइल: project.qde नहीं है",
       "qdpxUnreadableProject": "अमान्य QDPX फ़ाइल: project.qde पढ़ी नहीं जा सकती",
+      "qdpxTextTooLarge": "इस प्रोजेक्ट में एक ही जगह (“{{entry}}”) इतना पाठ है जितना Magnolia नहीं खोल सकता: 512 MB से अधिक। प्रोजेक्ट में कुछ भी नहीं बदला गया है।",
       "invalidProjectXml": "अमान्य परियोजना XML: {{detail}}",
       "notAProject": "अमान्य परियोजना XML: मूल तत्व <Project> नहीं है",
       "invalidCodebookXml": "अमान्य कोडबुक XML: {{detail}}",
