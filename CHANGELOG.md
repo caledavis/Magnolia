@@ -4,6 +4,8 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.3.0]
+
 ### Security
 - **A shared project can no longer run code in Magnolia.** Memos, code descriptions and logbook entries are written in Markdown, which can include HTML, and Magnolia showed that HTML as it was, so a project someone sent you could carry a script that ran when you looked at it, with access to your files. Magnolia now removes anything that could run (scripts, event handlers, javascript: links, frames and forms) and keeps the formatting; it also stops any script it didn't ship from running at all, and lets the app read or overwrite only files you chose. PDF exports are made the same way, and the editor libraries behind notebooks and memos are updated past their published security fixes.
 - **Pictures from the web no longer load in memos, notes and descriptions.** A picture written in Markdown with a web address (`![](https://…)`) was fetched from that address each time it was shown, which let whoever runs the site see that the project had been opened, and when — and a project someone sent you could use that to follow you. Magnolia now shows only pictures held in the project itself; one from the web shows as a missing picture.
