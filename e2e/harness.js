@@ -37,7 +37,15 @@
       return !!ok
     },
     /** A module of the app (as the dev server serves it), e.g. t.module('stores/query-store'). */
-    module: (path) => import(location.origin + '/' + path + '.ts'),
+    //  The address the app itself loaded it from: a dev server that has
+    //  reloaded a module since it started serves it as "…?t=<when>", and
+    //  importing the plain address would give a second, separate copy of
+    //  it (a store with nothing in it).
+    module: (path) => {
+      const plain = location.origin + '/' + path + '.ts'
+      const loaded = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.split('?')[0] === plain).pop()
+      return import(loaded ?? plain)
+    },
     visible: (el) => !!el && el.offsetParent !== null,
     /** Click as a user does: press, release, click. */
     press(el) {
@@ -70,7 +78,8 @@
       // eslint-disable-next-line no-undef
       await spec(t)
     } catch (e) {
-      log('ERROR spec threw: ' + ((e && e.stack) || e))
+      // WebKit's stack is only where it was thrown: the message says what.
+      log('ERROR spec threw: ' + String((e && e.message) || e) + (e && e.stack ? ' at ' + e.stack : ''))
     }
     log('DONE')
     await call('automation_quit')
