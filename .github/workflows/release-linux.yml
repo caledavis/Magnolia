@@ -49,9 +49,17 @@ jobs:
           sudo apt-get install -y gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
           # For the bundled libraries' source code (after the build): the
           # archive's source lines, and Launchpad for versions it has dropped.
-          grep -hE '^deb (\[[^]]*\] )?https?://[^ ]*ubuntu\.com' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null \
+          # GitHub's runners reach the archive through a mirror list
+          # ("deb mirror+file:/etc/apt/apt-mirrors.txt …"), not an address;
+          # newer images may use deb822 .sources files instead.
+          grep -hE '^deb (\[[^]]*\] )?(https?://[^ ]*ubuntu\.com|mirror\+file:)' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null \
             | sed 's/^deb /deb-src /' | sudo tee /etc/apt/sources.list.d/magnolia-deb-src.list
-          test -s /etc/apt/sources.list.d/magnolia-deb-src.list || { echo "::error::No Ubuntu archive lines to add deb-src for"; exit 1; }
+          for f in /etc/apt/sources.list.d/*.sources; do
+            [ -e "$f" ] && grep -qE 'ubuntu\.com|mirror\+file:' "$f" || continue
+            sed -E 's/^Types:.*/Types: deb-src/' "$f" | sudo tee -a /etc/apt/sources.list.d/magnolia-deb-src.sources > /dev/null
+          done
+          test -s /etc/apt/sources.list.d/magnolia-deb-src.list || test -s /etc/apt/sources.list.d/magnolia-deb-src.sources \
+            || { echo "::error::No Ubuntu archive lines to add deb-src for"; exit 1; }
           sudo apt-get update
           sudo apt-get install -y ubuntu-dev-tools
 
