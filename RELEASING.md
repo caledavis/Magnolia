@@ -39,8 +39,8 @@ Everyday commands:
 | `npm test` | Renderer tests (Vitest) + backend tests (`cargo test`) |
 | `npm run typecheck` | TypeScript check of the renderer |
 | `npm run build` | Release build + installers for this platform, into `target/…/release/bundle/` (for testing; nothing is uploaded) |
-| `npm run release:all` | The whole release, on the Mac: creates the draft if needed, runs the three below at once, then `release:finish` (see "Cutting a release") |
-| `npm run release:mac` | macOS release: builds arm64 + x64, collects and uploads to the draft (see "Cutting a release") |
+| `npm run release:all` | The whole release, from any machine: creates the draft if needed, runs the three below at once, then `release:finish` (see "Cutting a release") |
+| `npm run release:mac` | macOS release, from any machine: runs the **Release (macOS)** workflow on GitHub, which builds arm64 + x64, signs, notarizes, tests and uploads (see "Building for macOS") |
 | `npm run release:win` | Windows release, from any machine: runs the **Release (Windows)** workflow on GitHub, which builds, tests and uploads (see "Building for Windows") |
 | `npm run release:linux` | Linux release, from any machine: runs the **Release (Linux)** workflow on GitHub, which builds on Ubuntu 22.04, tests and uploads (see "Building for Linux") |
 | `npm run release:finish` | Writes and uploads the update manifests, once every platform is uploaded and the draft has its notes |
@@ -80,6 +80,46 @@ key lives at `~/.tauri/magnolia-updater.key` on the Mac it was generated on
 
 ## 1. Building for macOS
 
+**Build a release on GitHub; no Mac is needed.** The **Release (macOS)**
+workflow (`.github/workflows/release-macos.yml`) builds both architectures
+on GitHub's Macs, signs them with Magnolia's Developer ID, notarizes and
+staples them, then checks on a clean Mac that both are signed and
+notarized and that the Apple Silicon build starts and keeps running (the
+Intel build is checked but can't be started there), and only then uploads
+the `.dmg`s, update payloads and `.zip`s to the draft. Start it with
+`npm run release:mac` once the draft exists and your commit is pushed: it
+runs the workflow for GitHub's `main` and follows it, as `release:win`
+does. (You can also run it from the Actions tab; untick **upload** to build
+and test without uploading.)
+
+It needs these repository secrets, besides `TAURI_SIGNING_PRIVATE_KEY`
+(see "The updater signing key"). Add each with `gh secret set <NAME> --repo
+caledavis/Magnolia` in a Terminal (it asks for the value), or on GitHub in
+**Settings → Secrets and variables → Actions**:
+
+| Secret | What it holds |
+|---|---|
+| `APPLE_ID` | The Apple ID that notarizes |
+| `APPLE_PASSWORD` | Its app-specific password (see below) |
+| `APPLE_CERTIFICATE` | The Developer ID Application certificate with its private key, as a base64-encoded `.p12` |
+| `APPLE_CERTIFICATE_PASSWORD` | The password the `.p12` was exported with (not empty: GitHub won't store an empty secret) |
+
+To make `APPLE_CERTIFICATE`: in Keychain Access → My Certificates,
+right-click **Developer ID Application: Cale Davis (DTRLLXT8T7)** → Export,
+as a `.p12` with a strong password; then
+`base64 -i Certificates.p12 | gh secret set APPLE_CERTIFICATE --repo caledavis/Magnolia`,
+and delete the `.p12`. Do the same again when the certificate is renewed.
+The workflow imports it into a keychain of its own for the run. Keep write
+access to the repository to yourself: a workflow on it can read the
+secrets, and the certificate signs software as you.
+
+The `.dmg`'s window layout (`TAURI_BUNDLER_DMG_IGNORE_CI` in the workflow)
+is made by Finder on GitHub's Mac, as on yours.
+
+**Building on a Mac** (for testing, or if GitHub can't): the rest of this
+section. `npm run release:mac -- --no-upload` builds, signs and collects
+there, without uploading.
+
 **Machine:** any Mac. Apple Silicon builds **both** arm64 and x64.
 
 **One-time setup:**
@@ -117,8 +157,9 @@ Application: Cale Davis (DTRLLXT8T7)", unless `APPLE_SIGNING_IDENTITY` and
 password, since an unsigned build couldn't update Magnolia 1.x. (electron-builder
 found the certificate in the keychain by itself; Tauri needs its name.)
 
-**Build a release:** `npm run release:mac` builds both architectures, collects
-and uploads them (see "Cutting a release").
+**Build a release here:** `npm run release:mac -- --no-upload` builds both
+architectures and collects them into `release/`; upload them with the
+`gh release upload` command it prints.
 
 **Build by hand** (for testing): a plain `tauri build` isn't signed unless
 you also export `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID` and
@@ -298,17 +339,17 @@ The steps in detail:
    gh release create vX.Y.Z --draft --title "Magnolia X.Y.Z" --notes ""
    ```
 3. **Build and upload each platform** (all on the same commit, pushed to
-   `main`). From the Mac:
+   `main`), from any machine:
    ```sh
-   npm run release:mac     # macOS: both arm64 and x64
+   npm run release:mac     # macOS, both arm64 and x64: builds on GitHub
+   npm run release:win     # Windows: builds on GitHub
+   npm run release:linux   # Linux: builds on GitHub
    ```
-   ```sh
-   npm run release:win     # Windows, from any machine: builds on GitHub
-   npm run release:linux   # Linux, from any machine: builds on GitHub
-   ```
-   `release:win` and `release:linux` run the **Release (Windows)** and
-   **Release (Linux)** workflows on GitHub instead of building locally, and
-   upload to the same draft once their smoke tests pass.
+   Each runs its **Release (macOS)**, **Release (Windows)** or **Release
+   (Linux)** workflow on GitHub instead of building locally, and uploads to
+   the same draft once its smoke test passes. `npm run release:all` runs
+   all three at once. The rest of this step is about building locally, with
+   `-- --no-upload`.
    Each builds the installers and update payloads, collects them into
    `release/` under stable, version-less names (so the README's
    `…/releases/latest/download/…` links keep working), and uploads them to

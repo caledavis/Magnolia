@@ -6,10 +6,10 @@
  *     (npm run release:mac / release:win / release:linux.) Build this
  *     platform's installers and update payloads, collect them, and upload
  *     them to the draft release for package.json's version (vX.Y.Z).
- *     Windows and Linux are built on GitHub: `release win` and `release
- *     linux` start the Release (Windows) or Release (Linux) workflow, which
- *     builds, smoke-tests and uploads, and follow it until it's done, from
- *     any machine. (Linux builds on Ubuntu 22.04: a build from a newer
+ *     Every platform is built on GitHub: `release mac`, `release win` and
+ *     `release linux` start the Release (macOS), Release (Windows) or
+ *     Release (Linux) workflow, which builds, smoke-tests and uploads, and
+ *     follow it until it's done, from any machine. (Linux builds on Ubuntu 22.04: a build from a newer
  *     distro doesn't run on older ones; issue #31.) With --no-upload they
  *     build locally instead, on that platform; the workflows use this. Loads
  *     the updater key from ~/.tauri/magnolia-updater.key when
@@ -20,12 +20,11 @@
  *     otherwise, and builds both architectures.
  *
  *   node scripts/release.mjs all
- *     (npm run release:all, on the Mac.) Everything above at once: create
- *     the vX.Y.Z draft if there isn't one, start the Windows and Linux
- *     workflows and build the Mac version here at the same time (Windows
- *     and Linux log to release/release-win.log and release-linux.log),
- *     then, once all three are uploaded, `finish` — if the draft has its
- *     release notes by then; if not, it says to write them and run finish.
+ *     (npm run release:all, from any machine.) Everything above at once:
+ *     create the vX.Y.Z draft if there isn't one, start the three workflows
+ *     at the same time (they log to release/release-<platform>.log), then,
+ *     once all three are uploaded, `finish` — if the draft has its release
+ *     notes by then; if not, it says to write them and run finish.
  *
  *   node scripts/release.mjs finish [notes-file]
  *     (npm run release:finish.) Download every asset of the draft release,
@@ -261,6 +260,7 @@ function releaseEnv(platform) {
 
 /** Platforms released by a GitHub workflow rather than on this machine. */
 const WORKFLOWS = {
+  mac: { file: 'release-macos.yml', name: 'macOS' },
   win: { file: 'release-windows.yml', name: 'Windows' },
   linux: { file: 'release-linux.yml', name: 'Linux' }
 }
@@ -352,8 +352,6 @@ function draftNotes(tag) {
 async function all() {
   const tag = `v${version()}`
   // Everything that would stop a build, checked before any starts.
-  if (process.platform !== 'darwin') throw new Error('Run release:all on the Mac: it builds the Mac version here.')
-  releaseEnv('mac')
   pushedHead('every platform is built')
   // One draft, made before the builds start: made by each of them at
   // once, there'd be three, with the uploads split between them.
@@ -368,13 +366,12 @@ async function all() {
   mkdirSync(logs, { recursive: true })
   const build = (platform) =>
     new Promise((done) => {
-      const log = platform === 'mac' ? null : join(logs, `release-${platform}.log`)
-      const out = log ? openSync(log, 'w') : 'inherit'
+      const out = openSync(join(logs, `release-${platform}.log`), 'w')
       const child = spawn(process.execPath, [fileURLToPath(import.meta.url), 'release', platform], { cwd: root, stdio: ['ignore', out, out] })
       child.on('error', () => done(false))
       child.on('exit', (code) => done(code === 0))
     })
-  console.log(`Building Windows and Linux on GitHub (follow them in release/release-win.log and release/release-linux.log) and the Mac version here…\n`)
+  console.log(`Building on GitHub (follow them in release/release-mac.log, release-win.log and release-linux.log)…\n`)
   const platforms = ['mac', 'win', 'linux']
   const ok = await Promise.all(platforms.map(build))
   const failed = platforms.filter((_, i) => !ok[i])
