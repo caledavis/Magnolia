@@ -39,6 +39,11 @@ since its last change.
    an area with the area tool), a picture and a video (`I` and `O` to mark
    a stretch): select, then a code's shortcut (`Ctrl` and its number), and
    the coding appears.
+14. 🪟 **No reloading in an installed copy.** In Magnolia installed from
+    the release (not `npm run dev`, which keeps the browser keys), make an
+    edit, then press `F5`, `Ctrl+R` and `Alt+←`: nothing happens, and the
+    edit is still there. `Ctrl+C`, `Ctrl+V`, `Ctrl+Z` and `Ctrl+A` still
+    work in a memo. (WebView2's browser keys are turned off, win32.rs.)
 
 ## Windows and the screen
 

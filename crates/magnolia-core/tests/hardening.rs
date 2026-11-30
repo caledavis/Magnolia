@@ -289,3 +289,21 @@ fn saving_keeps_the_files_permissions() {
     write_qdpx(&path, &mut project, &Map::new(), &opts(None)).unwrap();
     assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o640);
 }
+
+#[cfg(unix)]
+#[test]
+fn permissions_that_cant_be_copied_dont_stop_a_save() {
+    // A sticky bit on the file: macOS won't set it on a file for anyone but
+    // root (EFTYPE), and a read-only file must stay writable by its owner,
+    // whose lock is written into it in place.
+    use std::os::unix::fs::PermissionsExt;
+    let d = temp();
+    let path = p(&d, "odd.qdpx");
+    let mut project = json!({ "name": "T", "origin": "test", "users": [], "codes": [], "sources": [], "sets": [], "notes": [] });
+    write_qdpx(&path, &mut project, &Map::new(), &opts(None)).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o1644)).ok();
+    write_qdpx(&path, &mut project, &Map::new(), &opts(None)).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o444)).unwrap();
+    write_qdpx(&path, &mut project, &Map::new(), &opts(None)).unwrap();
+    assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o7777, 0o644);
+}

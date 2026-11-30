@@ -547,8 +547,10 @@ fn load_source(
             // the archive handle so it plays. Magnolia's side table later
             // overwrites this with richer recorded metadata.
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "m4a".into());
                 obj.insert(
                     "formatData".into(),
@@ -633,8 +635,10 @@ fn load_source(
         }
         "video" if has_path => {
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "mp4".into());
                 obj.insert(
                     "formatData".into(),
@@ -672,8 +676,10 @@ fn load_source(
                 );
             }
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "png".into());
                 obj.insert(
                     "formatData".into(),

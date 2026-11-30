@@ -15,6 +15,8 @@ mod print;
 mod state;
 mod storage;
 mod updater;
+#[cfg(target_os = "windows")]
+mod win32;
 mod windows;
 mod zotero;
 
@@ -123,7 +125,11 @@ pub fn run() {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
                 linux::setup_webview(webview);
             }
-            #[cfg(not(target_os = "linux"))]
+            #[cfg(target_os = "windows")]
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                win32::setup_webview(webview);
+            }
+            #[cfg(target_os = "macos")]
             let _ = (webview, payload);
         })
         .invoke_handler(tauri::generate_handler![

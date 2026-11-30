@@ -330,6 +330,8 @@ fn mime_for(handle: &str) -> &'static str {
         "mov" => "video/quicktime",
         "webm" => "video/webm",
         "mkv" => "video/x-matroska",
+        // No longer imported, but a project from 2.2 or earlier may hold one.
+        "avi" => "video/x-msvideo",
         "mp3" => "audio/mpeg",
         "m4a" => "audio/mp4",
         "aac" => "audio/aac",

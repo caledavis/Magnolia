@@ -26,12 +26,50 @@ use std::sync::Mutex;
 /// How large the log may grow before the next launch starts a new one.
 const MAX_BYTES: u64 = 2 << 20;
 
+/// How large it may grow while Magnolia runs. Only the size at launch is
+/// looked at for rolling over, and Magnolia can be left open for days: a
+/// warning that repeats (one per path in a crafted project, each time a
+/// window is focused) would otherwise fill the disk.
+const SESSION_MAX_BYTES: u64 = 16 << 20;
+
 static LOGGER: Logger = Logger { file: Mutex::new(None) };
 
 struct Logger {
     /// `None` until `init`, and if the file couldn't be opened (a full or
     /// read-only disk): logging must never stop the app from running.
-    file: Mutex<Option<File>>,
+    file: Mutex<Option<Sink>>,
+}
+
+struct Sink {
+    file: File,
+    /// The file's size: what it held at launch plus what has been added.
+    written: u64,
+    /// The file reached `SESSION_MAX_BYTES` and said so.
+    full: bool,
+}
+
+impl Sink {
+    /// Append `line`, unless that would take the file past `max`; the first
+    /// line that doesn't fit is replaced by one saying the rest is left out.
+    fn append(&mut self, line: &str, max: u64) {
+        if self.full {
+            return;
+        }
+        let bytes = if self.written + line.len() as u64 <= max {
+            line.to_string()
+        } else {
+            self.full = true;
+            format!(
+                "{} the log is full; nothing more is written until Magnolia is started again\n",
+                chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f")
+            )
+        };
+        if self.file.write_all(bytes.as_bytes()).is_ok() {
+            self.written += bytes.len() as u64;
+        }
+        // Flushed line by line: what explains a crash is written before it.
+        let _ = self.file.flush();
+    }
 }
 
 impl log::Log for Logger {
@@ -52,20 +90,18 @@ impl log::Log for Logger {
         );
         #[cfg(debug_assertions)]
         eprint!("{line}");
-        // Flushed line by line: what explains a crash is written before it.
-        if let Ok(mut file) = self.file.lock()
-            && let Some(file) = file.as_mut()
+        if let Ok(mut sink) = self.file.lock()
+            && let Some(sink) = sink.as_mut()
         {
-            let _ = file.write_all(line.as_bytes());
-            let _ = file.flush();
+            sink.append(&line, SESSION_MAX_BYTES);
         }
     }
 
     fn flush(&self) {
-        if let Ok(mut file) = self.file.lock()
-            && let Some(file) = file.as_mut()
+        if let Ok(mut sink) = self.file.lock()
+            && let Some(sink) = sink.as_mut()
         {
-            let _ = file.flush();
+            let _ = sink.file.flush();
         }
     }
 }
@@ -83,7 +119,8 @@ pub fn init(version: &str) {
     let path = path();
     roll_over(&path, MAX_BYTES);
     if let Ok(file) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
-        *LOGGER.file.lock().unwrap() = Some(file);
+        let written = file.metadata().map(|m| m.len()).unwrap_or(0);
+        *LOGGER.file.lock().unwrap() = Some(Sink { file, written, full: false });
     }
     log::set_max_level(level());
     // Fails only if a logger is already set, and nothing else sets one.
@@ -124,7 +161,7 @@ fn level() -> log::LevelFilter {
 
 #[cfg(test)]
 mod tests {
-    use super::roll_over;
+    use super::{Sink, roll_over};
 
     #[test]
     fn a_log_that_has_grown_too_big_is_kept_as_the_previous_one() {
@@ -146,6 +183,21 @@ mod tests {
         assert!(roll_over(&path, 1024));
         assert!(std::fs::read_to_string(&kept).unwrap().starts_with('y'));
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_session_stops_writing_at_its_limit_and_says_so_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("magnolia.log");
+        let file = std::fs::OpenOptions::new().create(true).append(true).open(&path).unwrap();
+        let mut sink = Sink { file, written: 0, full: false };
+        for _ in 0..100 {
+            sink.append("0123456789\n", 50);
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(text.lines().filter(|l| *l == "0123456789").count(), 4);
+        assert_eq!(text.matches("the log is full").count(), 1);
+        assert_eq!(sink.written, text.len() as u64);
     }
 
     #[test]

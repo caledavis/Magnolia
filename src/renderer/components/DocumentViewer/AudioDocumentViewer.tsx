@@ -256,7 +256,7 @@ export function AudioDocumentViewer({ source, content }: Props) {
         src={audioUrl}
         preload="auto"
         onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
+        onLoadedMetadata={() => { setPlayError(false); handleLoadedMetadata() }}
         onPlay={handlePlay}
         onPause={handlePause}
         onEnded={handlePause}

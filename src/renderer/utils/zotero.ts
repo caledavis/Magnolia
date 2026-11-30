@@ -159,8 +159,7 @@ const EXTENSIONS: Record<string, string> = {
   'audio/x-m4a': 'm4a',
   'audio/aac': 'aac',
   'video/mp4': 'mp4',
-  'video/quicktime': 'mov',
-  'video/x-msvideo': 'avi'
+  'video/quicktime': 'mov'
 }
 
 export interface ItemFile {

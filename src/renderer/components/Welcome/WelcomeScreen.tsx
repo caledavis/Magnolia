@@ -26,8 +26,9 @@ export function WelcomeScreen() {
 
   return (
     // The window has no title bar on Windows and Linux: drag it by any part
-    // that isn't a control (platform/tauri-api.ts).
-    <div data-drag-region style={{
+    // that isn't a control (platform/tauri-api.ts). A fixed size, so a
+    // double-click doesn't maximise it.
+    <div data-drag-region="move-only" style={{
       position: 'relative',
       height: '100vh',
       width: '100vw',

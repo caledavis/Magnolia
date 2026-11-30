@@ -33,11 +33,14 @@ export function MemoEditWindow() {
     if (initData.theme !== undefined) {
       document.documentElement.setAttribute('data-theme', initData.theme)
     }
-    noteWindowProject(initData)
     // Opening a memo that's already open sends its data again. While the
     // user has unsaved edits, keep them: they're what the editor shows, and
-    // Save must write them, not the body last saved.
+    // Save must write them, not the body last saved. Keep the project they
+    // were made in too: the memo may be opened again from another project
+    // with the same memo in it (a copy of this one), and those edits are
+    // not that project's to save.
     if (dirtyRef.current) return
+    noteWindowProject(initData)
     setMemo(initData.memo)
     setTitle(initData.memo.title)
     if (initData.memo.content !== contentRef.current) {

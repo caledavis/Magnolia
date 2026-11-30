@@ -87,7 +87,10 @@ export function categoryOfSource(source: { name: string; sourceType?: string }):
   // identified by their sourceType rather than the name.
   if (source.sourceType === 'survey') return 'survey'
   if (source.sourceType === 'note') return 'note'
-  const st = sourceTypeFromFilename(source.name)
+  // The stored type first: the name decides only for a source without one.
+  // A video imported as .avi by 2.2 or earlier is still a video, though
+  // .avi is no longer an extension Magnolia imports.
+  const st = source.sourceType || sourceTypeFromFilename(source.name)
   if (st === 'video') return 'video'
   if (st === 'audio') return 'audio'
   if (st === 'image') return 'image'

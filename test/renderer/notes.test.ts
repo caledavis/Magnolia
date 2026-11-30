@@ -198,6 +198,9 @@ describe('notes in the Document Selector', () => {
   it('are their own document type', () => {
     expect(categoryOfSource({ name: '261027 14:32 - Market.mp3', sourceType: 'note' })).toBe('note')
     expect(categoryOfSource({ name: 'interview.txt' })).toBe('document')
+    // A video imported as .avi by 2.2 or earlier: .avi is no longer an
+    // import format, but the stored type still says what it is.
+    expect(categoryOfSource({ name: 'Interview.avi', sourceType: 'video' })).toBe('video')
   })
 })
 

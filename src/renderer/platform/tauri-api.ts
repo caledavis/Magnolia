@@ -318,6 +318,13 @@ function inDragRegion(target: EventTarget | null): boolean {
   return !!el.closest(DRAG_REGION)
 }
 
+/** A drag region whose double-click doesn't maximise: the window is a
+ *  fixed size (the Welcome window). Tauri's toggleMaximize doesn't check
+ *  that, and on macOS it stretched the window over the whole screen. */
+function maximisesOnDoubleClick(target: EventTarget | null): boolean {
+  return !(target instanceof Element && target.closest('[data-drag-region="move-only"]'))
+}
+
 // A double-click counts only when its first click was in a drag region too:
 // WebKit pairs two quick clicks wherever they land, so clicking a dialog
 // button and then the toolbar would otherwise maximise the window.
@@ -332,14 +339,14 @@ window.addEventListener('mousedown', (e) => {
   // regions do.
   if (e.detail === 2 && platform !== 'darwin' && firstClickInDragRegion && inRegion) {
     e.preventDefault()
-    void current.toggleMaximize()
+    if (maximisesOnDoubleClick(e.target)) void current.toggleMaximize()
     return
   }
   if (e.detail > 1 || !inRegion) return
   void current.startDragging()
 })
 window.addEventListener('dblclick', (e) => {
-  if (platform === 'darwin' && firstClickInDragRegion && inDragRegion(e.target)) void current.toggleMaximize()
+  if (platform === 'darwin' && firstClickInDragRegion && inDragRegion(e.target) && maximisesOnDoubleClick(e.target)) void current.toggleMaximize()
 })
 
 // Keep the window's own background the colour of the page's, so a

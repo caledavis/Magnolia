@@ -152,7 +152,6 @@ async function flushProject(filePath: string): Promise<{ error?: string; lockedB
   return null
 }
 
-/** How often a failing save is retried. */
 /** Equal shares of a PanelGroup that add up to exactly 100, the last one
  *  taking the remainder. react-resizable-panels warns and renormalises if
  *  a group's defaultSizes don't total 100, and how many panes are in a
@@ -165,6 +164,7 @@ function equalShares(count: number): number[] {
   return Array.from({ length: count }, (_, i) => (i === count - 1 ? 100 - each * (count - 1) : each))
 }
 
+/** How often a failing save is retried. */
 const SAVE_RETRY_MS = 20_000
 
 function App() {
@@ -1014,7 +1014,15 @@ function App() {
   const saveBeforeSwitching = useCallback(async (): Promise<boolean> => {
     cancelPendingAutoSave()
     const ps = useProjectStore.getState()
-    if (!ps.isDirty) return true
+    // A save still writing (Cmd+S on a clean project, a memo's Save, the
+    // retry) must finish before another project takes the stores: when it
+    // finishes it gives the project its file path, and landing after the
+    // new project had loaded, that put the old path on the new project,
+    // whose next autosave then wrote it over the old project's file.
+    if (!ps.isDirty) {
+      await savesSettled()
+      return true
+    }
     // No file to save it in yet: ask, unless there's nothing in it.
     if (!ps.filePath) return projectHasContent() ? askAboutUntitledRef.current(false) : true
     let outcome: SaveOutcome
@@ -2315,7 +2323,9 @@ function App() {
                 }}
               />
             )}
-            <Panel defaultSize={64} minSize={25}>
+            {/* What the side columns leave, so the group adds up to 100
+                with either of them hidden too (see equalShares). */}
+            <Panel defaultSize={100 - (leftHasVisiblePanels ? 18 : 0) - (rightHasVisiblePanels ? 18 : 0)} minSize={25}>
               <div style={{ height: '100%' }} onMouseDown={() => setActivePanel('viewer')}>
                 <DocumentViewer />
               </div>

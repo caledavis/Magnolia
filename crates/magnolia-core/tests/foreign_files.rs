@@ -541,3 +541,33 @@ fn a_pdf_area_keeps_its_coordinates_when_the_pdf_is_missing() {
         assert_eq!(int_attr(&saved, "PDFSelection", k), v, "{k}");
     }
 }
+
+#[test]
+fn a_recording_or_picture_stored_without_an_extension_still_saves() {
+    // The standard names a source's file by its path alone; nothing says it
+    // must have an extension, or a short one. Its type is read from the
+    // source's kind instead, and the project must still save (before, the
+    // whole dotless name was taken as the extension, and every save was
+    // refused as a file type that couldn't be stored safely).
+    let xml = project_xml(
+        r#"<Sources>
+  <VideoSource guid="40000000-0000-0000-0000-000000000005" name="clip" path="internal://40000000-0000-0000-0000-000000000005"/>
+  <AudioSource guid="40000000-0000-0000-0000-000000000006" name="talk" path="internal://40000000-0000-0000-0000-000000000006.recording_2024"/>
+  <PictureSource guid="40000000-0000-0000-0000-000000000007" name="photo" path="internal://40000000-0000-0000-0000-000000000007"/>
+</Sources>"#,
+    );
+    let (first, again, saved) = read_and_resave(
+        &xml,
+        &[
+            ("sources/40000000-0000-0000-0000-000000000005", b"not really video"),
+            ("sources/40000000-0000-0000-0000-000000000006.recording_2024", b"not really audio"),
+            ("sources/40000000-0000-0000-0000-000000000007", &png(2, 2)),
+        ],
+    );
+    validate(&saved).unwrap();
+    for project in [&first, &again] {
+        assert_eq!(source(project, "clip")["formatData"]["videoExt"], "mp4");
+        assert_eq!(source(project, "talk")["sourceType"], "audio");
+        assert_eq!(source(project, "photo")["formatData"]["imageExt"], "png");
+    }
+}

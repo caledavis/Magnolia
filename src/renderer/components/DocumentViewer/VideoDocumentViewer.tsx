@@ -448,7 +448,7 @@ export function VideoDocumentViewer({ source, content }: Props) {
           src={videoUrl}
           preload="auto"
           onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={handleLoadedMetadata}
+          onLoadedMetadata={() => { setPlayError(false); handleLoadedMetadata() }}
           onPlay={handlePlay}
           onPause={handlePause}
           onEnded={handlePause}

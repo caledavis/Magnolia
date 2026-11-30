@@ -146,9 +146,15 @@ impl AtomicZip {
             // group (the temp file was made with the default ones). Owner
             // and group can't be carried over without privileges: the file
             // becomes the saver's, as any program's atomic save makes it.
+            // Only the read/write/execute bits, and the owner can always
+            // write it (the project lock is written into it in place). And
+            // never at the cost of the save: macOS refuses the sticky bit on
+            // a file, and some network and FAT volumes refuse any change.
             #[cfg(unix)]
             if let Ok(meta) = std::fs::metadata(&self.target) {
-                file.set_permissions(meta.permissions())?;
+                use std::os::unix::fs::PermissionsExt;
+                let mode = (meta.permissions().mode() & 0o777) | 0o200;
+                let _ = file.set_permissions(std::fs::Permissions::from_mode(mode));
             }
             file.sync_all()?;
             drop(file);
