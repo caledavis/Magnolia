@@ -42,6 +42,11 @@ jobs:
       - name: Linux system libraries
         run: |
           sudo apt-get update
+          # The runner image's packages can be behind Ubuntu's: bring them
+          # up to date first, so the AppImage bundles libraries with their
+          # security updates, and the archive still has their source code
+          # (it keeps only current versions' source).
+          sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf libxml2-utils file
           # The AppImage bundles GStreamer's plugins from here
           # (bundleMediaFramework): without them it borrows the user's,
