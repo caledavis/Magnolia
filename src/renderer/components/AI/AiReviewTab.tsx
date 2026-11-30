@@ -24,9 +24,10 @@ import { requestPreferencesCategory } from '../Preferences/PreferencesWindow'
 import type { Code, SurveyFormatData } from '../../models/types'
 import { Icon, faSparkles, faCheck, faXmark, faPlus } from '../Icon'
 import { SegmentedControl } from '../Analysis/SegmentedControl'
-import { reviewInDocument } from './AiReviewBar'
+import { APPROVE_KEY, REJECT_KEY, reviewInDocument, useReviewKeyCaps } from './AiReviewBar'
 import { announce } from '../../utils/keyboard-access'
 import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
+import { highlightStyle } from '../../utils/code-highlight'
 
 type Filter = 'pending' | 'approved' | 'denied'
 type ReviewView = 'focused' | 'list'
@@ -184,9 +185,12 @@ function Context({ sourceGuid, start, end, cell, color }: { sourceGuid: string; 
       {/* The passage: tinted and underlined in its code's colour, so it
           stands out from the text around it. */}
       <mark style={{
-        background: `color-mix(in srgb, ${color ?? 'var(--accent)'} 22%, transparent)`,
+        ...(color && /^#[0-9a-f]{6}$/i.test(color)
+          // A highlighter stroke, as in the documents (code-highlight.ts).
+          ? { ...highlightStyle([color], 0.22), borderBottom: undefined, paddingBottom: undefined, WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' }
+          : { background: `color-mix(in srgb, ${color ?? 'var(--accent)'} 22%, transparent)`, borderRadius: 2 }),
         boxShadow: `inset 0 -2px 0 ${color ?? 'var(--accent)'}`,
-        color: 'var(--text-primary)', fontWeight: 500, borderRadius: 2, padding: '1px 0'
+        color: 'var(--text-primary)', fontWeight: 500, padding: '1px 0'
       }}>{passage}</mark>
       <span style={{ color: 'var(--text-secondary)' }}>{after}{end + 120 < chars.length ? '…' : ''}</span>
     </blockquote>
@@ -348,12 +352,13 @@ const AROUND = 3
 /**
  * The proposals to review, one at a time: the current one in the middle,
  * in full, and those either side faint, so that moving reads as scrolling
- * through cards. ↑ ↓ (or the wheel) move; R or Enter approves, E or Delete
+ * through cards. ↑ ↓ (or the wheel) move; W or Enter approves, Q or Delete
  * rejects, and the next one moves up. A listbox whose one option is the
  * current proposal; the buttons are beneath it (not inside an option).
  */
 function Barrel({ items, onApprove, onReject }: { items: AiProposal[]; onApprove: (id: string) => void; onReject: (id: string) => void }) {
   const { t } = useTranslation()
+  const caps = useReviewKeyCaps()
   const [index, setIndex] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const n = items.length
@@ -469,8 +474,8 @@ function Barrel({ items, onApprove, onReject }: { items: AiProposal[]; onApprove
     // Approve and reject by two keys beside each other for the left hand
     // (R and E, by position, so the same keys on any layout), the other
     // hand on the arrows; or Enter and Delete.
-    else if (k === 'Enter' || e.code === 'KeyR') decide(true)
-    else if (k === 'Delete' || k === 'Backspace' || e.code === 'KeyE') decide(false)
+    else if (k === 'Enter' || e.code === APPROVE_KEY) decide(true)
+    else if (k === 'Delete' || k === 'Backspace' || e.code === REJECT_KEY) decide(false)
     else return
     e.preventDefault()
   }
@@ -482,7 +487,7 @@ function Barrel({ items, onApprove, onReject }: { items: AiProposal[]; onApprove
     <div
       // A click anywhere here (a card, the space beside it, a button) leaves
       // the keyboard with the list: on macOS a click doesn't move it, so
-      // E and R would go elsewhere.
+      // Q and W would go elsewhere.
       onMouseDown={() => setTimeout(() => ref.current?.focus({ preventScroll: true }))}
       style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 12 }}
     >
@@ -521,8 +526,8 @@ function Barrel({ items, onApprove, onReject }: { items: AiProposal[]; onApprove
         )}
         {pending && (
           <>
-            <button type="button" className="secondary" onClick={() => decide(false)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>{t('ai.review.deny')}<kbd style={kbd}>{t('ai.review.keyReject')}</kbd></button>
-            <button type="button" onClick={() => decide(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>{t('ai.review.approve')}<kbd style={kbd}>{t('ai.review.keyApprove')}</kbd></button>
+            <button type="button" className="secondary" onClick={() => decide(false)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>{t('ai.review.deny')}<kbd style={kbd}>{caps.reject}</kbd></button>
+            <button type="button" onClick={() => decide(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>{t('ai.review.approve')}<kbd style={kbd}>{caps.approve}</kbd></button>
           </>
         )}
       </div>
@@ -534,8 +539,9 @@ function Barrel({ items, onApprove, onReject }: { items: AiProposal[]; onApprove
  *  opens to show the passage and the reason. */
 function PendingList({ items, onApprove, onReject }: { items: AiProposal[]; onApprove: (id: string) => void; onReject: (id: string) => void }) {
   const { t } = useTranslation()
-  // The highlighted row, moved by ↑ ↓ (as in Focused): R or Enter approves
-  // it, E or Delete rejects it, Space opens or closes it.
+  const caps = useReviewKeyCaps()
+  // The highlighted row, moved by ↑ ↓ (as in Focused): W or Enter approves
+  // it, Q or Delete rejects it, Space opens or closes it.
   const [active, setActive] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
   const ref = useRef<HTMLUListElement>(null)
@@ -562,8 +568,8 @@ function PendingList({ items, onApprove, onReject }: { items: AiProposal[]; onAp
     else if (k === 'ArrowRight' && p && (p.change.type === 'addCoding' || p.change.type === 'removeCoding')) reviewInDocument(p)
     else if (k === 'Home') show(0)
     else if (k === 'End') show(n - 1)
-    else if (p && (k === 'Enter' || e.code === 'KeyR')) onApprove(p.id)
-    else if (p && (k === 'Delete' || k === 'Backspace' || e.code === 'KeyE')) onReject(p.id)
+    else if (p && (k === 'Enter' || e.code === APPROVE_KEY)) onApprove(p.id)
+    else if (p && (k === 'Delete' || k === 'Backspace' || e.code === REJECT_KEY)) onReject(p.id)
     else if (p && k === ' ') setOpenId((id) => (id === p.id ? null : p.id))
     else return
     e.preventDefault()
@@ -635,7 +641,7 @@ function PendingList({ items, onApprove, onReject }: { items: AiProposal[]; onAp
             lag a theme change: a white bar in High Contrast on macOS. */}
         <li aria-hidden style={{ ...row, position: 'sticky', top: -4, zIndex: 1, padding: '0 13px 0 17px', background: 'var(--bg-panel)' }}>
           <span style={{ gridColumn: 5, display: 'flex', gap: 6 }}>
-            {[t('ai.review.keyReject'), t('ai.review.keyApprove')].map((k) => (
+            {[caps.reject, caps.approve].map((k) => (
               <span key={k} style={{ width: 26, display: 'grid', placeItems: 'center' }}>
                 <kbd style={{ fontFamily: 'inherit', fontSize: 10.5, padding: '0 5px', borderRadius: 4, border: '1px solid currentColor', color: 'var(--text-secondary)' }}>{k}</kbd>
               </span>

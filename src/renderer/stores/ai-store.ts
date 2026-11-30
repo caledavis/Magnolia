@@ -54,6 +54,11 @@ export interface ProjectAi {
   proposals: AiProposal[]
   /** New codes approved, by their reference (N1…) → guid. */
   createdCodes: Record<string, string>
+  /** The project's users who are AI coders (utils/ai/apply.ts aiCoder):
+   *  their codings were proposed by an AI app and approved by the person
+   *  the coder is named for, and show the AI Assistance sparkle. Kept
+   *  here rather than read from a coder's name, which anyone may have. */
+  coders?: string[]
 }
 
 interface AiState extends ProjectAi {
@@ -66,10 +71,11 @@ interface AiState extends ProjectAi {
   setAppRequest: (name: string | null) => void
   setProposals: (update: (p: AiProposal[]) => AiProposal[]) => void
   setCreatedCode: (key: string, guid: string) => void
+  addCoder: (guid: string) => void
   clearAll: () => void
 }
 
-const EMPTY: ProjectAi = { appsAllowed: undefined, sessions: [], refs: emptyRefs(), proposals: [], createdCodes: {} }
+const EMPTY: ProjectAi = { appsAllowed: undefined, sessions: [], refs: emptyRefs(), proposals: [], createdCodes: {}, coders: [] }
 
 /** Passages kept in the saved references (the newest): a long-used
  *  project would otherwise collect every search result ever given. */
@@ -87,15 +93,16 @@ export const useAiStore = create<AiState>((set, get) => ({
       refs: data?.refs ?? emptyRefs(),
       proposals: data?.proposals ?? [],
       createdCodes: data?.createdCodes ?? {},
+      coders: Array.isArray(data?.coders) ? data.coders.filter((g): g is string => typeof g === 'string') : [],
       appRequest: null
     })
   },
 
   projectAi: () => {
-    const { appsAllowed, sessions, refs, proposals, createdCodes } = get()
+    const { appsAllowed, sessions, refs, proposals, createdCodes, coders } = get()
     const passages = Object.entries(refs.passages)
     const kept = passages.length <= KEPT_PASSAGES ? refs : { ...refs, passages: Object.fromEntries(passages.slice(-KEPT_PASSAGES)) }
-    return { appsAllowed, sessions, refs: kept, proposals, createdCodes }
+    return { appsAllowed, sessions, refs: kept, proposals, createdCodes, ...(coders?.length ? { coders } : {}) }
   },
 
   allowApps: (allowed) => {
@@ -111,6 +118,12 @@ export const useAiStore = create<AiState>((set, get) => ({
   },
 
   setCreatedCode: (key, guid) => set((s) => ({ createdCodes: { ...s.createdCodes, [key]: guid } })),
+
+  addCoder: (guid) => {
+    if (get().coders?.includes(guid)) return
+    set((s) => ({ coders: [...(s.coders ?? []), guid] }))
+    useProjectStore.getState().markDirty()
+  },
 
   clearAll: () => {
     set({ ...EMPTY, refs: emptyRefs(), appRequest: null })

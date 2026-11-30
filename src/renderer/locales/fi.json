@@ -2154,8 +2154,8 @@
       "listLabel": "Ehdotetut muutokset",
       "viewFocused": "Kohdistettu",
       "viewList": "Luettelo",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ siirtyy",
       "keysList": "↑ ↓ siirtyy · → avaa dokumentissa · Välilyönti avaa tai sulkee",
       "back": "Takaisin tarkistukseen"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia ei voinut muuttaa Claude Desktopin asetuksia ({{detail}}).",
       "otherApps": "Muut sovellukset",
       "otherAppsText": "Lisää tämä toisen sovelluksen MCP-palvelinasetuksiin:"
-    }
+    },
+    "addedBy": "[Lisännyt {{app}} {{date}} klo {{time}}]",
+    "codedWithAi": "Koodattu Tekoälyavun avulla"
   }
 }

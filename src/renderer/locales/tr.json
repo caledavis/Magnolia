@@ -2154,8 +2154,8 @@
       "listLabel": "Önerilen değişiklikler",
       "viewFocused": "Odaklı",
       "viewList": "Liste",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ ile gezinin",
       "keysList": "↑ ↓ ile gezinin · Belgede açmak için → · Açmak veya kapatmak için Boşluk",
       "back": "İncelemeye dön"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia, Claude Desktop’ın ayarlarını değiştiremedi ({{detail}}).",
       "otherApps": "Diğer uygulamalar",
       "otherAppsText": "Başka bir uygulamanın MCP sunucusu ayarlarına şunu ekleyin:"
-    }
+    },
+    "addedBy": "[{{app}} tarafından {{date}} {{time}} tarihinde eklendi]",
+    "codedWithAi": "Yapay zekâ yardımıyla kodlandı"
   }
 }

@@ -1869,8 +1869,8 @@
     "ai.review.listLabel": "Proposed changes",
     "ai.review.viewFocused": "Focused",
     "ai.review.viewList": "List",
-    "ai.review.keyApprove": "R",
-    "ai.review.keyReject": "E",
+    "ai.review.keyApprove": "W",
+    "ai.review.keyReject": "Q",
     "ai.review.keysMove": "↑ ↓ to move",
     "ai.review.keysList": "↑ ↓ to move · → to open in its document · Space to open or close",
     "ai.review.back": "Back to Review",
@@ -1881,6 +1881,8 @@
     "ai.apps.badSettings": "Magnolia couldn't read Claude Desktop's settings file, so it left it as it was. Add Magnolia by hand (see Other apps).",
     "ai.apps.addFailed": "Magnolia couldn't change Claude Desktop's settings ({{detail}}).",
     "ai.apps.otherApps": "Other apps",
-    "ai.apps.otherAppsText": "In another app's settings for MCP servers, add this:"
+    "ai.apps.otherAppsText": "In another app's settings for MCP servers, add this:",
+    "ai.addedBy": "[Added by {{app}} on {{date}} at {{time}}]",
+    "ai.codedWithAi": "Coded with AI Assistance"
   }
 }

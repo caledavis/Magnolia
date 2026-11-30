@@ -2510,8 +2510,8 @@
       "listLabel": "التغييرات المقترحة",
       "viewFocused": "مركّز",
       "viewList": "قائمة",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ للتنقل",
       "keysList": "↑ ↓ للتنقل · → للفتح في المستند · المسافة للفتح أو الإغلاق",
       "back": "العودة إلى المراجعة"
@@ -2525,6 +2525,8 @@
       "addFailed": "تعذّر على Magnolia تغيير إعدادات Claude Desktop ‏({{detail}}).",
       "otherApps": "تطبيقات أخرى",
       "otherAppsText": "في إعدادات خوادم MCP في تطبيق آخر، أضف ما يلي:"
-    }
+    },
+    "addedBy": "[أضافه {{app}} في {{date}} الساعة {{time}}]",
+    "codedWithAi": "رُمِّز بمساعدة الذكاء الاصطناعي"
   }
 }

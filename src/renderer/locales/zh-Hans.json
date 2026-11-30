@@ -2065,8 +2065,8 @@
       "listLabel": "提议的更改",
       "viewFocused": "聚焦",
       "viewList": "列表",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ 移动",
       "keysList": "↑ ↓ 移动 · → 在文档中打开 · 空格键展开或收起",
       "back": "返回审核"
@@ -2080,6 +2080,8 @@
       "addFailed": "Magnolia 无法更改 Claude Desktop 的设置（{{detail}}）。",
       "otherApps": "其他应用",
       "otherAppsText": "在其他应用的 MCP 服务器设置中，添加以下内容："
-    }
+    },
+    "addedBy": "[由 {{app}} 于 {{date}} {{time}} 添加]",
+    "codedWithAi": "借助 AI 辅助编码"
   }
 }

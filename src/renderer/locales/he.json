@@ -2243,8 +2243,8 @@
       "listLabel": "שינויים מוצעים",
       "viewFocused": "ממוקד",
       "viewList": "רשימה",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ למעבר",
       "keysList": "↑ ↓ למעבר · → לפתיחה במסמך · רווח לפתיחה או לסגירה",
       "back": "חזרה לסקירה"
@@ -2258,6 +2258,8 @@
       "addFailed": "‏Magnolia לא הצליחה לשנות את ההגדרות של Claude Desktop ({{detail}}).",
       "otherApps": "אפליקציות אחרות",
       "otherAppsText": "בהגדרות שרתי ה-MCP של אפליקציה אחרת, יש להוסיף את זה:"
-    }
+    },
+    "addedBy": "[נוסף על ידי {{app}} ב־{{date}} בשעה {{time}}]",
+    "codedWithAi": "קודד בעזרת סיוע בינה מלאכותית"
   }
 }

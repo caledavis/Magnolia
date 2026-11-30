@@ -10,8 +10,9 @@ import { measureLabelWidth } from '../../utils/measure-text'
 import { MemoQuoteIcons } from './MemoQuoteIcons'
 import { TranscriptGutter, TRANSCRIPT_ROW_STYLE } from './TranscriptGutter'
 import { CodeLabel } from './CodeLabel'
+import { useAiCodings } from '../../utils/ai/ai-codings'
 import { useMemoStore } from '../../stores/memo-store'
-import { blendColors, multiColorUnderline } from '../../utils/code-highlight'
+import { blendColors, highlightCorners, highlightFill, multiColorUnderline } from '../../utils/code-highlight'
 import { computeTextEdit } from '../../utils/text-edit-offsets'
 import { continueListEdit, toggleMarkEdit } from '../../utils/notes'
 import { useTranslation } from 'react-i18next'
@@ -253,6 +254,8 @@ function CodedTextViewImpl({
   const [announcement, setAnnouncement] = useState('')
   const hintId = useId()
 
+  // Codings made by an AI coder: a sparkle beside their code names.
+  const aiCodings = useAiCodings(selections)
   const codeMap = useMemo(() => {
     const m = new Map<string, Code>()
     const walk = (list: Code[]) => {
@@ -881,14 +884,21 @@ function CodedTextViewImpl({
 
   type SpanAtom = { cpStart: number; cpEnd: number; node: React.ReactNode }
 
-  const buildSpanAtoms = (span: LineSpan, key: string): SpanAtom[] => {
+  /** `joins`: whether the coded text runs on into the span before and
+   *  after this one (a passage coded with several codes is several spans),
+   *  so only the run's own ends are rounded. */
+  const buildSpanAtoms = (span: LineSpan, key: string, joins: { before: boolean; after: boolean }): SpanAtom[] => {
     const hasHighlight = span.activeCodes.length > 0
     const uniqueColors = [...new Set(span.activeCodes.map((ac) => ac.color))]
     const isMultiCode = uniqueColors.length > 1
 
-    const codeBg = hasHighlight
-      ? blendColors(uniqueColors, isMultiCode ? 0.15 : 0.12)
-      : 'transparent'
+    const alpha = isMultiCode ? 0.15 : 0.12
+    const codeBg = hasHighlight ? blendColors(uniqueColors, alpha) : 'transparent'
+    // As if drawn with a highlighter: a touch more ink towards the bottom
+    // of each line, and rounded ends (highlightCorners).
+    const codeFill = hasHighlight
+      ? highlightFill(uniqueColors, alpha)
+      : ''
 
     const underlineStyle = hasHighlight ? multiColorUnderline(uniqueColors) : {}
 
@@ -930,11 +940,23 @@ function CodedTextViewImpl({
     // Memo wave is rendered on a WRAPPER span (not per-atom) to keep it continuous.
     // Atoms just get paddingBottom for spacing.
     const codeStyle: React.CSSProperties = {
-      backgroundColor: codeBg,
-      borderRadius: hasHighlight ? 2 : 0,
       position: 'relative' as const,
+      // Each line of a wrapped passage its own rounded stroke, with its own
+      // gradient, rather than one box cut across the lines.
+      ...(hasHighlight ? { WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' } : {}),
       // When no annotations: use original underlineStyle (borderBottom or backgroundImage)
+      // over the highlight's fill.
       ...(!hasAnyAnnotation ? underlineStyle : {}),
+      ...(!hasAnyAnnotation && hasHighlight
+        ? (underlineStyle.backgroundImage
+          ? {
+              backgroundImage: `${underlineStyle.backgroundImage as string}, ${codeFill}`,
+              backgroundSize: `${(underlineStyle.backgroundSize as string) || '4px 2.5px'}, 100% 100%`,
+              backgroundPosition: 'bottom left, top left',
+              backgroundRepeat: 'repeat-x, no-repeat'
+            }
+          : { backgroundImage: codeFill })
+        : {}),
       // When annotations: use combined background images for all underlines + waves.
       // The highlight colour is added as the last (bottom) background layer,
       // sized to cover only the content area (not the padding where waves render).
@@ -942,7 +964,7 @@ function CodedTextViewImpl({
         const allBgRepeats: string[] = allBgImages.map(() => 'repeat-x')
         // Add highlight as the last (bottom) background layer, covering only content area
         if (hasHighlight && codeBg !== 'transparent') {
-          allBgImages.push(`linear-gradient(${codeBg}, ${codeBg})`)
+          allBgImages.push(codeFill)
           allBgSizes.push('100% calc(100% - 8px)')
           allBgPositions.push('top left')
           allBgRepeats.push('no-repeat')
@@ -973,7 +995,7 @@ function CodedTextViewImpl({
           <span
             key={key}
             data-cpoffset={cpOffset}
-            style={codeStyle}
+            style={hasHighlight ? { ...codeStyle, ...highlightCorners(!joins.before, !joins.after) } : codeStyle}
             onContextMenu={(e) => handleContextMenu(e, span)}
             title={codeTitles}
           >
@@ -1019,7 +1041,7 @@ function CodedTextViewImpl({
           <span
             key={`${key}-${i}`}
             data-cpoffset={segStart}
-            style={codeStyle}
+            style={hasHighlight ? { ...codeStyle, ...highlightCorners(i === 0 && !joins.before, i === sorted.length - 2 && !joins.after) } : codeStyle}
             onContextMenu={(e) => handleContextMenu(e, span)}
             title={titleParts.length > 0 ? titleParts.join(' | ') : undefined}
           >
@@ -1817,6 +1839,7 @@ function CodedTextViewImpl({
               color={lb.color}
               maxWidth={lb.maxWidth}
               text={lb.codeName}
+              ai={aiCodings.has(lb.codingGuid)}
               onMouseEnter={() => setHoveredRange(range)}
               onMouseLeave={() => { if (!lockedRange) setHoveredRange(null) }}
               onClick={() => {
@@ -1962,8 +1985,9 @@ function CodedTextViewImpl({
               {(() => {
                 // Build precise atoms (sub-split at memo boundaries) for all spans.
                 let atoms: SpanAtom[] = []
+                const coded = (si: number) => (line.spans[si]?.activeCodes.length ?? 0) > 0
                 for (let si = 0; si < line.spans.length; si++) {
-                  atoms.push(...buildSpanAtoms(line.spans[si], `${lineIdx}-${si}`))
+                  atoms.push(...buildSpanAtoms(line.spans[si], `${lineIdx}-${si}`, { before: coded(si - 1), after: coded(si + 1) }))
                 }
                 if (atoms.length === 0) return null
 

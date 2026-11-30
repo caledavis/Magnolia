@@ -6,7 +6,9 @@
  * `data-margin-label` hook apply everywhere at once.
  */
 import type { MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LABEL_H } from './bracketLayout'
+import { Icon, faSparkles } from '../Icon'
 
 interface Props {
   left: number
@@ -24,6 +26,9 @@ interface Props {
    *  an underline to signal the toggled state. Callers that don't
    *  support locking simply omit the prop. */
   locked?: boolean
+  /** Made by an AI coder (approved in the AI Assistance Viewer): the
+   *  sparkle follows the name, and stays when a long name is cut short. */
+  ai?: boolean
   onMouseEnter?: (e: MouseEvent<HTMLDivElement>) => void
   onMouseLeave?: (e: MouseEvent<HTMLDivElement>) => void
   onClick?: (e: MouseEvent<HTMLDivElement>) => void
@@ -39,12 +44,15 @@ export function CodeLabel({
   text,
   title,
   locked,
+  ai,
   onMouseEnter,
   onMouseLeave,
   onClick,
   onDoubleClick,
   onContextMenu
 }: Props) {
+  const { t } = useTranslation()
+  const tip = title ?? text
   return (
     <div
       data-margin-label="1"
@@ -65,16 +73,22 @@ export function CodeLabel({
         textOverflow: 'ellipsis',
         cursor: 'pointer',
         pointerEvents: 'auto',
-        textDecoration: locked ? 'underline' : undefined
+        textDecoration: locked ? 'underline' : undefined,
+        ...(ai ? { display: 'flex', alignItems: 'center', gap: 2 } : {})
       }}
-      title={title ?? text}
+      title={ai ? `${tip}\n${t('ai.codedWithAi')}` : tip}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       onContextMenu={onContextMenu}
     >
-      {text}
+      {ai ? (
+        <>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{text}</span>
+          <Icon icon={faSparkles} size="9px" style={{ flexShrink: 0 }} />
+        </>
+      ) : text}
     </div>
   )
 }

@@ -2154,8 +2154,8 @@
       "listLabel": "Voorgestelde wijzigingen",
       "viewFocused": "Gericht",
       "viewList": "Lijst",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ om te bewegen",
       "keysList": "↑ ↓ om te bewegen · → om in het document te openen · Spatie om te openen of te sluiten",
       "back": "Terug naar beoordelen"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia kon de instellingen van Claude Desktop niet wijzigen ({{detail}}).",
       "otherApps": "Andere apps",
       "otherAppsText": "Voeg dit toe in de instellingen voor MCP-servers van een andere app:"
-    }
+    },
+    "addedBy": "[Toegevoegd door {{app}} op {{date}} om {{time}}]",
+    "codedWithAi": "Gecodeerd met AI-assistentie"
   }
 }

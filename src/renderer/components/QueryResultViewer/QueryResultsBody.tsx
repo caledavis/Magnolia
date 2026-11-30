@@ -35,7 +35,7 @@ import type {
 import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { PdfRegionThumbnail } from '../DocumentViewer/PdfRegionThumbnail'
-import { blendColors, multiColorUnderline } from '../../utils/code-highlight'
+import { highlightStyle } from '../../utils/code-highlight'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { renderPdfRegionThumbnail } from '../../utils/pdf-thumbnail'
 import { renderImageRegionThumbnail } from '../../utils/image-thumbnail'
@@ -103,6 +103,7 @@ export function buildHighlightedSpans(
   const sorted = Array.from(breaks).sort((a, b) => a - b)
   const chars = Array.from(text)
   const spans: React.ReactNode[] = []
+  const coveredAt = (i: number) => i >= 0 && i < sorted.length - 1 && highlights.some((h) => h.start <= sorted[i] && h.end >= sorted[i + 1])
   for (let i = 0; i < sorted.length - 1; i++) {
     const s = sorted[i], e = sorted[i + 1]
     const segment = chars.slice(s, e).join('')
@@ -111,11 +112,9 @@ export function buildHighlightedSpans(
       const tooltip = [...new Set(covering.map((h) => h.codeName))].join(', ')
       const uniqueColors = [...new Set(covering.map((h) => h.color))]
       const isMultiCode = uniqueColors.length > 1
-      const style: React.CSSProperties = {
-        backgroundColor: blendColors(uniqueColors, isMultiCode ? 0.15 : 0.12),
-        borderRadius: 'var(--radius-sm)',
-        ...multiColorUnderline(uniqueColors)
-      }
+      // As in the documents (CodedTextView): a highlighter stroke, square
+      // where it runs on into the next code's.
+      const style = highlightStyle(uniqueColors, isMultiCode ? 0.15 : 0.12, { before: coveredAt(i - 1), after: coveredAt(i + 1) })
       spans.push(<span key={i} title={tooltip} style={style}>{segment}</span>)
     } else {
       spans.push(<span key={i}>{segment}</span>)

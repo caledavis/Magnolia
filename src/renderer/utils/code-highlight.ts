@@ -51,3 +51,47 @@ export function multiColorUnderline(colors: string[]): React.CSSProperties {
     paddingBottom: 3
   }
 }
+
+/** A highlight's fill, as if drawn with a highlighter: a touch more ink
+ *  along the bottom of each line. `alpha` is its strength through the
+ *  middle; text documents and PDFs share this, so they look alike. */
+export function highlightFill(colors: string[], alpha: number): string {
+  return `linear-gradient(to bottom, ${blendColors(colors, alpha - 0.015)}, ${blendColors(colors, alpha)} 45%, ${blendColors(colors, alpha + 0.07)})`
+}
+
+/** How round a highlight's ends are, as if drawn with a highlighter. */
+export const HIGHLIGHT_RADIUS = 4
+
+/** Rounded corners at a highlight's start and/or end, in the text's own
+ *  direction (logical corners: a right-to-left line starts on the right).
+ *  An end that runs on into the next coded span stays square, so a
+ *  passage with several codes reads as one stroke. */
+export function highlightCorners(start: boolean, end: boolean): React.CSSProperties {
+  const s = start ? HIGHLIGHT_RADIUS : 0
+  const e = end ? HIGHLIGHT_RADIUS : 0
+  return { borderStartStartRadius: s, borderEndStartRadius: s, borderStartEndRadius: e, borderEndEndRadius: e }
+}
+
+/** The whole style of a coded stretch of text outside the document viewer
+ *  (query results, the AI Assistance Viewer): the highlighter fill, its
+ *  rounded ends, each wrapped line drawn as its own stroke, and the code's
+ *  underline. `joins` says whether the stretch runs on into coded text
+ *  before and after it, whose ends stay square. */
+export function highlightStyle(colors: string[], alpha: number, joins: { before?: boolean; after?: boolean } = {}): React.CSSProperties {
+  const underline = multiColorUnderline(colors)
+  const fill = highlightFill(colors, alpha)
+  return {
+    ...underline,
+    ...(underline.backgroundImage
+      ? {
+          backgroundImage: `${underline.backgroundImage as string}, ${fill}`,
+          backgroundSize: `${(underline.backgroundSize as string) || '4px 2.5px'}, 100% 100%`,
+          backgroundPosition: 'bottom left, top left',
+          backgroundRepeat: 'repeat-x, no-repeat'
+        }
+      : { backgroundImage: fill }),
+    WebkitBoxDecorationBreak: 'clone',
+    boxDecorationBreak: 'clone',
+    ...highlightCorners(!joins.before, !joins.after)
+  }
+}

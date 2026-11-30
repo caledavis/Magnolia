@@ -2154,8 +2154,8 @@
       "listLabel": "प्रस्तावित परिवर्तन",
       "viewFocused": "केंद्रित",
       "viewList": "सूची",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ से आगे-पीछे जाएँ",
       "keysList": "↑ ↓ से आगे-पीछे जाएँ · दस्तावेज़ में खोलने के लिए → · खोलने या बंद करने के लिए Space",
       "back": "समीक्षा पर वापस जाएँ"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia, Claude Desktop की सेटिंग नहीं बदल सका ({{detail}})।",
       "otherApps": "अन्य ऐप",
       "otherAppsText": "किसी दूसरे ऐप की MCP सर्वर सेटिंग में यह जोड़ें:"
-    }
+    },
+    "addedBy": "[{{app}} द्वारा {{date}} को {{time}} बजे जोड़ा गया]",
+    "codedWithAi": "AI सहायता से कोड किया गया"
   }
 }

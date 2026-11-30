@@ -2332,8 +2332,8 @@
       "listLabel": "Siūlomi pakeitimai",
       "viewFocused": "Sutelktas",
       "viewList": "Sąrašas",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ judėti",
       "keysList": "↑ ↓ judėti · → – atverti dokumente · Tarpas – atverti arba užverti",
       "back": "Grįžti į peržiūrą"
@@ -2347,6 +2347,8 @@
       "addFailed": "Magnolia nepavyko pakeisti Claude Desktop nuostatų ({{detail}}).",
       "otherApps": "Kitos programos",
       "otherAppsText": "Kitos programos MCP serverių nuostatose pridėkite tai:"
-    }
+    },
+    "addedBy": "[Pridėjo {{app}} {{date}} {{time}}]",
+    "codedWithAi": "Koduota su DI pagalba"
   }
 }

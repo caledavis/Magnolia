@@ -2,7 +2,7 @@
  * Deciding an AI Assistance coding in its document: opened from the AI
  * Assistance Viewer (a click on a coding), the document shows the passage
  * highlighted (TextDocumentPane keeps it so until it's decided), and this
- * bar floats over it with what's proposed and Reject (E) / Approve (R).
+ * bar floats over it with what's proposed and Reject (Q) / Approve (W).
  * Deciding, or Back to review (← or Escape), returns to the Viewer.
  */
 import { useEffect } from 'react'
@@ -13,6 +13,22 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { approve, deny, withRequirements } from '../../utils/ai/apply'
 import { AI_REVIEW_TAB_ID } from '../../utils/tab-ids'
+import { useKeyCap } from '../../utils/keys'
+
+/** The keys that reject and approve a change, by position: the two at
+ *  the left of the top letter row (Q and W on QWERTY, A and Z on AZERTY),
+ *  in the order of the Reject and Approve buttons. */
+export const REJECT_KEY = 'KeyQ'
+export const APPROVE_KEY = 'KeyW'
+
+/** The letters those keys give on this keyboard, for the hints. */
+export function useReviewKeyCaps(): { reject: string; approve: string } {
+  const { t } = useTranslation()
+  return {
+    reject: useKeyCap(REJECT_KEY, t('ai.review.keyReject')),
+    approve: useKeyCap(APPROVE_KEY, t('ai.review.keyApprove'))
+  }
+}
 
 /** Open a coding proposal in its document, to decide it there. */
 export function reviewInDocument(p: AiProposal): void {
@@ -41,6 +57,7 @@ function typing(e: KeyboardEvent): boolean {
 
 export function AiReviewBar() {
   const { t } = useTranslation()
+  const caps = useReviewKeyCaps()
   const reviewing = useAiReviewStore((s) => s.reviewing)
   const proposals = useAiStore((s) => s.proposals)
   const viewed = useDocumentStore((s) => s.viewedDocumentGuid)
@@ -61,14 +78,14 @@ export function AiReviewBar() {
     backToReview()
   }
 
-  // E rejects, R approves (by position, as in the Viewer); ← or Escape
+  // Q rejects, W approves (by position, as in the Viewer); ← or Escape
   // goes back. Not while typing.
   useEffect(() => {
     if (!shown) return
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return
-      if (e.code === 'KeyR') decide(true)
-      else if (e.code === 'KeyE') decide(false)
+      if (e.code === APPROVE_KEY) decide(true)
+      else if (e.code === REJECT_KEY) decide(false)
       else if (e.key === 'Escape' || e.key === 'ArrowLeft') backToReview()
       else return
       e.preventDefault()
@@ -128,10 +145,10 @@ export function AiReviewBar() {
         <span style={{ flex: 1 }} />
         <button type="button" className="secondary" onClick={backToReview} style={centred}>{t('ai.review.back')}<kbd style={kbd}>←</kbd></button>
         <button type="button" className="secondary" onClick={() => decide(false)} style={centred}>
-{t('ai.review.deny')}<kbd style={kbd}>{t('ai.review.keyReject')}</kbd>
+{t('ai.review.deny')}<kbd style={kbd}>{caps.reject}</kbd>
         </button>
         <button type="button" onClick={() => decide(true)} style={centred}>
-{t('ai.review.approve')}<kbd style={kbd}>{t('ai.review.keyApprove')}</kbd>
+{t('ai.review.approve')}<kbd style={kbd}>{caps.approve}</kbd>
         </button>
       </div>
     </div>

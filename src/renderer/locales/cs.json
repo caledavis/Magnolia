@@ -2332,8 +2332,8 @@
       "listLabel": "Navržené změny",
       "viewFocused": "Zaměřené",
       "viewList": "Seznam",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ pro pohyb",
       "keysList": "↑ ↓ pro pohyb · → otevře v dokumentu · Mezerník otevře nebo zavře",
       "back": "Zpět ke kontrole"
@@ -2347,6 +2347,8 @@
       "addFailed": "Aplikace Magnolia nemohla změnit nastavení Claude Desktop ({{detail}}).",
       "otherApps": "Další aplikace",
       "otherAppsText": "V nastavení serverů MCP jiné aplikace přidejte toto:"
-    }
+    },
+    "addedBy": "[Přidáno aplikací {{app}} {{date}} v {{time}}]",
+    "codedWithAi": "Kódováno s Asistencí AI"
   }
 }

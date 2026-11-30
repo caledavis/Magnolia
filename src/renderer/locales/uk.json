@@ -2332,8 +2332,8 @@
       "listLabel": "Запропоновані зміни",
       "viewFocused": "По одному",
       "viewList": "Список",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ — переміщення",
       "keysList": "↑ ↓ — переміщення · → — відкрити в документі · Пробіл — відкрити або закрити",
       "back": "Назад до перевірки"
@@ -2347,6 +2347,8 @@
       "addFailed": "Magnolia не вдалося змінити налаштування Claude Desktop ({{detail}}).",
       "otherApps": "Інші застосунки",
       "otherAppsText": "У налаштуваннях MCP-серверів іншого застосунку додайте таке:"
-    }
+    },
+    "addedBy": "[Додано застосунком {{app}} {{date}} о {{time}}]",
+    "codedWithAi": "Закодовано з Допомогою ШІ"
   }
 }

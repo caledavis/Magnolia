@@ -3,10 +3,14 @@
  *
  * Approved changes are made together, so one Undo takes them all back (the
  * undo history groups changes made at once). Codings are recorded as made
- * by an AI coder, a user of the project named for the model ("AI (claude-
- * sonnet-5-5)"), which the project file keeps as the standard's coder of
- * each coding; and each approval is noted in the Logbook: what was
- * approved, the model, and what the user had asked.
+ * by an AI coder, a user of the project named for the person who approved
+ * them and the app that proposed them ("Dr Cale Davis (AI: Claude
+ * Desktop)"), which the project file keeps as the standard's coder of
+ * each coding (creatingUser), so the person and the AI are both on it in
+ * any program; Magnolia also lists the coder as an AI one (ai-store
+ * `coders`), for the sparkle beside its codings. A new code's description
+ * says which app added it, and when. Each approval is noted in the
+ * Logbook: what was approved, and the app.
  *
  * Proposals depend on each other: a coding with a proposed new code needs
  * the code, and a new code under a proposed one needs its parent.
@@ -26,6 +30,7 @@ import type { SurveyFormatData, TextSource } from '../../models/types'
 import { buildCellText } from '../survey/cell-text'
 import { documentText } from './tools'
 import { onUndoRestore } from '../../stores/undo-store'
+import { formatDate, formatDateTime } from '../../i18n'
 
 const t = (key: string, vars?: Record<string, unknown>) => i18n.t(key, vars) as string
 
@@ -87,15 +92,33 @@ export function deny(ids: string[]): void {
   store.setProposals((ps) => ps.map((p) => (all.includes(p.id) && p.status === 'pending' ? { ...p, status: 'denied', decidedAt: now } : p)))
 }
 
-/** The project's coder for a model, added if it isn't there yet. */
-function aiCoder(model: string): string {
-  const name = `AI (${model.split(' · ').pop() || model})`
+/** The project's coder for codings the user approves from `app`, added
+ *  if it isn't there yet: the user's own name (Preferences → General) and
+ *  the app, "Dr Cale Davis (AI: Claude Desktop)"; "AI (Claude Desktop)"
+ *  with no name set. Not translated: it's stored in the project, and a
+ *  coder must keep one name whatever language Magnolia is in. */
+function aiCoder(app: string): string {
+  const me = usePreferencesStore.getState().userName.trim()
+  const name = me ? `${me} (AI: ${app})` : `AI (${app})`
+  const ai = useAiStore.getState()
   const project = useProjectStore.getState()
-  const found = project.users.find((u) => u.name === name)
+  const found = project.users.find((u) => u.name === name && ai.coders?.includes(u.guid))
   if (found) return found.guid
   const guid = generateGuid()
   useProjectStore.setState({ users: [...project.users, { guid, name }] })
+  ai.addCoder(guid)
   return guid
+}
+
+/** What a new code's description ends with: which app added it, and when
+ *  (the approval), e.g. "[Added by Claude Desktop on 30 November 2026 at
+ *  14:05]", in the interface language. */
+export function addedByLine(app: string, when: Date): string {
+  return t('ai.addedBy', {
+    app,
+    date: formatDate(when, { day: '2-digit', month: 'long', year: 'numeric' }),
+    time: formatDateTime(when, { hour: '2-digit', minute: '2-digit' })
+  })
 }
 
 function textAt(source: TextSource, start: number, end: number, cell?: { respondentId: string; questionId: string }): string {
@@ -161,7 +184,8 @@ export function approve(ids: string[]): { applied: number; failed: number } {
       const parent = parentGuid ? codes.findCode(parentGuid) : undefined
       const colour = c.color || parent?.color || palette[codes.flatCodes().length % palette.length]
       const guid = useCodeStore.getState().addCode(c.name, colour, parentGuid)
-      if (c.description) useCodeStore.getState().setCodeDescription(guid, c.description)
+      const stamp = addedByLine(p.model, new Date())
+      useCodeStore.getState().setCodeDescription(guid, c.description?.trim() ? `${c.description.trim()}\n\n${stamp}` : stamp)
       created[c.ref] = guid
       ok()
     } else if (c.type === 'editCode') {

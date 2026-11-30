@@ -82,7 +82,7 @@ async function spec(t) {
   // A list to move through: the current change in full, the others as lines.
   const list = () => review.querySelector('[role="listbox"]')
   const focused = () => list()?.querySelector('[aria-selected="true"]')
-  const keyCodes = { e: 'KeyE', r: 'KeyR' }
+  const keyCodes = { q: 'KeyQ', w: 'KeyW' }
   const key = async (k) => { list()?.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: keyCodes[k] ?? k, bubbles: true })); await t.sleep(500) }
   t.check('the Viewer lists each change as it comes', !!(await t.until(() => list()?.querySelectorAll('[data-proposal]').length === 3, 3000)), list()?.textContent.slice(0, 200))
   t.check('the first is shown in full: the new code', /Test AI code/.test(focused()?.textContent ?? '') && /New code/.test(focused()?.textContent ?? ''), focused()?.textContent.slice(0, 100))
@@ -129,7 +129,7 @@ async function spec(t) {
   const lines = [...review.querySelectorAll('li[data-proposal]')]
   t.check('List shows each change as a line, to decide there', lines.length === 3 && lines.every((l) => l.querySelector('button[aria-label="Approve"]') && l.querySelector('button[aria-label="Reject"]')), String(lines.length))
   // Its keys work after a click (a click doesn't move the keyboard on
-  // macOS): E rejects the clicked row.
+  // macOS): Q rejects the clicked row.
   const listEl = review.querySelector('ul.ai-list')
   document.body.focus()
   const third = lines[2]
@@ -199,14 +199,14 @@ async function spec(t) {
   await t.until(() => list()?.querySelectorAll('[data-proposal]').length === 4, 3000)
   await key('End')
   t.check('a new code shows where it goes, as Parent/New code', (focused()?.textContent ?? '').includes(`${firstCode.name}/Child test`), focused()?.textContent.slice(0, 80))
-  await key('e')
+  await key('q')
 
-  // Reject the renaming (E), from the keyboard.
+  // Reject the renaming (Q), from the keyboard.
   await t.sleep(700)
   undo.getState().clearHistory()
   await key('End')
   t.check('the renaming is reached with End', /Renamed by AI/.test(focused()?.textContent ?? ''), focused()?.textContent.slice(0, 80))
-  await key('e')
+  await key('q')
   t.check('a rejected change isn\'t made', codes.getState().findCode(firstCode.guid).name === firstCode.name && ai.getState().proposals.some((p) => p.change.type === 'editCode' && p.status === 'denied'))
   // Rejecting is an Undo step: Undo brings it back to review, Redo rejects it again.
   const renameStatus = () => ai.getState().proposals.find((p) => p.change.type === 'editCode')?.status
@@ -219,17 +219,18 @@ async function spec(t) {
   await t.sleep(700)
   undo.getState().clearHistory()
 
-  // Approve the coding (R): its new code comes with it.
+  // Approve the coding (W): its new code comes with it.
   await key('Home')
   await key('ArrowDown')
   t.check('the coding says it needs the new code', /also approves the new code/.test(focused()?.textContent ?? ''), focused()?.textContent.slice(0, 120))
-  await key('r')
+  await key('w')
   await t.sleep(100)
   const made = codes.getState().flatCodes().find((c) => c.name === 'Test AI code')
-  t.check('approving the coding makes the code too', !!made && made.description === 'When a participant says so.')
+  t.check('approving the coding makes the code too', !!made && made.description?.startsWith('When a participant says so.\n\n'), made?.description)
+  t.check('whose description says which app added it, and when', /\n\n\[Added by Claude Desktop on .+ at .+\]$/.test(made?.description ?? ''), made?.description)
   const sel = docs.getState().sources.find((s) => s.guid === doc.guid).selections.find((s) => s.codings.some((c) => c.codeGuid === made?.guid))
   const coder = project.getState().users.find((u) => u.guid === sel?.codings[0].creatingUser)
-  t.check('and the coding, by an AI coder', !!sel && coder?.name === 'AI (Claude Desktop)', coder?.name)
+  t.check('and the coding, by an AI coder named for the user and the app', !!sel && coder?.name === 'Tester (AI: Claude Desktop)' && ai.getState().coders?.includes(coder.guid), coder?.name)
   t.check('on exactly the quoted passage', !!sel && Array.from(text).slice(sel.startPosition, sel.endPosition).join('') === quote)
   t.check('the Logbook notes it', /AI Assistance: 2 changes approved/.test(logbook.getState().entries[0]?.title ?? '') && /Claude Desktop/.test(logbook.getState().entries[0]?.content ?? ''))
   t.check('a screen reader is told, and nothing is added to the Viewer', !!(await t.until(() => [...document.querySelectorAll('[aria-live="assertive"]')].some((e) => /2 changes made/.test(e.textContent)), 2000)) && !/2 changes made/.test(review.textContent))
@@ -263,4 +264,13 @@ async function spec(t) {
   const prefsPane = service?.closest('div[style*="max-width"]')
   const rp = await window.axe.run(prefsPane ?? document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] })
   t.check('which passes axe', rp.violations.length === 0, rp.violations.map((v) => v.id + ': ' + v.nodes.slice(0, 2).map((n) => n.html.slice(0, 100)).join(' / ')).join(' || '))
+
+  // In the document, the AI's coding has the sparkle beside its code's
+  // name, and the user's own codings don't.
+  docs.getState().viewDocument(doc.guid)
+  const labels = () => [...document.querySelectorAll('[data-margin-label]')].filter(t.visible)
+  const aiLabel = await t.until(() => labels().find((l) => l.textContent === 'Test AI code'), 8000)
+  t.check('in the document, the AI coding has the sparkle', !!aiLabel?.querySelector('svg') && /Coded with AI Assistance/.test(aiLabel?.title ?? ''), aiLabel?.outerHTML.slice(0, 200))
+  const others = labels().filter((l) => l !== aiLabel)
+  t.check("and the user's own codings don't", others.length > 0 && others.every((l) => !l.querySelector('svg')), String(others.length))
 }

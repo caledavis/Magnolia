@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PlainTextSelection, Code, Memo } from '../../models/types'
 import { layoutBrackets, capGeometry, bracketPieces, COL_W, LABEL_H, LABEL_GAP } from './bracketLayout'
 import { CodeLabel } from './CodeLabel'
+import { useAiCodings } from '../../utils/ai/ai-codings'
 import { layoutIcons, buildIconItems, iconRoomAt, ICON_COL_W, LABEL_TO_ICON_GAP, LINE_GROUP_TOLERANCE, type IconGroup } from './iconLayout'
 import { MemoQuoteIcons } from './MemoQuoteIcons'
 import { useMemoStore } from '../../stores/memo-store'
@@ -284,6 +285,7 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
   }
   const [iconGroups, setIconGroups] = useState<IconGroup[]>([])
   const codeMap = useMemo(() => buildCodeMap(codes), [codes])
+  const aiCodings = useAiCodings(selections)
   // labelMaxWidthFor measures the DOM and is new every render; the
   // measuring effect below reads the latest through this ref rather than
   // rerunning (and setting state) on every render.
@@ -424,6 +426,7 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
               color={b.color}
               maxWidth={labelMaxWidthFor(b.labelLeft, b.labelTop, iconGroups)}
               text={b.codeName}
+              ai={aiCodings.has(b.codingGuid)}
               onMouseEnter={() => {
                 if (b.isRegion) {
                   onHoverSelectionGuid?.(b.selectionGuid)

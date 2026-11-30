@@ -2243,8 +2243,8 @@
       "listLabel": "Modifications proposées",
       "viewFocused": "Ciblée",
       "viewList": "Liste",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ pour se déplacer",
       "keysList": "↑ ↓ pour se déplacer · → pour ouvrir dans son document · Espace pour ouvrir ou fermer",
       "back": "Retour à l’examen"
@@ -2258,6 +2258,8 @@
       "addFailed": "Magnolia n’a pas pu modifier les réglages de Claude Desktop ({{detail}}).",
       "otherApps": "Autres applications",
       "otherAppsText": "Dans les réglages des serveurs MCP d’une autre application, ajoutez ceci :"
-    }
+    },
+    "addedBy": "[Ajouté par {{app}} le {{date}} à {{time}}]",
+    "codedWithAi": "Codé avec l’Assistance IA"
   }
 }

@@ -2154,8 +2154,8 @@
       "listLabel": "Föreslagna ändringar",
       "viewFocused": "Fokuserad",
       "viewList": "Lista",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ för att flytta",
       "keysList": "↑ ↓ för att flytta · → för att öppna i dokumentet · Blanksteg för att öppna eller stänga",
       "back": "Tillbaka till granskning"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia kunde inte ändra inställningarna för Claude Desktop ({{detail}}).",
       "otherApps": "Andra appar",
       "otherAppsText": "Lägg till detta i en annan apps inställningar för MCP-servrar:"
-    }
+    },
+    "addedBy": "[Tillagd av {{app}} den {{date}} kl. {{time}}]",
+    "codedWithAi": "Kodad med AI-assistans"
   }
 }

@@ -2154,8 +2154,8 @@
       "listLabel": "Foreslåede ændringer",
       "viewFocused": "Fokuseret",
       "viewList": "Liste",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ for at flytte",
       "keysList": "↑ ↓ for at flytte · → for at åbne i dokumentet · Mellemrum for at åbne eller lukke",
       "back": "Tilbage til gennemgang"
@@ -2169,6 +2169,8 @@
       "addFailed": "Magnolia kunne ikke ændre Claude Desktops indstillinger ({{detail}}).",
       "otherApps": "Andre apps",
       "otherAppsText": "Tilføj dette i en anden apps indstillinger for MCP-servere:"
-    }
+    },
+    "addedBy": "[Tilføjet af {{app}} den {{date}} kl. {{time}}]",
+    "codedWithAi": "Kodet med AI-assistance"
   }
 }

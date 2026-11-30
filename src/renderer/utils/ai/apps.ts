@@ -28,7 +28,11 @@ export function appName(client: string): string {
   // Claude Desktop calls itself "claude-ai", or (in agent mode)
   // "local-agent-mode-…".
   if (/^claude(-ai)?$/i.test(client) || /^local-agent-mode/i.test(client)) return 'Claude Desktop'
-  return client || 'An AI app'
+  // Any other name is whatever the app says it is: it names a coder in the
+  // project and goes into code descriptions (Markdown), so plain words
+  // only, on one line, and not a paragraph.
+  const plain = client.replace(/[\p{Cc}\p{Cf}\[\]()<>*_`#|\\!~]/gu, ' ').replace(/\s+/g, ' ').trim()
+  return Array.from(plain).slice(0, 40).join('').trim() || 'An AI app'
 }
 
 /** The AI Assistance Viewer, in front. */

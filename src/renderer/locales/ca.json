@@ -2243,8 +2243,8 @@
       "listLabel": "Canvis proposats",
       "viewFocused": "Enfocada",
       "viewList": "Llista",
-      "keyApprove": "R",
-      "keyReject": "E",
+      "keyApprove": "W",
+      "keyReject": "Q",
       "keysMove": "↑ ↓ per moure-us",
       "keysList": "↑ ↓ per moure-us · → per obrir-lo al document · Espai per obrir o tancar",
       "back": "Torna a la revisió"
@@ -2258,6 +2258,8 @@
       "addFailed": "El Magnolia no ha pogut canviar la configuració de Claude Desktop ({{detail}}).",
       "otherApps": "Altres aplicacions",
       "otherAppsText": "A la configuració de servidors MCP d’una altra aplicació, afegiu això:"
-    }
+    },
+    "addedBy": "[Afegit per {{app}} el {{date}} a les {{time}}]",
+    "codedWithAi": "Codificat amb l’Assistència d’IA"
   }
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 /**
  * Keyboard shortcuts and typing that work on every keyboard layout and
  * input method.
@@ -67,4 +68,24 @@ export function keyCombo(e: KeyLike & { ctrlKey: boolean; altKey: boolean; shift
   if (byPlace && !/^[A-Z0-9]$/.test(key)) key = byPlace[1] ?? byPlace[2]
   parts.push(key)
   return parts.join('+')
+}
+
+/** The letter a key gives on this keyboard, by its position (`code`, e.g.
+ *  "KeyQ"): "A" for KeyQ on a French AZERTY keyboard. Only Chromium-based
+ *  web views (Windows) can tell, through the Keyboard API; elsewhere
+ *  `fallback` (the key's QWERTY letter, as each language's text gives it). */
+export function useKeyCap(code: string, fallback: string): string {
+  const [cap, setCap] = useState(fallback)
+  useEffect(() => {
+    setCap(fallback)
+    const kb = (navigator as { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard
+    if (!kb?.getLayoutMap) return
+    let live = true
+    kb.getLayoutMap().then((map) => {
+      const key = map.get(code)
+      if (live && key && /^\p{L}$/u.test(key)) setCap(key.toLocaleUpperCase())
+    }, () => { /* not allowed here: the fallback stands */ })
+    return () => { live = false }
+  }, [code, fallback])
+  return cap
 }
