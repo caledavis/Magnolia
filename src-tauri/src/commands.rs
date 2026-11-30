@@ -1386,6 +1386,13 @@ pub async fn update_panel_visibility(
     Ok(())
 }
 
+/// Before another project opens: close the memo windows, each asking to
+/// save its changes first. False if one's Cancel kept it open.
+#[tauri::command]
+pub async fn close_memo_windows(app: AppHandle) -> CmdResult<bool> {
+    Ok(windows::close_memo_windows(&app).await)
+}
+
 #[tauri::command]
 pub async fn flush_complete(app: AppHandle) -> CmdResult<()> {
     windows::flush_complete(&app);

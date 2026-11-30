@@ -191,6 +191,7 @@ pub fn run() {
             commands::quit_app,
             commands::update_panel_visibility,
             commands::flush_complete,
+            commands::close_memo_windows,
             commands::flush_heartbeat,
             commands::flush_cancelled,
             commands::window_title_changed,

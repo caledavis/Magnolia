@@ -576,6 +576,7 @@ const api: MagnoliaAPI = {
   onNewProjectAtPath: (callback) => onQueued<{ filePath: string; projectName: string }>('new-project-at-path', callback),
   onFlushAndClose: (callback) => on('flush-and-close', () => callback()),
   notifyFlushComplete: () => void invoke('flush_complete'),
+  closeMemoWindows: () => invoke<boolean>('close_memo_windows'),
   cancelFlush: () => void invoke('flush_cancelled'),
   sendFlushHeartbeat: () => void invoke('flush_heartbeat'),
   trackRecentProject: (name, filePath) => void invoke('track_recent_project', { name, filePath }),

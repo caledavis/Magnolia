@@ -1012,6 +1012,14 @@ function App() {
   // whatever the autosave hadn't written yet (an import, a code just
   // applied). If that fails, ask before leaving; false means stay.
   const saveBeforeSwitching = useCallback(async (): Promise<boolean> => {
+    // The memo windows first, as quitting does: each with unsaved changes
+    // asks to save them (into this project, saved below) or keeps it open
+    // and stays here. Left open, they'd belong to a project that's gone,
+    // and their Save was refused there.
+    if (!(await window.api.closeMemoWindows())) return false
+    // A Save sent from a closing window reaches this one as an event, a
+    // moment before the windows are known to have gone: let it land.
+    await new Promise((resolve) => setTimeout(resolve, 100))
     cancelPendingAutoSave()
     const ps = useProjectStore.getState()
     // A save still writing (Cmd+S on a clean project, a memo's Save, the

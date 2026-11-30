@@ -430,10 +430,42 @@ fn memo_window_gone(app: &AppHandle, label: &str) {
     }
 }
 
+/// Every memo window's Cancel so far (see `close_memo_windows`).
+static MEMO_CANCELS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Close every memo window before another project replaces this one, as
+/// quitting does: one with unsaved changes asks to save them first (Save
+/// sends them to the project still open), and its Cancel keeps it open
+/// and calls the switch off. True once every one has gone, false if one
+/// was kept. A memo window left open would belong to the project gone:
+/// its Save was refused there, so its edits were lost.
+pub async fn close_memo_windows(app: &AppHandle) -> bool {
+    use std::sync::atomic::Ordering;
+    let cancels = MEMO_CANCELS.load(Ordering::SeqCst);
+    let memos = memo_windows(app, None);
+    if memos.is_empty() {
+        return true;
+    }
+    for w in memos {
+        let _ = w.close();
+    }
+    loop {
+        if memo_windows(app, None).is_empty() {
+            return true;
+        }
+        if MEMO_CANCELS.load(Ordering::SeqCst) != cancels {
+            return false;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
 /// A memo window's Cancel (in its Save / Don't Save / Cancel question)
 /// keeps it open, so the main window's close or the quit is off: forget
-/// it, so nothing closes later when the other memos go.
+/// it, so nothing closes later when the other memos go. A project switch
+/// waiting on the memo windows is off too (`close_memo_windows`).
 pub fn memo_close_cancelled(app: &AppHandle) {
+    MEMO_CANCELS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     let was_waiting = {
         let mut ui = state(app).ui.lock().unwrap();
         let was = std::mem::take(&mut ui.awaiting_memos);

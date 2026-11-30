@@ -774,6 +774,9 @@ export interface MagnoliaAPI {
   onNewProjectAtPath: (callback: (data: { filePath: string; projectName: string }) => void) => () => void
   onFlushAndClose: (callback: () => void) => () => void
   notifyFlushComplete: () => void
+  /** Close the memo windows before another project opens, each asking to
+   *  save its changes first; false if one's Cancel kept it open. */
+  closeMemoWindows: () => Promise<boolean>
   /** The pre-close save failed and the person chose to stay: the close is off. */
   cancelFlush: () => void
   sendFlushHeartbeat: () => void

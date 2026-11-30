@@ -2,7 +2,9 @@
 // it open with the edit, Save & Close saves the edit into the project and
 // closes, and a window with nothing unsaved closes at once. (It used to
 // close without asking, and the main window closed memo windows without
-// asking too, so a memo being written was lost.)
+// asking too, so a memo being written was lost.) Opening another project
+// closes them the same way first (closeMemoWindows): they used to stay
+// open, belonging to a project that had gone, and their Save was refused.
 
 async function spec(t) {
   const memos = (await t.module('stores/memo-store')).useMemoStore
@@ -60,4 +62,29 @@ async function spec(t) {
   await ready('Edited title')
   await inMemo(`${press('document', 'Cancel')} return true`)
   t.check('closing with nothing unsaved closes at once', await gone())
+
+  // 5. Before another project opens: the same question, and Cancel calls
+  //    the switch off.
+  window.api.openMemoEditWindow({ memo: memo(), isNew: false, theme })
+  await ready('Edited title')
+  await inMemo(`${typeTitle('Before switching')} return true`)
+  await t.sleep(300)
+  let closing = window.api.closeMemoWindows()
+  t.check('opening another project asks about the unsaved memo', await dialogShown(true))
+  await inMemo(`${press('document.querySelector(\'[role="alertdialog"]\')', 'Cancel')} return true`)
+  t.check('Cancel stops the switch and keeps the window', (await closing) === false && (await inMemo(`return document.querySelector('input')?.value`)) === 'Before switching')
+
+  // 6. Save: into the project being left, then the window goes.
+  closing = window.api.closeMemoWindows()
+  await dialogShown(true)
+  await inMemo(`${press('document.querySelector(\'[role="alertdialog"]\')', 'Save')} return true`)
+  t.check('Save lets the switch go on', (await closing) === true)
+  await t.until(() => memo()?.title === 'Before switching', 8000)
+  t.check('…with the edit saved in the project being left', memo()?.title === 'Before switching', memo()?.title)
+  t.check('…and the window closed', await gone())
+
+  // 7. Nothing unsaved: it just closes.
+  window.api.openMemoEditWindow({ memo: memo(), isNew: false, theme })
+  await ready('Before switching')
+  t.check('a memo window with nothing unsaved just closes', (await window.api.closeMemoWindows()) === true && (await gone()))
 }
