@@ -474,7 +474,16 @@ pub fn installing() -> bool {
 /// one is started again afterwards). Nothing after `install` runs, and
 /// neither does `RunEvent::Exit`, so whatever that would have tidied up
 /// is tidied up first.
+///
+/// Asked again while an install runs (Quit from the Dock or the menu, or a
+/// logout, during "Installing…"), it does nothing: the running install
+/// finishes and then exits or relaunches. Going ahead would have found
+/// nothing left to install and exited there and then, part-way through
+/// replacing the app, which could leave it half-replaced.
 fn install_then(app: &AppHandle, finish: impl FnOnce(&AppHandle, Result<(), tauri_plugin_updater::Error>) + Send + 'static) {
+    if INSTALLING.load(Ordering::SeqCst) {
+        return;
+    }
     let Some(d) = DOWNLOADED.lock().unwrap().take() else {
         finish(app, Ok(()));
         return;
