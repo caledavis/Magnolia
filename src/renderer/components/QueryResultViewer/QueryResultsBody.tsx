@@ -35,7 +35,7 @@ import type {
 import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { PdfRegionThumbnail } from '../DocumentViewer/PdfRegionThumbnail'
-import { highlightStyle } from '../../utils/code-highlight'
+import { highlightCorners, highlightStyle } from '../../utils/code-highlight'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { renderPdfRegionThumbnail } from '../../utils/pdf-thumbnail'
 import { renderImageRegionThumbnail } from '../../utils/image-thumbnail'
@@ -375,14 +375,15 @@ export function ResultItem({
           >
             {(() => {
               const matchedColor = result.matchedCodes[0]?.color
-              const highlightColor = matchedColor ? matchedColor + '40' : 'var(--selection-bg)'
               const matchedCodeGuids = new Set(result.matchedCodes.map((c) => c.guid))
+              // The same highlighter stroke as the codes around it, a little
+              // stronger and in bold: it's what the query found. A text
+              // search with no code is tinted as a text selection is.
               const matchStyle: React.CSSProperties = {
-                background: highlightColor,
-                borderRadius: 'var(--radius-sm)',
-                padding: '1px 2px 0',
-                fontWeight: 600,
-                ...(matchedColor ? { borderBottom: `2px solid ${matchedColor}` } : {})
+                ...(matchedColor && /^#[0-9a-f]{6}$/i.test(matchedColor)
+                  ? highlightStyle([matchedColor], 0.25)
+                  : { backgroundColor: matchedColor ?? 'var(--selection-bg)', WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone', ...highlightCorners(true, true) }),
+                fontWeight: 600
               }
               if (result.timeRange) {
                 return <span style={matchStyle}>{result.matchedText}</span>

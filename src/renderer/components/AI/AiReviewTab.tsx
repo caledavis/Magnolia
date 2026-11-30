@@ -187,7 +187,8 @@ function Context({ sourceGuid, start, end, cell, color }: { sourceGuid: string; 
       <mark style={{
         ...(color && /^#[0-9a-f]{6}$/i.test(color)
           // A highlighter stroke, as in the documents (code-highlight.ts).
-          ? { ...highlightStyle([color], 0.22), borderBottom: undefined, paddingBottom: undefined, WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' }
+          // backgroundColor: a <mark> is yellow unless told otherwise.
+          ? { ...highlightStyle([color], 0.22), backgroundColor: 'transparent', borderBottom: undefined, paddingBottom: undefined }
           : { background: `color-mix(in srgb, ${color ?? 'var(--accent)'} 22%, transparent)`, borderRadius: 2 }),
         boxShadow: `inset 0 -2px 0 ${color ?? 'var(--accent)'}`,
         color: 'var(--text-primary)', fontWeight: 500, padding: '1px 0'
