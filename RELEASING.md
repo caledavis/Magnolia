@@ -291,14 +291,14 @@ can write releases, on every build machine.
 npm version X.Y.Z --no-git-tag-version   # and version = "X.Y.Z" in src-tauri/Cargo.toml
 (cd src-tauri && cargo build) && git commit -am "Bump version to X.Y.Z" && git push
 
-# On the Mac, everything at once — draft, all three platforms, manifests:
+# Everything at once — draft, all three platforms (built on GitHub), manifests:
 npm run release:all
 # Then publish the draft on GitHub.
 ```
 
-`release:all` creates the `vX.Y.Z` draft if there isn't one, then builds the
-Mac version here while the Windows and Linux workflows run on GitHub (their
-progress goes to `release/release-win.log` and `release/release-linux.log`).
+`release:all` creates the `vX.Y.Z` draft if there isn't one, then runs the
+macOS, Windows and Linux workflows on GitHub at once (their progress goes
+to `release/release-mac.log`, `release-win.log` and `release-linux.log`).
 When all three are uploaded it runs `release:finish`, which needs the
 release notes: write them in the draft on GitHub while the builds run. If
 they aren't there yet, it stops and says so — write them, then run
@@ -309,10 +309,9 @@ run that platform's release again, then `release:finish`.
 ```sh
 gh release create vX.Y.Z --draft --title "Magnolia X.Y.Z" --notes ""
 
-# On the Mac (Apple ID and password from the "Magnolia notarization" keychain item):
-npm run release:mac
-# Windows and Linux, from any machine (they build on GitHub; see
+# From any machine (each builds on GitHub; see "Building for macOS",
 # "Building for Windows" and "Building for Linux"):
+npm run release:mac
 npm run release:win
 npm run release:linux
 
