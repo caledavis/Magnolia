@@ -243,9 +243,32 @@ fn claude_desktop_config() -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     return dirs::home_dir().map(|h| h.join("Library/Application Support/Claude/claude_desktop_config.json"));
     #[cfg(target_os = "windows")]
-    return dirs::config_dir().map(|d| d.join("Claude").join("claude_desktop_config.json"));
+    return windows_claude_config(dirs::data_local_dir().as_deref(), dirs::config_dir().as_deref());
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     return None;
+}
+
+/// Claude Desktop's settings file on Windows, given %LOCALAPPDATA% and
+/// %APPDATA%. Claude Desktop is now installed as an MSIX package, and
+/// Windows keeps a package's AppData in a folder of its own
+/// (%LOCALAPPDATA%\Packages\Claude_<publisher id>\LocalCache\Roaming),
+/// so its settings are there, and it doesn't read %APPDATA%\Claude. An
+/// older installer kept them in %APPDATA%\Claude: that's used when there's
+/// no package. Either way, the folder is returned only if it exists.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn windows_claude_config(local: Option<&std::path::Path>, roaming: Option<&std::path::Path>) -> Option<PathBuf> {
+    let packaged = local.and_then(|l| std::fs::read_dir(l.join("Packages")).ok()).and_then(|entries| {
+        let mut dirs: Vec<PathBuf> = entries
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().to_ascii_lowercase().starts_with("claude_"))
+            .map(|e| e.path().join("LocalCache").join("Roaming").join("Claude"))
+            .filter(|d| d.is_dir())
+            .collect();
+        dirs.sort();
+        dirs.into_iter().next()
+    });
+    let dir = packaged.or_else(|| roaming.map(|r| r.join("Claude")).filter(|d| d.is_dir()))?;
+    Some(dir.join("claude_desktop_config.json"))
 }
 
 /// Add Magnolia to Claude Desktop's settings (keeping everything else in
@@ -452,6 +475,36 @@ mod tests {
             let line = read_request(&flood[..]).await.unwrap();
             assert_eq!(line.len() as u64, MAX_REQUEST);
         });
+    }
+
+    #[test]
+    fn claude_desktop_settings_on_windows_are_found_in_its_package_first() {
+        let root = std::env::temp_dir().join(format!("magnolia-claude-{}", uuid::Uuid::new_v4()));
+        let local = root.join("Local");
+        let roaming = root.join("Roaming");
+        let file = |d: &std::path::Path| d.join("claude_desktop_config.json");
+
+        // Neither: no Claude Desktop.
+        assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), None);
+
+        // The older installer's folder only.
+        let old = roaming.join("Claude");
+        std::fs::create_dir_all(&old).unwrap();
+        assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&old)));
+
+        // Another app's package, and Claude's without its settings folder
+        // yet, aren't it.
+        std::fs::create_dir_all(local.join("Packages").join("Microsoft.Something_8wekyb3d8bbwe")).unwrap();
+        std::fs::create_dir_all(local.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache")).unwrap();
+        assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&old)));
+
+        // The MSIX package's folder, which is the one Claude reads.
+        let packaged = local.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming").join("Claude");
+        std::fs::create_dir_all(&packaged).unwrap();
+        assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&packaged)));
+        assert_eq!(windows_claude_config(Some(&local), None), Some(file(&packaged)));
+
+        let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]

@@ -98,7 +98,12 @@ since its last change.
     ask whether Claude may use the project; once allowed, Claude's
     proposals appear in the Viewer as they come, and approving one codes
     the passage. On Windows, check that no console window opens when Claude
-    Desktop starts the connector.
+    Desktop starts the connector. With Claude Desktop installed from
+    claude.ai (an MSIX package), the button must appear and the settings
+    must go to `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\claude_desktop_config.json`
+    (the message after pressing it doesn't name the file: check that it
+    has a `magnolia` entry), not `%APPDATA%\Claude`, which that Claude
+    doesn't read.
 
 ## Screen readers
 
