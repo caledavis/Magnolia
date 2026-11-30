@@ -4,6 +4,11 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.3.1]
+
+### Fixed
+- **Windows: "Add Magnolia to Claude Desktop" is back, and Claude Desktop finds Magnolia.** Claude Desktop for Windows now keeps its settings in a folder of its own, which Magnolia didn't look in, so the button didn't appear, and Claude never started Magnolia's connector. Magnolia now finds Claude's settings where it keeps them.
+
 ## [2.3.0]
 
 ### Security
