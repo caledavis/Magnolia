@@ -100,10 +100,17 @@ since its last change.
     the passage. On Windows, check that no console window opens when Claude
     Desktop starts the connector. With Claude Desktop installed from
     claude.ai (an MSIX package), the button must appear and the settings
-    must go to `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\claude_desktop_config.json`
-    (the message after pressing it doesn't name the file: check that it
-    has a `magnolia` entry), not `%APPDATA%\Claude`, which that Claude
-    doesn't read.
+    must go to the folder Claude keeps this account's data in,
+    `%LOCALAPPDATA%\Claude-Data\claude_…\claude_desktop_config.json` (the
+    message after pressing it doesn't name the file: check that it has a
+    `magnolia` entry, and that the settings already in it are still
+    there). Two folders Claude leaves behind are the wrong ones, and a
+    `magnolia` entry in either means nothing reaches Claude: its package's
+    redirected AppData,
+    `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude`, which
+    holds a `.user-data-left…` marker once Claude has moved its data out,
+    and `%APPDATA%\Claude`, from the installer before the package. The
+    surest check is that Claude lists Magnolia's tools after a restart.
 
 ## Screen readers
 

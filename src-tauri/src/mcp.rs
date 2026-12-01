@@ -249,26 +249,47 @@ fn claude_desktop_config() -> Option<PathBuf> {
 }
 
 /// Claude Desktop's settings file on Windows, given %LOCALAPPDATA% and
-/// %APPDATA%. Claude Desktop is now installed as an MSIX package, and
-/// Windows keeps a package's AppData in a folder of its own
-/// (%LOCALAPPDATA%\Packages\Claude_<publisher id>\LocalCache\Roaming),
-/// so its settings are there, and it doesn't read %APPDATA%\Claude. An
-/// older installer kept them in %APPDATA%\Claude: that's used when there's
-/// no package. Either way, the folder is returned only if it exists.
+/// %APPDATA%. Three places, newest first:
+///
+/// 1. `%LOCALAPPDATA%\Claude-Data\claude_<publisher id>`, where Claude
+///    Desktop now keeps the data for this Windows account, its settings
+///    among them. It's installed as an MSIX package but keeps its data
+///    outside the package container, and the folder's own README.txt says
+///    so.
+/// 2. The container's own redirected AppData, under
+///    `%LOCALAPPDATA%\Packages\Claude_<publisher id>\LocalCache`, which
+///    is where a Claude that hasn't moved its data out yet reads them.
+///    One that has leaves a `.user-data-left…` marker there, and the
+///    settings left in it are stale — hence the order.
+/// 3. `%APPDATA%\Claude`, from the installer before the package.
+///
+/// Only an existing folder is returned, so a Claude that hasn't written
+/// its settings yet still gets them written where it will read them.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn windows_claude_config(local: Option<&std::path::Path>, roaming: Option<&std::path::Path>) -> Option<PathBuf> {
-    let packaged = local.and_then(|l| std::fs::read_dir(l.join("Packages")).ok()).and_then(|entries| {
-        let mut dirs: Vec<PathBuf> = entries
-            .flatten()
-            .filter(|e| e.file_name().to_string_lossy().to_ascii_lowercase().starts_with("claude_"))
-            .map(|e| e.path().join("LocalCache").join("Roaming").join("Claude"))
-            .filter(|d| d.is_dir())
-            .collect();
-        dirs.sort();
-        dirs.into_iter().next()
-    });
-    let dir = packaged.or_else(|| roaming.map(|r| r.join("Claude")).filter(|d| d.is_dir()))?;
+    let data = local.and_then(|l| claude_dir_under(l.join("Claude-Data"), |p| p));
+    let packaged =
+        || local.and_then(|l| claude_dir_under(l.join("Packages"), |p| p.join("LocalCache").join("Roaming").join("Claude")));
+    let older = || roaming.map(|r| r.join("Claude")).filter(|d| d.is_dir());
+    let dir = data.or_else(packaged).or_else(older)?;
     Some(dir.join("claude_desktop_config.json"))
+}
+
+/// Claude Desktop's folder under `parent` — one named for its package, so
+/// `claude_<publisher id>` — as `inside` places it, if it exists. Sorted,
+/// so that an account with more than one doesn't get a different answer
+/// each time depending on how the file system lists them.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn claude_dir_under(parent: PathBuf, inside: impl Fn(PathBuf) -> PathBuf) -> Option<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(parent)
+        .ok()?
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().to_ascii_lowercase().starts_with("claude_"))
+        .map(|e| inside(e.path()))
+        .filter(|d| d.is_dir())
+        .collect();
+    dirs.sort();
+    dirs.into_iter().next()
 }
 
 /// Add Magnolia to Claude Desktop's settings (keeping everything else in
@@ -478,31 +499,46 @@ mod tests {
     }
 
     #[test]
-    fn claude_desktop_settings_on_windows_are_found_in_its_package_first() {
+    fn claude_desktop_settings_on_windows_are_found_where_claude_keeps_its_data() {
         let root = std::env::temp_dir().join(format!("magnolia-claude-{}", uuid::Uuid::new_v4()));
         let local = root.join("Local");
         let roaming = root.join("Roaming");
         let file = |d: &std::path::Path| d.join("claude_desktop_config.json");
 
-        // Neither: no Claude Desktop.
+        // None of the three: no Claude Desktop.
         assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), None);
 
-        // The older installer's folder only.
+        // The installer-before-the-package's folder only.
         let old = roaming.join("Claude");
         std::fs::create_dir_all(&old).unwrap();
         assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&old)));
 
-        // Another app's package, and Claude's without its settings folder
-        // yet, aren't it.
+        // Another app's package, and Claude's without the redirected
+        // AppData's Claude folder in it yet, aren't it.
         std::fs::create_dir_all(local.join("Packages").join("Microsoft.Something_8wekyb3d8bbwe")).unwrap();
         std::fs::create_dir_all(local.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache")).unwrap();
         assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&old)));
 
-        // The MSIX package's folder, which is the one Claude reads.
+        // The package container's redirected AppData comes before it.
         let packaged = local.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming").join("Claude");
         std::fs::create_dir_all(&packaged).unwrap();
         assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&packaged)));
         assert_eq!(windows_claude_config(Some(&local), None), Some(file(&packaged)));
+
+        // Claude-Data, where Claude now keeps this account's settings,
+        // comes before both — even with no settings written there yet,
+        // which is where it will read them. Its README.txt isn't a folder
+        // and so isn't mistaken for one.
+        let data = local.join("Claude-Data").join("claude_pzs8sxrjxfjjc");
+        std::fs::create_dir_all(&data).unwrap();
+        std::fs::write(local.join("Claude-Data").join("README.txt"), "Do not delete.").unwrap();
+        assert_eq!(windows_claude_config(Some(&local), Some(&roaming)), Some(file(&data)));
+        assert_eq!(windows_claude_config(Some(&local), None), Some(file(&data)));
+
+        // Without %LOCALAPPDATA% there's only the older folder, and
+        // without either there's nothing.
+        assert_eq!(windows_claude_config(None, Some(&roaming)), Some(file(&old)));
+        assert_eq!(windows_claude_config(None, None), None);
 
         let _ = std::fs::remove_dir_all(root);
     }
