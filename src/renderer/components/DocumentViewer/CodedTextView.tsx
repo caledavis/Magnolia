@@ -146,6 +146,36 @@ function domPointAt(container: HTMLElement, cp: number): { node: Node; offset: n
   return last
 }
 
+/** Scroll `from`'s scrolling ancestors just enough to show `rect`, the
+ *  way scrollIntoView({ block: 'nearest' }) would for an element; leaves
+ *  them alone when it is already in view, or when it fills the view. */
+function revealRect(from: HTMLElement, rect: DOMRect): void {
+  let top = rect.top, bottom = rect.bottom, left = rect.left, right = rect.right
+  const nearest = (lo: number, hi: number, viewLo: number, viewHi: number): number => {
+    if (lo >= viewLo && hi <= viewHi) return 0
+    if (lo < viewLo && hi > viewHi) return 0
+    if (hi - lo > viewHi - viewLo) return lo < viewLo ? hi - viewHi : lo - viewLo
+    return lo < viewLo ? lo - viewLo : hi - viewHi
+  }
+  for (let p = from.parentElement; p; p = p.parentElement) {
+    const style = getComputedStyle(p)
+    const scrollsY = /(auto|scroll|overlay)/.test(style.overflowY) && p.scrollHeight > p.clientHeight
+    const scrollsX = /(auto|scroll|overlay)/.test(style.overflowX) && p.scrollWidth > p.clientWidth
+    if (!scrollsY && !scrollsX) continue
+    const view = p.getBoundingClientRect()
+    const viewTop = view.top + p.clientTop
+    const viewLeft = view.left + p.clientLeft
+    const dy = scrollsY ? nearest(top, bottom, viewTop, viewTop + p.clientHeight) : 0
+    const dx = scrollsX ? nearest(left, right, viewLeft, viewLeft + p.clientWidth) : 0
+    if (dy === 0 && dx === 0) continue
+    const beforeTop = p.scrollTop, beforeLeft = p.scrollLeft
+    p.scrollTop += dy
+    p.scrollLeft += dx
+    const movedY = p.scrollTop - beforeTop, movedX = p.scrollLeft - beforeLeft
+    top -= movedY; bottom -= movedY; left -= movedX; right -= movedX
+  }
+}
+
 function resolveCpInContainer(container: HTMLElement, node: Node, offset: number): number | null {
   let targetNode: Node
   let charOffset: number
@@ -524,12 +554,17 @@ function CodedTextViewImpl({
     const point = domPointAt(el, caret.focus)
     if (!point) { setCaretBox(null); return }
     const holder = point.node.nodeType === Node.TEXT_NODE ? point.node.parentElement : (point.node as HTMLElement)
-    holder?.scrollIntoView({ block: 'nearest' })
-    if (caret.anchor !== caret.focus) { setCaretBox(null); return }
     const r = document.createRange()
     r.setStart(point.node, Math.min(point.offset, (point.node.textContent || '').length))
     r.collapse(true)
     let rect: DOMRect | undefined = r.getClientRects()[0]
+    if (!rect || rect.height === 0) rect = holder?.getBoundingClientRect()
+    // Scroll by the caret's own line, not its holder: the holder can be a
+    // whole paragraph taller than the view, and scrolling that into view
+    // jumps to one of its edges (#39).
+    if (rect) revealRect(el, rect)
+    if (caret.anchor !== caret.focus) { setCaretBox(null); return }
+    rect = r.getClientRects()[0]
     if (!rect || rect.height === 0) rect = holder?.getBoundingClientRect()
     if (!rect) { setCaretBox(null); return }
     const box = el.getBoundingClientRect()
