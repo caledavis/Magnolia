@@ -306,7 +306,7 @@ export function TranscriptEditor({
       removeCoding(sourceGuid, selectionGuid, codingGuid)
       const source = useDocumentStore.getState().sources.find((s) => s.guid === sourceGuid)
       const sel = source?.selections.find((s) => s.guid === selectionGuid)
-      if (sel && sel.codings.length <= 1) removeSelection(sourceGuid, selectionGuid)
+      if (sel && sel.codings.length === 0) removeSelection(sourceGuid, selectionGuid)
       setContextMenu(null); setMenuHighlight(null)
     },
     [sourceGuid, removeCoding, removeSelection]
