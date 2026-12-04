@@ -16,6 +16,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ### Fixed
 - **Query Results' buttons in a narrow pane or window.** They no longer squeeze their labels onto two or three lines: when they don't fit beside the query's name, they move onto a row of their own beneath it. A note above the results (such as a document no longer in the project) has space under it too.
 - **Analysis tables in reports show everything.** Codes in Documents, Results in Documents and Code Co-occurrences cut long document and code names short in a report; they're now shown whole. Word Frequencies and Code Frequencies tables with a column per document ran off the page; with more than four columns their names now read bottom to top, as in the other tables, so they fit. The live preview also shrinks a table that's still too wide, as the PDF does.
+- **Clicking in a text document no longer jumps the view elsewhere.** Since the keyboard caret came in (2.3.0), Magnolia kept the caret in view by scrolling to its whole paragraph, so a click in the later part of a long paragraph jumped back to its start (GitHub #39). And after Find or a query result moved the view, the first click back in the document scrolled to wherever the caret had last been, often another page, so the passage you meant to code was gone (GitHub #41). The view now moves only to follow the caret when it moves, and only as far as its line.
 
 ## [2.3.1]
 

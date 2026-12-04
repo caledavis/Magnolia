@@ -547,7 +547,12 @@ function CodedTextViewImpl({
   }, [caret, editable])
 
   // Draw a collapsed caret where it is, while the text has the focus, and
-  // keep it in view.
+  // keep it in view when it moves. Only when it moves: the text getting the
+  // focus back leaves the view be. After Find or a result moved the view,
+  // the caret is still where it was last put, often far off; a click to
+  // focus the text again scrolled back there, so the click landed on
+  // another page (#41).
+  const revealedCaret = useRef<Caret | null>(null)
   useLayoutEffect(() => {
     const el = containerRef.current
     if (editable || !caret || !el || !textFocused) { setCaretBox(null); return }
@@ -562,7 +567,8 @@ function CodedTextViewImpl({
     // Scroll by the caret's own line, not its holder: the holder can be a
     // whole paragraph taller than the view, and scrolling that into view
     // jumps to one of its edges (#39).
-    if (rect) revealRect(el, rect)
+    if (rect && caret !== revealedCaret.current) revealRect(el, rect)
+    revealedCaret.current = caret
     if (caret.anchor !== caret.focus) { setCaretBox(null); return }
     rect = r.getClientRects()[0]
     if (!rect || rect.height === 0) rect = holder?.getBoundingClientRect()
