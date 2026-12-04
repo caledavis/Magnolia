@@ -589,7 +589,8 @@ export function QueryResultsBody({
         <div
           style={{
             padding: '8px 12px',
-            margin: '8px 8px 0',
+            // Space under it too, before the first document's results.
+            margin: 8,
             borderRadius: 'var(--radius-sm)',
             background: 'color-mix(in srgb, var(--warning, #e0a020) 12%, transparent)',
             border: '1px solid color-mix(in srgb, var(--warning, #e0a020) 30%, transparent)',

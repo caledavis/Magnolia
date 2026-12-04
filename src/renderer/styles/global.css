@@ -735,6 +735,55 @@ textarea:focus {
   text-transform: none;
   color: var(--text-secondary);
 }
+/* Its buttons keep their labels on one line. When they don't fit beside
+ * the title, use-stacked-header.ts adds .stacked: the title and icons stay
+ * on top, the buttons go on a row of their own beneath. */
+.panel-header.query-results-header {
+  height: auto;
+  min-height: var(--panel-header-height);
+}
+.panel-header.query-results-header > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-header.query-results-header > span:first-child {
+  flex-shrink: 0;
+}
+.query-results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 0 auto;
+  margin-inline-start: 8px;
+}
+.query-results-actions > * {
+  flex-shrink: 0;
+}
+.query-results-actions button {
+  white-space: nowrap;
+}
+.query-results-header.stacked {
+  flex-wrap: wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  row-gap: 4px;
+}
+/* The name fills the top row (shortened to fit), the icons after it. */
+.query-results-header.stacked > span:nth-child(2) {
+  flex: 1 1 0;
+}
+.query-results-header.stacked .panel-header-popout {
+  margin-inline-start: auto;
+}
+.query-results-header.stacked .query-results-actions {
+  order: 3;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-inline-start: 0;
+}
 /* ...but the leading static label span ("Query" / "Query:") gets
  * the small-caps treatment back so it reads as a section header,
  * matching the other panes. The :first-child + direct-span

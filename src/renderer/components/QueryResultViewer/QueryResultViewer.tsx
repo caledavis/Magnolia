@@ -12,6 +12,7 @@ import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
+import { useStackedHeader } from './use-stacked-header'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
@@ -89,6 +90,10 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   // A document the Results Map asked to show.
   const reveal = useQueryResultsReveal((s) => s.target)
+  // The header stacks its buttons under the title when they don't fit.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const stackedHeader = useStackedHeader(headerRef, actionsRef, isActive)
   const [codeAllMenu, setCodeAllMenu] = useState<null | 'context' | 'drop-zone'>(null)
   const [dropOver, setDropOver] = useState(false)
   const codeAllRef = useRef<HTMLDivElement>(null)
@@ -302,7 +307,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     <div className="panel query-results-panel">
       {(() => {
       const header = (
-        <div className="panel-header query-results-header">
+        <div ref={headerRef} className={`panel-header query-results-header${stackedHeader ? ' stacked' : ''}`}>
         {/* Title + (when an active saved query is running) ": <name>"
             with click-to-rename. Mirrors the Tool: Name pattern used
             in the analysis tools, Query Builder, and Relationships
@@ -313,9 +318,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
             <EditableTitleSuffix name={activeSavedQuery.name} onRename={handleRenameQuery} />
           </span>
         )}
-        <span style={{ flex: 1 }} />
         {isActive && (
-          <>
+          <div ref={actionsRef} className="query-results-actions">
             {results.length > 0 && (
               <button
                 className="secondary"
@@ -471,7 +475,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 {t('queryBuilder.save')}
               </button>
             )}
-          </>
+          </div>
         )}
         {onPopOut && (
           <button

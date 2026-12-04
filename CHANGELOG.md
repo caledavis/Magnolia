@@ -14,6 +14,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Opening a file with things Magnolia can’t keep names them.** Under each kind the warning now lists what they’re in or on (the variables, memos or documents), so they can be found before saving.
 
 ### Fixed
+- **Query Results' buttons in a narrow pane or window.** They no longer squeeze their labels onto two or three lines: when they don't fit beside the query's name, they move onto a row of their own beneath it. A note above the results (such as a document no longer in the project) has space under it too.
 - **Analysis tables in reports show everything.** Codes in Documents, Results in Documents and Code Co-occurrences cut long document and code names short in a report; they're now shown whole. Word Frequencies and Code Frequencies tables with a column per document ran off the page; with more than four columns their names now read bottom to top, as in the other tables, so they fit. The live preview also shrinks a table that's still too wide, as the PDF does.
 
 ## [2.3.1]

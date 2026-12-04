@@ -9,6 +9,7 @@ import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { SavedQueries } from '../SavedQueries/SavedQueries'
 import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
 import { QueryLoadingBar } from './QueryLoadingBar'
+import { useStackedHeader } from './use-stacked-header'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,10 @@ export function QueryResultsWindow() {
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   // A document the Results Map asked to show (through the main window).
   const [reveal, setReveal] = useState<{ guid: string; seq: number } | null>(null)
+  // The header stacks its buttons under the title when they don't fit.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const stackedHeader = useStackedHeader(headerRef, actionsRef, !!data?.isActive)
   useEffect(() => window.api.onQueryResultsReveal((guid) => setReveal((r) => ({ guid, seq: (r?.seq ?? 0) + 1 }))), [])
 
   useEffect(() => {
@@ -324,7 +329,7 @@ export function QueryResultsWindow() {
   // so the sidebar can span the full popout height — the same pattern
   // QueryResultViewer uses when a sidebar is present.
   const header = (
-    <div className="panel-header query-results-header">
+    <div ref={headerRef} className={`panel-header query-results-header${stackedHeader ? ' stacked' : ''}`}>
       {/* Same title as the popped-in pane (QueryResultViewer): "Query",
           plus ": <name>" while a saved query is running. */}
       <span>{t('queryDesc.query')}{activeSavedQuery ? ':' : ''}</span>
@@ -336,9 +341,8 @@ export function QueryResultsWindow() {
           />
         </span>
       )}
-      <span style={{ flex: 1 }} />
       {data.isActive && (
-        <>
+        <div ref={actionsRef} className="query-results-actions">
           {data.results.length > 0 && (
             <button
               className="secondary"
@@ -492,7 +496,7 @@ export function QueryResultsWindow() {
               {t('queryBuilder.save')}
             </button>
           )}
-        </>
+        </div>
       )}
       <button
         className="panel-header-popout"
