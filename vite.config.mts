@@ -61,6 +61,7 @@ export default defineConfig({
         'memo-edit': resolve('src/renderer/memo-edit.html'),
         'query-results': resolve('src/renderer/query-results.html'),
         'intercoder-results': resolve('src/renderer/intercoder-results.html'),
+        'results-map': resolve('src/renderer/results-map.html'),
         update: resolve('src/renderer/update.html')
       }
     }

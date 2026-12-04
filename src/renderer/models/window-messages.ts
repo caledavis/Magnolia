@@ -121,10 +121,18 @@ export interface QueryResultsMessages {
   'code-all-existing-code': [code: { guid: string }]
   /** Select every document (and survey respondent) the results came from. */
   'select-documents': []
+  /** Open the Results Map window. */
+  'show-map': []
   'run-saved-query': [query: { guid: string }]
   'delete-saved-query': [query: { guid: string }]
   'rename-saved-query': [query: { guid: string; name: string }]
   'edit-saved-query': [query: { guid: string }]
+}
+
+/** The Results Map window → the main window. */
+export interface ResultsMapMessages {
+  /** Show the document's results in Query Results (pane or window). */
+  'show-document': [sourceGuid: string]
 }
 
 /** The popped-out Inter-coder Agreement results → the tool. */

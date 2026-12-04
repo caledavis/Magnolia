@@ -141,7 +141,8 @@
       "intercoder": "コーダー間一致",
       "memo": "メモ",
       "softwareUpdate": "ソフトウェア・アップデート",
-      "magnoliaUpdate": "Magnolia のアップデート"
+      "magnoliaUpdate": "Magnolia のアップデート",
+      "resultsMap": "結果の地図"
     },
     "update": {
       "checkFailed": "アップデートを確認できませんでした",
@@ -1211,6 +1212,7 @@
       "tag": "タグ",
       "type": "種類",
       "folder": "フォルダ",
+      "location": "場所",
       "allDocs": "すべてのドキュメント",
       "setOp": "論理",
       "result": "結果"
@@ -1220,6 +1222,7 @@
       "tag": "特定のタグが付いたすべてのドキュメント",
       "type": "特定のファイル拡張子のすべてのドキュメント",
       "folder": "フォルダ内のすべてのドキュメント（サブフォルダを含む）",
+      "location": "ドキュメントをその場所で絞り込み：ある場所の内側、そこから一定の距離内、場所の有無",
       "allDocs": "プロジェクトのすべてのドキュメント",
       "setOp": "ドキュメントの集まりを和集合、積集合、差集合で組み合わせる",
       "result": "最終的なドキュメントの選択 — ここに入力または演算をつなぎます"
@@ -1672,7 +1675,9 @@
     "preview": "プレビュー",
     "previewUpdating": "更新中…",
     "showPreview": "プレビューを表示",
-    "hidePreview": "プレビューを隠す"
+    "hidePreview": "プレビューを隠す",
+    "includeMap": "地図を含める",
+    "mapUnavailable": "インターネットに接続されていないため、地図を描画できません。"
   },
   "map": {
     "doubleClickToEdit": "ダブルクリックして編集",
@@ -2087,5 +2092,45 @@
     },
     "addedBy": "[{{app}} が {{date}} {{time}} に追加]",
     "codedWithAi": "AI 支援でコーディング"
+  },
+  "geo": {
+    "editLocation": "場所を編集",
+    "editLocationEllipsis": "場所を編集…",
+    "searchPlaceholder": "住所や場所を検索",
+    "search": "検索",
+    "searching": "検索中…",
+    "results": "見つかった場所",
+    "noResults": "場所が見つかりません。別のつづりを試すか、国名を加えてください。",
+    "offlineSearch": "場所を検索できません：インターネットに接続されていません。",
+    "searchFailed": "今は場所を検索できませんでした。しばらくしてからもう一度お試しください。",
+    "region": "地域",
+    "point": "地点",
+    "mapLabel": "地図：クリックして場所を置く",
+    "lookingUp": "住所を調べています…",
+    "removeLocation": "場所を削除",
+    "noLocation": "場所なし",
+    "offline": "インターネットに接続されていないため、地図を表示できません。保存した場所はそのまま残り、場所による絞り込みも使えます。",
+    "pinTitle": "場所：{{name}}",
+    "node": {
+      "modeLabel": "条件",
+      "inside": "内側",
+      "within": "距離内",
+      "has": "場所あり",
+      "none": "場所なし",
+      "distance": "距離",
+      "km": "km",
+      "preview": "{{name}} の地図",
+      "insideName": "{{place}} の内側",
+      "withinName": "{{place}} から {{km}} km 以内"
+    },
+    "showMap": "地図を表示",
+    "showMapTitle": "これらの結果のドキュメントがどこから来たかを地図に表示します",
+    "resultsMap": {
+      "title": "結果の地図",
+      "with_other": "場所のある結果：{{count}} 件",
+      "without_other": "場所のない結果：{{count}} 件",
+      "mapLabel": "結果のドキュメントの場所を示す地図",
+      "showResults": "この文書の結果をクエリの結果に表示"
+    }
   }
 }

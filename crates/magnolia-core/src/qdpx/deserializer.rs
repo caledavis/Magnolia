@@ -528,6 +528,16 @@ const SOURCES: [&str; 5] = ["TextSource", "PDFSource", "PictureSource", "AudioSo
 /// Magnolia never writes itself are counted, so its own projects report
 /// nothing.
 pub fn not_kept(proj: Node) -> Map<String, Value> {
+    not_kept_detail(proj).0
+}
+
+/// How many of each kind a NAMES list holds at most.
+const NOT_KEPT_NAMES: usize = 8;
+
+/// `not_kept`'s counts, and by kind the names of what they're in or on (a
+/// variable, a memo, a document…), each once and at most NOT_KEPT_NAMES,
+/// so the user can find them.
+pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
     let name = |n: Node| n.tag_name().name().to_string();
     let parent = |n: Node| n.parent_element().map(name).unwrap_or_default();
     let within = |n: Node, tag: &str| n.ancestors().skip(1).any(|a| a.is_element() && a.tag_name().name() == tag);
@@ -536,7 +546,24 @@ pub fn not_kept(proj: Node) -> Map<String, Value> {
         .filter(|n| n.is_element() && n.tag_name().name() == "Edge")
         .filter_map(|e| attr(e, "representedGUID").map(|g| guid_of(Some(&g))))
         .collect();
+    let note_names: std::collections::HashMap<String, String> = proj
+        .descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == "Note")
+        .filter_map(|n| Some((guid_of(attr(n, "guid").as_deref()), attr(n, "name")?)))
+        .collect();
+    // What an item is in or on, by name: a memo a NoteRef points to, else
+    // the nearest named element from the item up (a Description names its
+    // owner).
+    let label = |n: Node| -> Option<String> {
+        if n.tag_name().name() == "NoteRef" {
+            if let Some(m) = attr(n, "targetGUID").and_then(|g| note_names.get(&guid_of(Some(&g))).cloned()) {
+                return Some(m);
+            }
+        }
+        n.ancestors().filter(|a| a.is_element()).find_map(|a| attr(a, "name").filter(|s| !s.trim().is_empty()))
+    };
     let mut counts: std::collections::BTreeMap<&str, u64> = Default::default();
+    let mut names: std::collections::BTreeMap<&str, Vec<String>> = Default::default();
     for n in proj.descendants().filter(Node::is_element) {
         let kind = match n.tag_name().name() {
             // Links between items, except those a map's arrows stand for.
@@ -580,11 +607,15 @@ pub fn not_kept(proj: Node) -> Map<String, Value> {
                 (!on_document && !on_passage && !on_project && !within(n, "Note")).then_some("memoAttachments")
             }
             // Descriptions of transcripts, memos and variables (Magnolia's
-            // own survey variables excepted); a document's becomes a memo.
+            // own variables excepted: its survey variables, and the three a
+            // location is written as, whose descriptions it writes afresh on
+            // saving); a document's becomes a memo.
             "Description" if n.text().is_some_and(|t| !t.trim().is_empty()) => {
                 let p = parent(n);
                 let in_attached_text = p == "Representation" && n.parent_element().and_then(|r| r.parent_element()).is_some_and(|x| name(x) == "PDFSelection");
-                let own_variable = p == "Variable" && n.text().is_some_and(|t| t.trim_start().starts_with("magnolia:v1:"));
+                let own_variable = p == "Variable"
+                    && (n.text().is_some_and(|t| t.trim_start().starts_with("magnolia:v1:"))
+                        || n.parent_element().and_then(|v| attr(v, "guid")).is_some_and(|g| super::geo_variables::is_own(&g)));
                 let of_document = SOURCES.contains(&p.as_str())
                     || (p == "Representation" && n.parent_element().and_then(|r| r.parent_element()).is_some_and(|x| name(x) == "PDFSource"));
                 (!of_document && (["Transcript", "Note", "Representation"].contains(&p.as_str()) || p == "Variable")
@@ -602,9 +633,18 @@ pub fn not_kept(proj: Node) -> Map<String, Value> {
         };
         if let Some(k) = kind {
             *counts.entry(k).or_default() += 1;
+            let list = names.entry(k).or_default();
+            if let Some(l) = label(n) {
+                if list.len() < NOT_KEPT_NAMES && !list.contains(&l) {
+                    list.push(l);
+                }
+            }
         }
     }
-    counts.into_iter().map(|(k, v)| (k.to_string(), v.into())).collect()
+    (
+        counts.into_iter().map(|(k, v)| (k.to_string(), v.into())).collect(),
+        names.into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| (k.to_string(), v.into())).collect(),
+    )
 }
 
 pub fn deserialize_project(xml: &str) -> Result<Value, String> {
@@ -770,9 +810,12 @@ pub fn deserialize_project(xml: &str) -> Result<Value, String> {
     }
     transient(&mut o, "_refiGraphs", refi_graphs);
     transient(&mut o, "_refiLinks", refi_links);
-    let left_out = not_kept(proj);
+    let (left_out, where_) = not_kept_detail(proj);
     if !left_out.is_empty() {
         o.insert("notKept".into(), Value::Object(left_out));
+        if !where_.is_empty() {
+            o.insert("notKeptNames".into(), Value::Object(where_));
+        }
     }
     Ok(Value::Object(o))
 }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { TextSource, PlainTextSelection, PdfRegionSelection, TimeRange, Coding, SourceType, DocumentFolder, NoteFormatData, SourceFormatData } from '../models/types'
+import type { TextSource, PlainTextSelection, PdfRegionSelection, TimeRange, Coding, SourceType, DocumentFolder, NoteFormatData, SourceFormatData, GeoLocation } from '../models/types'
 import { generateGuid } from '../utils/guid'
 import { useProjectStore } from './project-store'
 import { useMemoStore } from './memo-store'
@@ -71,6 +71,8 @@ interface DocumentState {
   addSource: (name: string, content: string, sourceType?: SourceType, formatData?: SourceFormatData) => string // returns guid
   /** Remember the Zotero item a document came from. */
   setZoteroLink: (guid: string, link: string) => void
+  /** Set (or, with null, remove) a document's location. Never a survey's. */
+  setSourceLocation: (guid: string, location: GeoLocation | null) => void
   /** Re-attach binary content to an existing source whose bytes were
    *  missing from the .qdpx. Replaces its formatData (the new
    *  magnolia-bin:// handle / pdf data) and text content while preserving
@@ -289,6 +291,22 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   setZoteroLink: (guid, link) => {
     set((state) => ({ sources: state.sources.map((s) => (s.guid === guid ? { ...s, zoteroLink: link } : s)) }))
+    useProjectStore.getState().markDirty()
+  },
+
+  setSourceLocation: (guid, location) => {
+    const source = get().sources.find((s) => s.guid === guid)
+    if (!source || source.sourceType === 'survey') return
+    if (!location && !source.location) return
+    set((state) => ({
+      sources: state.sources.map((s) => {
+        if (s.guid !== guid) return s
+        if (location) return { ...s, location }
+        const { location: _gone, ...rest } = s
+        void _gone
+        return rest
+      })
+    }))
     useProjectStore.getState().markDirty()
   },
 

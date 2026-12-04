@@ -112,6 +112,38 @@ since its last change.
     and `%APPDATA%\Claude`, from the installer before the package. The
     surest check is that Claude lists Magnolia's tools after a restart.
 
+## Geotags
+
+14. (Windows, Linux) **Maps and place search**: right-click a document in
+    the Document Browser → `Edit Location...`. The map should draw (light
+    in the Magnolia theme, dark in Magnolia Dark) with place names in
+    capitals; type `Brisbane`, press `Enter`, and choose "Brisbane,
+    Queensland, Australia" (Region): its outline shows. Click the map:
+    a dot goes there, named after the address within a second or two, and
+    the view stays put. `Save`: a pin shows beside the document's name.
+    (WebView2 and WebKitGTK load MapLibre's worker their own way, and the
+    search goes through the system's TLS and proxy settings.)
+15. (Windows, Linux) **The Location box**: in an analysis tool's `From these
+    documents`, add `+ Location`, search for `Queensland` and choose it:
+    a small map of it shows in the box. Switch it to `Within a distance of`:
+    the area that far outside Queensland's edge is shaded red. Then, with the network off, open
+    `Edit Location...` again: a "No internet connection" notice stands in
+    for the map, and the saved location is still listed and can be removed.
+16. (Windows, Linux) **The Results Map**: give three documents locations
+    (two in the same city), run a query that finds passages in them, and
+    press `Show Map` in Query Results: a window like the other pop-outs
+    opens, saying how many results have a location and how many don't,
+    with a dot for each place (the shared one counted). Zoom out until the
+    dots merge, then click the merged dot: the map zooms in and they part.
+    Run another query: the map follows it. Pop Query Results out and press
+    `Show Map` there: the same window comes forward. Click a dot, then a
+    document's name in its popup: the Query Results window comes to the
+    front, scrolled to that document's results, its header flashing. Pop
+    Query Results back in and do the same: the main window comes forward
+    with the pane scrolled to them. Then drag the saved
+    query into a report and tick `Include Map`: the preview and the
+    exported PDF show the map under the query's results.
+
 ## Screen readers
 
 11. (Windows, Linux) **NVDA** on Windows, **Orca** on Linux: with the screen reader on, move through the

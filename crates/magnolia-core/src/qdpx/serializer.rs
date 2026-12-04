@@ -6,6 +6,7 @@
 
 use super::graph_refi::collect_graphs;
 use super::survey_refi::survey_to_refi;
+use super::geo_variables::GeoVariables;
 use super::tag_variables::TagVariables;
 use super::transcript_refi::is_transcript_coding;
 use crate::util::{
@@ -632,6 +633,8 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
 
     // Tags in a category are variables (tag_variables.rs).
     let tag_vars = TagVariables::of(project);
+    // A document's location is three more (geo_variables.rs).
+    let geo_vars = GeoVariables::of(project);
     let mut variables = Vec::new();
     let mut cases = Vec::new();
     let mut respondent_docs = Vec::new();
@@ -675,6 +678,7 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
         respondent_docs.extend(refi.respondent_docs);
     }
     variables.extend(tag_vars.variables.iter().cloned());
+    variables.extend(geo_vars.variables.iter().cloned());
     if !variables.is_empty() {
         p.push(El {
             name: "Variables".into(),
@@ -745,11 +749,13 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
             .children
             .extend(of_type("image").map(serialize_image_source));
         src_el.children.extend(video_xml);
-        // Each document's tags in a category, as values of their variables:
+        // Each document's tags in a category and its location, as values
+        // of their variables:
         // last in every kind of source (VariableValue* ends each sequence).
         for el in &mut src_el.children {
             let guid = el.attrs.iter().find(|(k, _)| k == "guid").map(|(_, v)| crate::util::normalize_guid(Some(v)));
-            if let Some(values) = guid.and_then(|g| tag_vars.on_document.get(&g)) {
+            let Some(guid) = guid else { continue };
+            for values in [tag_vars.on_document.get(&guid), geo_vars.on_document.get(&guid)].into_iter().flatten() {
                 for v in values {
                     el.push(variable_value(v));
                 }

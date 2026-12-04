@@ -1295,6 +1295,7 @@ pub async fn open_child_window(app: AppHandle, kind: String, data: Value) -> Cmd
         "memo-edit" => windows::open_memo(&app, data),
         "query-results" => windows::open_query_results(&app, data),
         "intercoder-results" => windows::open_intercoder_results(&app, data),
+        "results-map" => windows::open_results_map(&app, data),
         _ => return Err(format!("unknown window kind {kind}")),
     }
     Ok(())
@@ -1315,6 +1316,12 @@ pub async fn update_query_results_window(app: AppHandle, data: Value) -> CmdResu
 #[tauri::command]
 pub async fn update_intercoder_results_window(app: AppHandle, data: Value) -> CmdResult<()> {
     windows::update_intercoder_results(&app, data);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn update_results_map_window(app: AppHandle, data: Value) -> CmdResult<()> {
+    windows::update_results_map(&app, data);
     Ok(())
 }
 

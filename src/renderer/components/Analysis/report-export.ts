@@ -23,7 +23,8 @@ import { useDocumentStore } from '../../stores/document-store'
 import { usePreferencesStore } from '../../stores/preferences-store'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
 import { renderAnalysisItemHtml, REPORT_TABLE_CSS } from './report-analysis'
-import { renderQueryItemHtml, REPORT_QUERY_CSS } from './report-query'
+import { queryMapData, queryMapKey, QUERY_MAP_ASPECT, renderQueryItemHtml, REPORT_QUERY_CSS } from './report-query'
+import { snapshotResultsMap } from '../Geo/map-snapshot'
 import { surveyCellCitation } from './report-survey-cite'
 import { renderPdfPagesToImages } from '../../utils/pdf-thumbnail'
 import {
@@ -56,7 +57,8 @@ export interface AnalysisItemOptions {
 export type ReportItem =
   | { id: string; kind: 'section'; title: string; level?: 1 | 2 }
   | { id: string; kind: 'text'; content: string }
-  | { id: string; kind: 'query'; refGuid: string }
+  /** `map`: also a map of where the results' documents come from. */
+  | { id: string; kind: 'query'; refGuid: string; map?: boolean }
   | { id: string; kind: 'quote'; refGuid: string }
   | { id: string; kind: 'memo'; refGuid: string }
   | { id: string; kind: 'document'; refGuid: string }
@@ -283,6 +285,25 @@ function pageMetrics(): { h: number; w: number } {
   return { h: Math.round((hIn - 0.95 * 2) * 96), w: Math.round((wIn - 0.5 * 2) * 96) }
 }
 
+/** As the PDF's export script does (buildExportScript): a table still too
+ *  wide for the page is scaled down to fit, so the preview shows it as the
+ *  PDF will. */
+export function fitWideTables(root: ParentNode): void {
+  for (const wrap of root.querySelectorAll<HTMLElement>('.report-wide')) {
+    const table = wrap.querySelector('table')
+    if (!table) continue
+    const avail = wrap.clientWidth
+    const w = table.scrollWidth
+    if (avail > 0 && w > avail) {
+      const scale = avail / w
+      table.style.transformOrigin = 'top left'
+      table.style.transform = `scale(${scale})`
+      wrap.style.height = `${Math.ceil(table.scrollHeight * scale)}px`
+      wrap.style.overflow = 'hidden'
+    }
+  }
+}
+
 /** Runs in the export window before printToPDF: (1) scales over-wide
  *  analysis tables to fit, then (2) estimates each TOC target's page —
  *  Chromium printToPDF has no target-counter — and writes the numbers in.
@@ -418,7 +439,7 @@ function renderItem(item: ReportItem, assets: Map<string, DocAsset>, num: string
     case 'text':
       return `<div class="report-block report-text" id="${anchor}">${markdownToHtml(item.content)}</div>`
     case 'query':
-      return renderQueryItemHtml(item.refGuid, anchor, prefix)
+      return renderQueryItemHtml(item.refGuid, anchor, prefix, item.map ? assets : undefined)
     case 'quote':
       return renderQuote(item.refGuid, anchor, prefix)
     case 'memo':
@@ -612,6 +633,7 @@ export async function exportReportPdf(
   // the HTML as data URLs before the string is handed to the main process,
   // whose isolated print window can't reach the renderer's blob URLs.
   const assets = await resolveDocAssets(items)
+  await resolveQueryMaps(items, assets)
   // Code Frequencies measures box codings by the image's or page's area.
   if (items.some((it) => it.kind === 'analysis' && it.toolType === 'code-frequencies')) {
     await loadAllPageSizes(useDocumentStore.getState().sources)
@@ -633,6 +655,7 @@ export async function buildReportPreviewHtml(
 ): Promise<string> {
   const missing = items.filter((it) => it.kind === 'document' && !cache.has(it.refGuid))
   if (missing.length) for (const [k, v] of await resolveDocAssets(missing)) cache.set(k, v)
+  await resolveQueryMaps(items, cache)
   if (items.some((it) => it.kind === 'analysis' && it.toolType === 'code-frequencies')) {
     await loadAllPageSizes(useDocumentStore.getState().sources)
   }
@@ -653,6 +676,8 @@ export type DocAsset =
   | { kind: 'image'; dataUrl: string }
   | { kind: 'pdf'; pages: string[] }
   | { kind: 'video'; frame: string | null }
+  /** A query's map (keyed by queryMapKey): null when it couldn't be drawn. */
+  | { kind: 'map'; dataUrl: string | null }
 
 /** Resolve the media for every document item, deduped by source guid. A
  *  source that fails to load is simply omitted; renderDocument then shows
@@ -691,6 +716,22 @@ async function resolveDocAssets(items: ReportItem[]): Promise<Map<string, DocAss
     })
   )
   return assets
+}
+
+/** Draw the map of each query item that asks for one, into `assets` (by
+ *  queryMapKey, so a map is drawn again only when what it shows changes). */
+async function resolveQueryMaps(items: ReportItem[], assets: Map<string, DocAsset>): Promise<void> {
+  const { w } = pageMetrics()
+  for (const it of items) {
+    if (it.kind !== 'query' || !it.map) continue
+    const data = queryMapData(it.refGuid)
+    if (!data) continue
+    const key = queryMapKey(data)
+    // A map that failed (offline) is tried again next time.
+    const had = assets.get(key)
+    if (had?.kind === 'map' && had.dataUrl) continue
+    assets.set(key, { kind: 'map', dataUrl: await snapshotResultsMap(data, Math.round(w), Math.round(w * QUERY_MAP_ASPECT)) })
+  }
 }
 
 /** ArrayBuffer → `data:<mime>;base64,…`, chunked so large files don't blow

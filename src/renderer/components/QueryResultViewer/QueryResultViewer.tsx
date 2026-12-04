@@ -12,10 +12,12 @@ import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
+import { useStackedHeader } from './use-stacked-header'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
 
 interface Props {
   onSaveQuery?: () => void
@@ -86,6 +88,12 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // A document the Results Map asked to show.
+  const reveal = useQueryResultsReveal((s) => s.target)
+  // The header stacks its buttons under the title when they don't fit.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const stackedHeader = useStackedHeader(headerRef, actionsRef, isActive)
   const [codeAllMenu, setCodeAllMenu] = useState<null | 'context' | 'drop-zone'>(null)
   const [dropOver, setDropOver] = useState(false)
   const codeAllRef = useRef<HTMLDivElement>(null)
@@ -299,7 +307,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     <div className="panel query-results-panel">
       {(() => {
       const header = (
-        <div className="panel-header query-results-header">
+        <div ref={headerRef} className={`panel-header query-results-header${stackedHeader ? ' stacked' : ''}`}>
         {/* Title + (when an active saved query is running) ": <name>"
             with click-to-rename. Mirrors the Tool: Name pattern used
             in the analysis tools, Query Builder, and Relationships
@@ -310,9 +318,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
             <EditableTitleSuffix name={activeSavedQuery.name} onRename={handleRenameQuery} />
           </span>
         )}
-        <span style={{ flex: 1 }} />
         {isActive && (
-          <>
+          <div ref={actionsRef} className="query-results-actions">
             {results.length > 0 && (
               <button
                 className="secondary"
@@ -322,6 +329,17 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 title={t('results.selectDocsTitle')}
               >
                 {t('results.selectDocs')}
+              </button>
+            )}
+            {results.length > 0 && (
+              <button
+                className="secondary"
+                style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
+                onClick={() => useResultsMapStore.getState().show()}
+                disabled={isLoading}
+                title={t('geo.showMapTitle')}
+              >
+                {t('geo.showMap')}
               </button>
             )}
             {results.length > 0 && (
@@ -457,7 +475,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 {t('queryBuilder.save')}
               </button>
             )}
-          </>
+          </div>
         )}
         {onPopOut && (
           <button
@@ -487,6 +505,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               rows that are about to be replaced. */}
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
             <QueryResultsBody
+              reveal={reveal}
               results={results}
               isActive={isActive}
               expandedKeys={expandedKeys}

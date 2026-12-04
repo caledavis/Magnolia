@@ -1,6 +1,7 @@
 import type { DConn, DNode } from '../utils/document-graph'
 import type { Preferences } from '../stores/preferences-store'
 import type { IntercoderWindowData } from '../components/Analysis/intercoder/IntercoderResults'
+import type { ResultsMapData } from '../components/Geo/results-map-data'
 import type {
   AnalysisMessages,
   ArgsMessage,
@@ -11,7 +12,8 @@ import type {
   MemoUpdate,
   PayloadMessage,
   WindowSender,
-  QueryResultsMessages
+  QueryResultsMessages,
+  ResultsMapMessages
 } from './window-messages'
 /** Magnolia-specific document folder. The REFI-QDA standard has no
  *  folder concept — these are persisted in a `magnolia-folders.json`
@@ -39,6 +41,9 @@ export interface OpenedProject extends Project {
   /** What the file holds that Magnolia can't keep, by kind (from another
    *  program, usually): shown by NotKeptAlert. */
   notKept?: Partial<Record<NotKeptKind, number>>
+  /** By kind, the names of what those things are in or on (a variable, a
+   *  memo, a document…), at most eight each, so they can be found. */
+  notKeptNames?: Partial<Record<NotKeptKind, string[]>>
 }
 
 /** Kinds of things in a project file Magnolia can't keep (magnolia-core
@@ -324,7 +329,30 @@ export interface TextSource {
   /** The Zotero item the document was imported from (zotero://select/…),
    *  kept out of sight in magnolia-sources.json. */
   zoteroLink?: string
+  /** Where the document is from or about (Edit Location...). Never on a
+   *  survey. Saved as the standard's Location/Latitude/Longitude variables
+   *  plus, whole, in magnolia-sources.json (geo_variables.rs). */
+  location?: GeoLocation
   selections: PlainTextSelection[]
+}
+
+/** A GeoJSON outline: a region's boundary, in [longitude, latitude]. */
+export type GeoOutline =
+  | { type: 'Polygon'; coordinates: number[][][] }
+  | { type: 'MultiPolygon'; coordinates: number[][][][] }
+
+/** A place on Earth: a point, or a region with its outline. */
+export interface GeoLocation {
+  kind: 'point' | 'region'
+  /** As the place is named, e.g. "Leeds, West Yorkshire, England". */
+  name: string
+  /** The point, or a region's centre (WGS 84 decimal degrees). */
+  lat: number
+  lon: number
+  /** A region's bounds: [west, south, east, north]. */
+  bbox?: [number, number, number, number]
+  /** A region's boundary. A region without one is its bbox. */
+  outline?: GeoOutline
 }
 
 /**
@@ -536,7 +564,7 @@ export interface QueryResult {
 
 // Data sent to the query builder window
 export interface QueryBuilderInitData {
-  sources: { guid: string; name: string; sourceType?: string }[]
+  sources: { guid: string; name: string; sourceType?: string; location?: GeoLocation }[]
   folders: { guid: string; name: string; parentGuid: string | null }[]
   /** Map of source guid → folder guid. Lets the embedded DocumentSelector
    *  resolve a Folder input node into the documents inside that folder. */
@@ -714,6 +742,12 @@ export interface MagnoliaAPI {
   zoteroGet: (path: string) => Promise<{ status: number; total: number | null; body: string }>
   /** Where a Zotero attachment's file is on this computer, or null. */
   zoteroFilePath: (library: string, key: string) => Promise<string | null>
+  /** Places matching what was typed, from OpenStreetMap's Nominatim:
+   *  its JSON (jsonv2, with outlines). Rejects with "geocode-offline" when
+   *  it can't be reached. */
+  geocodeSearch: (query: string, lang: string) => Promise<string>
+  /** The place at a point, from Nominatim: its JSON (jsonv2). */
+  geocodeReverse: (lat: number, lon: number, zoom: number, lang: string) => Promise<string>
   /** Filesystem path of a dropped / picked File ('' if it has none). */
   getPathForFile: (file: File) => string
   /** Re-import the file for an existing document of the given type whose
@@ -853,6 +887,15 @@ export interface MagnoliaAPI {
   sendIntercoderResultsAction: <A extends keyof IntercoderResultsMessages>(action: A, ...args: IntercoderResultsMessages[A]) => void
   onIntercoderResultsAction: (callback: (message: PayloadMessage<IntercoderResultsMessages>) => void) => () => void
   onIntercoderResultsClosed: (callback: () => void) => () => void
+  // Results Map window: where the query results' documents come from.
+  openResultsMapWindow: (data: ResultsMapData) => void
+  /** Refreshes the Results Map window, if it's open. */
+  updateResultsMapWindow: (data: ResultsMapData) => void
+  getResultsMapData: () => Promise<ResultsMapData | null>
+  onResultsMapData: (callback: (data: ResultsMapData) => void) => () => void
+  onResultsMapClosed: (callback: () => void) => () => void
+  sendResultsMapAction: <A extends keyof ResultsMapMessages>(action: A, ...args: ResultsMapMessages[A]) => void
+  onResultsMapAction: (callback: (message: PayloadMessage<ResultsMapMessages>) => void) => () => void
   // Query results window (pop-out)
   openQueryResultsWindow: (data: QueryResultsInitData) => void
   /** Whether Query Results was popped out when the main window last closed. */
@@ -862,6 +905,10 @@ export interface MagnoliaAPI {
   onQueryResultsData: (callback: (data: QueryResultsInitData) => void) => () => void
   sendQueryResultsAction: <A extends keyof QueryResultsMessages>(action: A, ...args: QueryResultsMessages[A]) => void
   onQueryResultsAction: (callback: (message: PayloadMessage<QueryResultsMessages>) => void) => () => void
+  /** Main → the popped-out Query Results: scroll to a document's results
+   *  (and come to the front). */
+  revealInQueryResultsWindow: (sourceGuid: string) => void
+  onQueryResultsReveal: (callback: (sourceGuid: string) => void) => () => void
   jumpToQueryResult: (target: {
     sourceGuid: string
     startPosition: number
@@ -1129,6 +1176,8 @@ export interface AnalysisInitData {
     /** Audio/video: each transcript line's start time (line index →
      *  seconds), to place codings made on the transcript in time. */
     lineTimes?: Record<string, number>
+    /** Where the document is from or about, for Location boxes. */
+    location?: GeoLocation
   }[]
   folders: { guid: string; name: string; parentGuid: string | null; kind?: 'notebook' }[]
   codes: { guid: string; name: string; color?: string; isCodable: boolean; parentGuid?: string }[]

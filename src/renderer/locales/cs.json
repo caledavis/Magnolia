@@ -141,7 +141,8 @@
       "intercoder": "Shoda mezi kódovateli",
       "memo": "Poznámka",
       "softwareUpdate": "Aktualizace softwaru",
-      "magnoliaUpdate": "Aktualizace aplikace Magnolia"
+      "magnoliaUpdate": "Aktualizace aplikace Magnolia",
+      "resultsMap": "Mapa výsledků"
     },
     "update": {
       "checkFailed": "Aktualizace se nepodařilo vyhledat",
@@ -1346,6 +1347,7 @@
       "tag": "Štítek",
       "type": "Typ",
       "folder": "Složka",
+      "location": "Poloha",
       "allDocs": "Všechny dok.",
       "setOp": "Logický",
       "result": "Výsledek"
@@ -1355,6 +1357,7 @@
       "tag": "Všechny dokumenty s určitým štítkem",
       "type": "Všechny dokumenty s určitou příponou souboru",
       "folder": "Všechny dokumenty ve složce (včetně podsložek)",
+      "location": "Dokumenty podle místa původu: uvnitř místa, do určité vzdálenosti od něj, nebo s polohou či bez ní",
       "allDocs": "Všechny dokumenty v projektu",
       "setOp": "Kombinovat sady dokumentů sjednocením, průnikem nebo rozdílem",
       "result": "Konečný výběr dokumentů – připojte sem vstup nebo operaci"
@@ -1867,7 +1870,9 @@
     "preview": "Náhled",
     "previewUpdating": "Aktualizace…",
     "showPreview": "Zobrazit náhled",
-    "hidePreview": "Skrýt náhled"
+    "hidePreview": "Skrýt náhled",
+    "includeMap": "Zahrnout mapu",
+    "mapUnavailable": "Bez připojení k internetu nelze mapu vykreslit."
   },
   "map": {
     "doubleClickToEdit": "Poklepáním upravíte",
@@ -2354,5 +2359,51 @@
     },
     "addedBy": "[Přidáno aplikací {{app}} {{date}} v {{time}}]",
     "codedWithAi": "Kódováno s Asistencí AI"
+  },
+  "geo": {
+    "editLocation": "Upravit polohu",
+    "editLocationEllipsis": "Upravit polohu…",
+    "searchPlaceholder": "Hledat adresu nebo místo",
+    "search": "Hledat",
+    "searching": "Hledání…",
+    "results": "Nalezená místa",
+    "noResults": "Nebyla nalezena žádná místa. Zkuste jiný pravopis nebo přidejte zemi.",
+    "offlineSearch": "Místa nelze vyhledat: chybí připojení k internetu.",
+    "searchFailed": "Místa se teď nepodařilo vyhledat. Zkuste to za chvíli znovu.",
+    "region": "Oblast",
+    "point": "Bod",
+    "mapLabel": "Mapa: klepnutím umístíte polohu",
+    "lookingUp": "Vyhledávání adresy…",
+    "removeLocation": "Odebrat polohu",
+    "noLocation": "Bez polohy",
+    "offline": "Chybí připojení k internetu: mapu nelze zobrazit. Uložené polohy zůstávají a filtrování podle nich stále funguje.",
+    "pinTitle": "Poloha: {{name}}",
+    "node": {
+      "modeLabel": "Podmínka",
+      "inside": "Uvnitř",
+      "within": "Do určité vzdálenosti",
+      "has": "Má polohu",
+      "none": "Nemá polohu",
+      "distance": "Vzdálenost",
+      "km": "km",
+      "preview": "Mapa: {{name}}",
+      "insideName": "V oblasti {{place}}",
+      "withinName": "Do {{km}} km od místa {{place}}"
+    },
+    "showMap": "Zobrazit mapu",
+    "showMapTitle": "Zobrazit na mapě, odkud pocházejí dokumenty v těchto výsledcích",
+    "resultsMap": {
+      "title": "Mapa výsledků",
+      "with_one": "{{count}} výsledek s polohou",
+      "with_few": "{{count}} výsledky s polohou",
+      "with_many": "{{count}} výsledku s polohou",
+      "with_other": "{{count}} výsledků s polohou",
+      "without_one": "{{count}} výsledek bez polohy",
+      "without_few": "{{count}} výsledky bez polohy",
+      "without_many": "{{count}} výsledku bez polohy",
+      "without_other": "{{count}} výsledků bez polohy",
+      "mapLabel": "Mapa, odkud pocházejí dokumenty ve výsledcích",
+      "showResults": "Zobrazit výsledky tohoto dokumentu ve Výsledcích dotazu"
+    }
   }
 }

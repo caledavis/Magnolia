@@ -4,6 +4,19 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- **Locations for documents.** Any document, and each note in a notebook, can now have a location: right-click it in the Document Browser and choose **Edit Location...**, then search for an address or place, or click the map. A location is a single point or a whole region, such as a city or a state, with its boundary. A pin beside the document's name shows its location; click it to change it. Maps and place search come from OpenStreetMap, so they need an internet connection; only the place you search for, or the spot you click, is sent. Surveys, their questions and respondents can't have locations.
+- **Choose documents by location.** The Document Selector has a new **Location** box: documents inside a place, within a distance of its edge, or with or without a location. A small map shows the place chosen, and the distance shaded red. It works without an internet connection, from the locations already saved.
+- **See query results on a map.** **Show Map** in Query Results opens a map of where the documents behind the results come from, with how many results have a location and how many don't. It follows the query as it changes. Nearby documents merge into one dot, showing how many it holds, and part as you zoom in; click a dot to zoom in to it and see its place and documents, and click a document to scroll Query Results to its results. In a report, a saved query's **Include Map** adds the same map under its results.
+- **Locations are saved in the project file the standard way,** as three variables of each document (Location, Latitude and Longitude), which other qualitative analysis programs show; a region's boundary is kept too.
+
+### Changed
+- **Opening a file with things Magnolia can’t keep names them.** Under each kind the warning now lists what they’re in or on (the variables, memos or documents), so they can be found before saving.
+
+### Fixed
+- **Query Results' buttons in a narrow pane or window.** They no longer squeeze their labels onto two or three lines: when they don't fit beside the query's name, they move onto a row of their own beneath it. A note above the results (such as a document no longer in the project) has space under it too.
+- **Analysis tables in reports show everything.** Codes in Documents, Results in Documents and Code Co-occurrences cut long document and code names short in a report; they're now shown whole. Word Frequencies and Code Frequencies tables with a column per document ran off the page; with more than four columns their names now read bottom to top, as in the other tables, so they fit. The live preview also shrinks a table that's still too wide, as the PDF does.
+
 ## [2.3.1]
 
 ### Fixed

@@ -141,7 +141,8 @@
       "intercoder": "Acuerdo entre codificadores",
       "memo": "Memo",
       "softwareUpdate": "Actualización de software",
-      "magnoliaUpdate": "Actualización de Magnolia"
+      "magnoliaUpdate": "Actualización de Magnolia",
+      "resultsMap": "Mapa de resultados"
     },
     "update": {
       "checkFailed": "No se pudo buscar actualizaciones",
@@ -1301,6 +1302,7 @@
       "tag": "Etiqueta",
       "type": "Tipo",
       "folder": "Carpeta",
+      "location": "Ubicación",
       "allDocs": "Todos los docs.",
       "setOp": "Lógico",
       "result": "Resultado"
@@ -1310,6 +1312,7 @@
       "tag": "Todos los documentos con una etiqueta concreta",
       "type": "Todos los documentos de un tipo de archivo",
       "folder": "Todos los documentos de una carpeta (con sus subcarpetas)",
+      "location": "Documentos según su procedencia: dentro de un lugar, a cierta distancia de él, o con o sin ubicación",
       "allDocs": "Todos los documentos del proyecto",
       "setOp": "Combina conjuntos de documentos con unión, intersección o resta",
       "result": "La selección final de documentos: conecta aquí una entrada u operación"
@@ -1802,7 +1805,9 @@
     "preview": "Vista previa",
     "previewUpdating": "Actualizando…",
     "showPreview": "Mostrar vista previa",
-    "hidePreview": "Ocultar vista previa"
+    "hidePreview": "Ocultar vista previa",
+    "includeMap": "Incluir mapa",
+    "mapUnavailable": "No se puede dibujar el mapa sin conexión a internet."
   },
   "map": {
     "doubleClickToEdit": "Haz doble clic para editar",
@@ -2265,5 +2270,49 @@
     },
     "addedBy": "[Añadido por {{app}} el {{date}} a las {{time}}]",
     "codedWithAi": "Codificado con Asistencia de IA"
+  },
+  "geo": {
+    "editLocation": "Editar ubicación",
+    "editLocationEllipsis": "Editar ubicación...",
+    "searchPlaceholder": "Buscar una dirección o un lugar",
+    "search": "Buscar",
+    "searching": "Buscando…",
+    "results": "Lugares encontrados",
+    "noResults": "No se encontraron lugares. Prueba otra grafía o añade el país.",
+    "offlineSearch": "No se pueden buscar lugares: no hay conexión a internet.",
+    "searchFailed": "No se pudieron buscar lugares ahora mismo. Inténtalo de nuevo en un momento.",
+    "region": "Región",
+    "point": "Punto",
+    "mapLabel": "Mapa: haz clic para situar la ubicación",
+    "lookingUp": "Buscando la dirección…",
+    "removeLocation": "Quitar ubicación",
+    "noLocation": "Sin ubicación",
+    "offline": "No hay conexión a internet: no se puede mostrar el mapa. Las ubicaciones guardadas se conservan y el filtrado por ellas sigue funcionando.",
+    "pinTitle": "Ubicación: {{name}}",
+    "node": {
+      "modeLabel": "Criterio",
+      "inside": "Dentro de",
+      "within": "A una distancia de",
+      "has": "Tiene ubicación",
+      "none": "No tiene ubicación",
+      "distance": "Distancia",
+      "km": "km",
+      "preview": "Mapa de {{name}}",
+      "insideName": "Dentro de {{place}}",
+      "withinName": "A menos de {{km}} km de {{place}}"
+    },
+    "showMap": "Mostrar mapa",
+    "showMapTitle": "Muestra en un mapa de dónde proceden los documentos de estos resultados",
+    "resultsMap": {
+      "title": "Mapa de resultados",
+      "with_one": "{{count}} resultado con ubicación",
+      "with_many": "{{count}} resultados con ubicación",
+      "with_other": "{{count}} resultados con ubicación",
+      "without_one": "{{count}} resultado sin ubicación",
+      "without_many": "{{count}} resultados sin ubicación",
+      "without_other": "{{count}} resultados sin ubicación",
+      "mapLabel": "Mapa de la procedencia de los documentos de los resultados",
+      "showResults": "Mostrar los resultados de este documento en Resultados de la consulta"
+    }
   }
 }

@@ -141,7 +141,8 @@
       "intercoder": "Accord inter-codeurs",
       "memo": "Mémo",
       "softwareUpdate": "Mise à jour du logiciel",
-      "magnoliaUpdate": "Mise à jour de Magnolia"
+      "magnoliaUpdate": "Mise à jour de Magnolia",
+      "resultsMap": "Carte des résultats"
     },
     "update": {
       "checkFailed": "Impossible de rechercher des mises à jour",
@@ -1301,6 +1302,7 @@
       "tag": "Étiquette",
       "type": "Type",
       "folder": "Dossier",
+      "location": "Localisation",
       "allDocs": "Tous les docs",
       "setOp": "Logique",
       "result": "Résultat"
@@ -1310,6 +1312,7 @@
       "tag": "Tous les documents ayant une étiquette donnée",
       "type": "Tous les documents d’une extension de fichier donnée",
       "folder": "Tous les documents d’un dossier (sous-dossiers inclus)",
+      "location": "Documents selon leur provenance : dans un lieu, à une certaine distance de celui-ci, avec ou sans localisation",
       "allDocs": "Tous les documents du projet",
       "setOp": "Combiner des ensembles de documents par union, intersection ou soustraction",
       "result": "La sélection finale de documents — reliez ici une entrée ou une opération"
@@ -1802,7 +1805,9 @@
     "preview": "Aperçu",
     "previewUpdating": "Mise à jour…",
     "showPreview": "Afficher l’aperçu",
-    "hidePreview": "Masquer l’aperçu"
+    "hidePreview": "Masquer l’aperçu",
+    "includeMap": "Inclure la carte",
+    "mapUnavailable": "Impossible de dessiner la carte sans connexion Internet."
   },
   "map": {
     "doubleClickToEdit": "Double-cliquez pour modifier",
@@ -2265,5 +2270,49 @@
     },
     "addedBy": "[Ajouté par {{app}} le {{date}} à {{time}}]",
     "codedWithAi": "Codé avec l’Assistance IA"
+  },
+  "geo": {
+    "editLocation": "Modifier la localisation",
+    "editLocationEllipsis": "Modifier la localisation…",
+    "searchPlaceholder": "Rechercher une adresse ou un lieu",
+    "search": "Rechercher",
+    "searching": "Recherche…",
+    "results": "Lieux trouvés",
+    "noResults": "Aucun lieu trouvé. Essayez une autre orthographe ou ajoutez le pays.",
+    "offlineSearch": "Impossible de rechercher des lieux : pas de connexion Internet.",
+    "searchFailed": "La recherche de lieux n’a pas abouti. Réessayez dans un instant.",
+    "region": "Région",
+    "point": "Point",
+    "mapLabel": "Carte : cliquez pour placer la localisation",
+    "lookingUp": "Recherche de l’adresse…",
+    "removeLocation": "Retirer la localisation",
+    "noLocation": "Aucune localisation",
+    "offline": "Pas de connexion Internet : impossible d’afficher la carte. Les localisations enregistrées sont conservées, et le filtrage selon celles-ci fonctionne toujours.",
+    "pinTitle": "Localisation : {{name}}",
+    "node": {
+      "modeLabel": "Critère",
+      "inside": "À l’intérieur de",
+      "within": "À une distance maximale de",
+      "has": "Avec localisation",
+      "none": "Sans localisation",
+      "distance": "Distance",
+      "km": "km",
+      "preview": "Carte de {{name}}",
+      "insideName": "Dans {{place}}",
+      "withinName": "À moins de {{km}} km de {{place}}"
+    },
+    "showMap": "Afficher la carte",
+    "showMapTitle": "Afficher sur une carte la provenance des documents de ces résultats",
+    "resultsMap": {
+      "title": "Carte des résultats",
+      "with_one": "{{count}} résultat avec localisation",
+      "with_many": "{{count}} résultats avec localisation",
+      "with_other": "{{count}} résultats avec localisation",
+      "without_one": "{{count}} résultat sans localisation",
+      "without_many": "{{count}} résultats sans localisation",
+      "without_other": "{{count}} résultats sans localisation",
+      "mapLabel": "Carte de la provenance des documents des résultats",
+      "showResults": "Afficher les résultats de ce document dans Résultats de la requête"
+    }
   }
 }

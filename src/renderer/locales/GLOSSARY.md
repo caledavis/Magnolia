@@ -248,3 +248,15 @@ instance, adds `_many`).
   - **Lithuanian:** *raktinė* for the keychain. Separately, the existing `intercoder.passageCount_many` and `_other` look swapped.
   - **European Portuguese and Catalan:** the consent text's way of addressing the user.
   - **Japanese:** "{{count}} 件を確認" on the pane's review button.
+- **Geotags (all languages):** the Location box's mode label "Match" was
+  drafted as "condition"/"criterion" everywhere (a literal "match" read
+  badly above Inside / Within a distance of / Has a location / Has no
+  location): check that it reads naturally. Place names can't take case
+  endings or articles, so "Inside {{place}}" and "Within {{km}} km of
+  {{place}}" were often written with a colon or a fixed noun ("the place
+  {{place}}"): check they don't read too stiffly. Per language: Swedish
+  uses *inom* for both Inside and Within; Dutch *Binnen* for Inside sits
+  close to *Binnen een afstand van*; German uses *Ort* for both location
+  and place; Greek writes the unit *χλμ.*; Japanese uses 場所を削除 for
+  Remove Location (the catalogue's usual "remove" is 取り除く); Hindi keeps
+  स्थान (a document's location) apart from जगह (a place found by search).

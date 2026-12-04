@@ -2,8 +2,10 @@ import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { useDocumentStore, surveyEntityKey, parseSurveyEntityKey, type DocumentFolder } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
-import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
-import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef } from '../../models/types'
+import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, faLocationDot, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
+import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef, GeoLocation } from '../../models/types'
+import { EditLocationDialog } from '../Geo/EditLocationDialog'
+import { useEditLocationStore } from '../Geo/edit-location-store'
 import { sourceTypeFromExtension, sourceTypeFromFilename } from '../../utils/format-registry'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useIconTint, iconTintKindForSourceType, PALETTE_ICON_CLASS } from '../../utils/icon-tint'
@@ -648,6 +650,8 @@ function DocItem({
           <NameWithTags
             name={source.name}
             tags={docTags}
+            location={source.sourceType === 'survey' ? undefined : source.location}
+            onLocationClick={() => useEditLocationStore.getState().open(source.guid)}
             onTagCountClick={(anchor) => onTagCountClick({ kind: 'document', sourceGuid: source.guid }, anchor)}
           />
         )}
@@ -662,12 +666,19 @@ function DocItem({
 function NameWithTags({
   name,
   tags,
+  location,
+  onLocationClick,
   onTagCountClick
 }: {
   name: string
   tags: { guid: string; name: string; value?: string }[]
+  /** A document's location: a pin, named in its tooltip; clicking it
+   *  opens Edit Location. */
+  location?: GeoLocation
+  onLocationClick?: () => void
   onTagCountClick: (anchor: DOMRect) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
       <div
@@ -682,6 +693,21 @@ function NameWithTags({
       >
         {name}
       </div>
+      {location && (
+        <span
+          className="location-pin"
+          role="button"
+          tabIndex={-1}
+          title={t('geo.pinTitle', { name: location.name })}
+          aria-label={t('geo.pinTitle', { name: location.name })}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onLocationClick?.() }}
+          onDoubleClick={(e) => e.stopPropagation()}
+          style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--text-muted)', cursor: 'pointer', flexShrink: 0 }}
+        >
+          <Icon icon={faLocationDot} style={{ fontSize: 10 }} />
+        </span>
+      )}
       <TagCountChip tags={tags} onClick={onTagCountClick} />
     </div>
   )
@@ -2199,6 +2225,12 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
   const moveSourceToFolder = useDocumentStore((s) => s.moveSourceToFolder)
   const moveSourceNear = useDocumentStore((s) => s.moveSourceNear)
   const moveFolderToFolder = useDocumentStore((s) => s.moveFolderToFolder)
+  const setSourceLocation = useDocumentStore((s) => s.setSourceLocation)
+  const editLocationGuid = useEditLocationStore((s) => s.guid)
+  const closeEditLocation = useEditLocationStore((s) => s.close)
+  // Its document, while the dialog is open (not for a survey, nor one
+  // that's gone).
+  const editLocationSource = editLocationGuid ? sources.find((s) => s.guid === editLocationGuid && s.sourceType !== 'survey') : undefined
   const addNote = useDocumentStore((s) => s.addNote)
   const updateNote = useDocumentStore((s) => s.updateNote)
   const getTagsForDocument = useTagStore((s) => s.getTagsForDocument)
@@ -3261,6 +3293,19 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
           >
             {t('tags.editTagsEllipsis')}
           </div>
+          {sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType !== 'survey' && (
+            <div
+              className="context-menu-item"
+              title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+              onClick={() => {
+                closeContextMenu()
+                if (lockedBy) { promptCheckoutLocked(); return }
+                useEditLocationStore.getState().open(contextMenu.sourceGuid!)
+              }}
+            >
+              {t('geo.editLocationEllipsis')}
+            </div>
+          )}
           {(() => {
             // Notes move between notebooks; everything else between folders.
             const menuIsNote = sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType === 'note'
@@ -3523,6 +3568,15 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
 
       {/* Apply Tags dialog — targets a document/survey or a survey
           respondent/question, binding the matching tag-store actions. */}
+      {editLocationSource && (
+        <EditLocationDialog
+          documentName={editLocationSource.name}
+          location={editLocationSource.location}
+          onSave={(loc) => setSourceLocation(editLocationSource.guid, loc)}
+          onClose={closeEditLocation}
+        />
+      )}
+
       {showTagDialog && (
         <ApplyDocumentTagsDialog
           title={t('tags.editTags')}

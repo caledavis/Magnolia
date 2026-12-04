@@ -91,6 +91,7 @@ import { t } from './i18n'
 import { emptySaveAllowed, noteBulkReset, noteStateMatchesFile } from './stores/empty-save-guard'
 import { memosWindowData, sendCodebookData } from './app/other-windows'
 import { describeQuery } from './app/query-description'
+import { useResultsMapUpdates, useResultsMapMessages } from './app/results-map'
 import { useCodebookMessages, useLogbookMessages, useMemoWindowMessages, useQueryBuilderMessages, useQueryResultsWindowMessages, useQueryResultsWindowUpdates, useAnalysisMessages } from './app/window-messages'
 import { useProjectShortcuts } from './app/keyboard-shortcuts'
 import { collectProject, projectHasContent } from './app/project-file'
@@ -236,6 +237,8 @@ function App() {
   const [missingBinaries, setMissingBinaries] = useState<MissingBinary[]>([])
   // What the project just opened holds that Magnolia can't keep.
   const [notKept, setNotKept] = useState<OpenedProject['notKept'] | null>(null)
+  // …and what those things are in or on, by name (shown only with notKept).
+  const [notKeptNames, setNotKeptNames] = useState<OpenedProject['notKeptNames'] | null>(null)
   // Someone else's checkout marker found on a just-opened project, hit by a
   // first-edit auto-checkout attempt that lost the race, or clicked into
   // from any mutating control app-wide — see project-store.ts's
@@ -815,6 +818,7 @@ function App() {
       setMissingBinaries(data.missingBinaries ?? [])
       useProjectStore.getState().setNewerFormat(data.newerFormat?.savedBy ?? null)
       setNotKept(data.notKept ?? null)
+      setNotKeptNames(data.notKeptNames ?? null)
       setNotKeptOpen(notKeptKinds(data.notKept ?? null).length > 0)
       applyCheckoutInfo(data)
       window.api.trackRecentProject(project.name, data.filePath ?? filePath)
@@ -2023,6 +2027,8 @@ function App() {
   }, [queryStore.savedQueries])
 
   useQueryResultsWindowUpdates(queryResultsPoppedOut)
+  useResultsMapMessages(queryResultsPoppedOut, useCallback(() => setQueryResultsClosed(false), []))
+  useResultsMapUpdates()
 
 
   useLogbookMessages()
@@ -2587,6 +2593,7 @@ function App() {
 
       <NotKeptAlert
         counts={notKept ?? null}
+        names={notKeptNames}
         open={notKeptOpen}
         onSaveAs={() => handleSaveProjectAs().then((saved) => { if (saved) setNotKept(null) }).catch((err: unknown) => setSaveFailure(errorMessage(err)))}
         onClose={() => setNotKeptOpen(false)}

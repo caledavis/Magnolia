@@ -565,6 +565,7 @@ pub fn write_qdpx(
             get_nonempty(s, "sourceType").is_some_and(|t| t != "text")
                 || has(s, "formatData")
                 || has(s, "zoteroLink")
+                || super::geo_variables::location_of(s).is_some()
                 || get_arr(s, "selections")
                     .iter()
                     .any(|sel| has(sel, "pdfRegion"))
@@ -672,6 +673,10 @@ fn source_meta_for(s: &Value, written: &HashSet<String>) -> Value {
     // The Zotero item a document was imported from (zotero://select/…).
     if let Some(link) = get_nonempty(s, "zoteroLink") {
         meta.insert("zoteroLink".into(), link.into());
+    }
+    // Its location whole, with a region's outline (geo_variables.rs).
+    if let Some(loc) = super::geo_variables::location_of(s) {
+        meta.insert("location".into(), loc.clone());
     }
     // Image regions live in the XML as <PictureSelection>s instead.
     if st != "image" {

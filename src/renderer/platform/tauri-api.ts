@@ -490,6 +490,8 @@ const api: MagnoliaAPI = {
   readTextFiles: readImports,
   zoteroGet: (path) => invoke('zotero_get', { path }),
   zoteroFilePath: (library, key) => invoke('zotero_file_path', { library, key }),
+  geocodeSearch: (query, lang) => invoke('geocode_search', { query, lang }),
+  geocodeReverse: (lat, lon, zoom, lang) => invoke('geocode_reverse', { lat, lon, zoom, lang }),
   onImportProgress: (callback) => {
     importProgress.add(callback)
     return () => { importProgress.delete(callback) }
@@ -663,6 +665,15 @@ const api: MagnoliaAPI = {
   onIntercoderResultsAction: (callback) => on('intercoder-results-action', callback),
   onIntercoderResultsClosed: (callback) => on('intercoder-results-window-closed', () => callback()),
 
+  // Results Map window: where the query results' documents come from
+  openResultsMapWindow: (data) => void invoke('open_child_window', { kind: 'results-map', data }),
+  updateResultsMapWindow: (data) => void invoke('update_results_map_window', { data }),
+  getResultsMapData: () => invoke('get_window_data'),
+  onResultsMapData: (callback) => on('results-map-init-data', callback),
+  onResultsMapClosed: (callback) => on('results-map-window-closed', () => callback()),
+  sendResultsMapAction: (action, ...args) => toMain('results-map-action', { action, payload: args[0] }),
+  onResultsMapAction: (callback) => on('results-map-action', callback),
+
   // Query results window (pop-out)
   openQueryResultsWindow: (data) => void invoke('open_child_window', { kind: 'query-results', data }),
   wasQueryResultsPoppedOut: () => invoke('query_results_popped_out'),
@@ -671,6 +682,11 @@ const api: MagnoliaAPI = {
   onQueryResultsData: (callback) => on('query-results-init-data', callback),
   sendQueryResultsAction: (action, ...args) => toMain('query-results-action', { action, payload: args[0] }),
   onQueryResultsAction: (callback) => on('query-results-action', callback),
+  revealInQueryResultsWindow: (sourceGuid) => void emitTo('query-results', 'query-results-reveal', sourceGuid),
+  onQueryResultsReveal: (callback) => on('query-results-reveal', (guid: string) => {
+    void current.setFocus()
+    callback(guid)
+  }),
   jumpToQueryResult: (target) => {
     toMain('query-results-jump', target)
     void invoke('focus_main_window')

@@ -141,7 +141,8 @@
       "intercoder": "Overensstemmelse mellem kodere",
       "memo": "Memo",
       "softwareUpdate": "Softwareopdatering",
-      "magnoliaUpdate": "Opdatering af Magnolia"
+      "magnoliaUpdate": "Opdatering af Magnolia",
+      "resultsMap": "Resultatkort"
     },
     "update": {
       "checkFailed": "Der kunne ikke søges efter opdateringer",
@@ -1256,6 +1257,7 @@
       "tag": "Tag",
       "type": "Type",
       "folder": "Mappe",
+      "location": "Sted",
       "allDocs": "Alle dok.",
       "setOp": "Logisk",
       "result": "Resultat"
@@ -1265,6 +1267,7 @@
       "tag": "Alle dokumenter, der har et bestemt tag",
       "type": "Alle dokumenter med et bestemt filtypenavn",
       "folder": "Alle dokumenter i en mappe (inklusive undermapper)",
+      "location": "Dokumenter efter, hvor de stammer fra: inden for et sted, inden for en afstand af det eller med eller uden sted",
       "allDocs": "Alle dokumenter i projektet",
       "setOp": "Kombinér dokumentsæt med forening, fællesmængde eller differens",
       "result": "Det endelige dokumentudvalg – forbind et input eller en operation hertil"
@@ -1737,7 +1740,9 @@
     "preview": "Eksempel",
     "previewUpdating": "Opdaterer…",
     "showPreview": "Vis eksempel",
-    "hidePreview": "Skjul eksempel"
+    "hidePreview": "Skjul eksempel",
+    "includeMap": "Medtag kort",
+    "mapUnavailable": "Kortet kan ikke tegnes uden internetforbindelse."
   },
   "map": {
     "doubleClickToEdit": "Dobbeltklik for at redigere",
@@ -2176,5 +2181,47 @@
     },
     "addedBy": "[Tilføjet af {{app}} den {{date}} kl. {{time}}]",
     "codedWithAi": "Kodet med AI-assistance"
+  },
+  "geo": {
+    "editLocation": "Rediger sted",
+    "editLocationEllipsis": "Rediger sted…",
+    "searchPlaceholder": "Søg efter en adresse eller et sted",
+    "search": "Søg",
+    "searching": "Søger…",
+    "results": "Fundne steder",
+    "noResults": "Ingen steder fundet. Prøv en anden stavemåde, eller tilføj landet.",
+    "offlineSearch": "Kan ikke søge efter steder: ingen internetforbindelse.",
+    "searchFailed": "Kunne ikke søge efter steder lige nu. Prøv igen om lidt.",
+    "region": "Region",
+    "point": "Punkt",
+    "mapLabel": "Kort: klik for at placere stedet",
+    "lookingUp": "Slår adressen op…",
+    "removeLocation": "Fjern sted",
+    "noLocation": "Intet sted",
+    "offline": "Ingen internetforbindelse: kortet kan ikke vises. Gemte steder bevares, og filtrering efter dem virker stadig.",
+    "pinTitle": "Sted: {{name}}",
+    "node": {
+      "modeLabel": "Betingelse",
+      "inside": "Inden for",
+      "within": "Inden for en afstand af",
+      "has": "Har et sted",
+      "none": "Har intet sted",
+      "distance": "Afstand",
+      "km": "km",
+      "preview": "Kort over {{name}}",
+      "insideName": "Inden for {{place}}",
+      "withinName": "Inden for {{km}} km fra {{place}}"
+    },
+    "showMap": "Vis kort",
+    "showMapTitle": "Vis på et kort, hvor dokumenterne i disse resultater stammer fra",
+    "resultsMap": {
+      "title": "Resultatkort",
+      "with_one": "{{count}} resultat med sted",
+      "with_other": "{{count}} resultater med sted",
+      "without_one": "{{count}} resultat uden sted",
+      "without_other": "{{count}} resultater uden sted",
+      "mapLabel": "Kort over, hvor dokumenterne i resultaterne stammer fra",
+      "showResults": "Vis dette dokuments resultater i Forespørgselsresultater"
+    }
   }
 }

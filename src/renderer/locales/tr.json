@@ -141,7 +141,8 @@
       "intercoder": "Kodlayıcılar arası uyum",
       "memo": "Memo",
       "softwareUpdate": "Yazılım güncellemesi",
-      "magnoliaUpdate": "Magnolia güncellemesi"
+      "magnoliaUpdate": "Magnolia güncellemesi",
+      "resultsMap": "Sonuç haritası"
     },
     "update": {
       "checkFailed": "Güncellemeler denetlenemedi",
@@ -1256,6 +1257,7 @@
       "tag": "Etiket",
       "type": "Tür",
       "folder": "Klasör",
+      "location": "Konum",
       "allDocs": "Tüm belgeler",
       "setOp": "Mantıksal",
       "result": "Sonuç"
@@ -1265,6 +1267,7 @@
       "tag": "Belirli bir etiket atanmış tüm belgeler",
       "type": "Bir dosya uzantısıyla eşleşen tüm belgeler",
       "folder": "Bir klasördeki tüm belgeler (alt klasörler dahil)",
+      "location": "Belgeler geldikleri yere göre: bir yerin içinde, ona belirli bir uzaklıkta, konumu olan ya da olmayan",
       "allDocs": "Projedeki tüm belgeler",
       "setOp": "Belge kümelerini birleşim, kesişim ya da fark ile birleştirin",
       "result": "Nihai belge seçimi — buraya bir girdi ya da işlem bağlayın"
@@ -1737,7 +1740,9 @@
     "preview": "Önizleme",
     "previewUpdating": "Güncelleniyor…",
     "showPreview": "Önizlemeyi göster",
-    "hidePreview": "Önizlemeyi gizle"
+    "hidePreview": "Önizlemeyi gizle",
+    "includeMap": "Haritayı ekle",
+    "mapUnavailable": "İnternet bağlantısı olmadan harita çizilemez."
   },
   "map": {
     "doubleClickToEdit": "Düzenlemek için çift tıklayın",
@@ -2176,5 +2181,47 @@
     },
     "addedBy": "[{{app}} tarafından {{date}} {{time}} tarihinde eklendi]",
     "codedWithAi": "Yapay zekâ yardımıyla kodlandı"
+  },
+  "geo": {
+    "editLocation": "Konumu düzenle",
+    "editLocationEllipsis": "Konumu düzenle…",
+    "searchPlaceholder": "Bir adres ya da yer arayın",
+    "search": "Ara",
+    "searching": "Aranıyor…",
+    "results": "Bulunan yerler",
+    "noResults": "Yer bulunamadı. Başka bir yazım deneyin ya da ülkeyi ekleyin.",
+    "offlineSearch": "Yer aranamıyor: internet bağlantısı yok.",
+    "searchFailed": "Şu anda yer aranamadı. Biraz sonra yeniden deneyin.",
+    "region": "Bölge",
+    "point": "Nokta",
+    "mapLabel": "Harita: konumu yerleştirmek için tıklayın",
+    "lookingUp": "Adres aranıyor…",
+    "removeLocation": "Konumu kaldır",
+    "noLocation": "Konum yok",
+    "offline": "İnternet bağlantısı yok: harita gösterilemiyor. Kaydedilen konumlar korunur ve bunlara göre filtreleme çalışmaya devam eder.",
+    "pinTitle": "Konum: {{name}}",
+    "node": {
+      "modeLabel": "Koşul",
+      "inside": "İçinde",
+      "within": "Belirli bir uzaklıkta",
+      "has": "Konumu var",
+      "none": "Konumu yok",
+      "distance": "Uzaklık",
+      "km": "km",
+      "preview": "Harita: {{name}}",
+      "insideName": "İçinde: {{place}}",
+      "withinName": "En fazla {{km}} km uzakta: {{place}}"
+    },
+    "showMap": "Haritayı göster",
+    "showMapTitle": "Bu sonuçlardaki belgelerin nereden geldiğini haritada göster",
+    "resultsMap": {
+      "title": "Sonuç haritası",
+      "with_one": "Konumu olan {{count}} sonuç",
+      "with_other": "Konumu olan {{count}} sonuç",
+      "without_one": "Konumu olmayan {{count}} sonuç",
+      "without_other": "Konumu olmayan {{count}} sonuç",
+      "mapLabel": "Sonuçlardaki belgelerin nereden geldiğini gösteren harita",
+      "showResults": "Bu belgenin sonuçlarını Sorgu sonuçları'nda göster"
+    }
   }
 }

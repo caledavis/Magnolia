@@ -141,7 +141,8 @@
       "intercoder": "Acord entre codificadors",
       "memo": "Memo",
       "softwareUpdate": "Actualització de programari",
-      "magnoliaUpdate": "Actualització del Magnolia"
+      "magnoliaUpdate": "Actualització del Magnolia",
+      "resultsMap": "Mapa de resultats"
     },
     "update": {
       "checkFailed": "No s’han pogut cercar actualitzacions",
@@ -1301,6 +1302,7 @@
       "tag": "Etiqueta",
       "type": "Tipus",
       "folder": "Carpeta",
+      "location": "Ubicació",
       "allDocs": "Tots els docs.",
       "setOp": "Lògic",
       "result": "Resultat"
@@ -1310,6 +1312,7 @@
       "tag": "Tots els documents amb una etiqueta concreta",
       "type": "Tots els documents amb una extensió de fitxer concreta",
       "folder": "Tots els documents d’una carpeta (incloses les subcarpetes)",
+      "location": "Documents segons d’on provenen: dins d’un lloc, a una certa distància d’aquest, o amb ubicació o sense",
       "allDocs": "Tots els documents del projecte",
       "setOp": "Combina conjunts de documents amb unió, intersecció o diferència",
       "result": "La selecció final de documents — connecteu-hi una entrada o una operació"
@@ -1802,7 +1805,9 @@
     "preview": "Previsualització",
     "previewUpdating": "S’està actualitzant…",
     "showPreview": "Mostra la previsualització",
-    "hidePreview": "Amaga la previsualització"
+    "hidePreview": "Amaga la previsualització",
+    "includeMap": "Inclou el mapa",
+    "mapUnavailable": "No es pot dibuixar el mapa sense connexió a internet."
   },
   "map": {
     "doubleClickToEdit": "Feu doble clic per editar",
@@ -2265,5 +2270,49 @@
     },
     "addedBy": "[Afegit per {{app}} el {{date}} a les {{time}}]",
     "codedWithAi": "Codificat amb l’Assistència d’IA"
+  },
+  "geo": {
+    "editLocation": "Edita la ubicació",
+    "editLocationEllipsis": "Edita la ubicació…",
+    "searchPlaceholder": "Cerca una adreça o un lloc",
+    "search": "Cerca",
+    "searching": "S’està cercant…",
+    "results": "Llocs trobats",
+    "noResults": "No s’ha trobat cap lloc. Proveu una altra grafia o afegiu-hi el país.",
+    "offlineSearch": "No es poden cercar llocs: no hi ha connexió a internet.",
+    "searchFailed": "Ara mateix no s’han pogut cercar llocs. Torneu-ho a provar d’aquí a un moment.",
+    "region": "Regió",
+    "point": "Punt",
+    "mapLabel": "Mapa: feu clic per situar la ubicació",
+    "lookingUp": "S’està cercant l’adreça…",
+    "removeLocation": "Treu la ubicació",
+    "noLocation": "Sense ubicació",
+    "offline": "No hi ha connexió a internet: no es pot mostrar el mapa. Les ubicacions desades es conserven, i el filtratge per ubicació continua funcionant.",
+    "pinTitle": "Ubicació: {{name}}",
+    "node": {
+      "modeLabel": "Criteri",
+      "inside": "Dins de",
+      "within": "A una distància de",
+      "has": "Té ubicació",
+      "none": "No té ubicació",
+      "distance": "Distància",
+      "km": "km",
+      "preview": "Mapa de {{name}}",
+      "insideName": "Dins de {{place}}",
+      "withinName": "A menys de {{km}} km de {{place}}"
+    },
+    "showMap": "Mostra el mapa",
+    "showMapTitle": "Mostra en un mapa d'on provenen els documents d'aquests resultats",
+    "resultsMap": {
+      "title": "Mapa de resultats",
+      "with_one": "{{count}} resultat amb ubicació",
+      "with_many": "{{count}} resultats amb ubicació",
+      "with_other": "{{count}} resultats amb ubicació",
+      "without_one": "{{count}} resultat sense ubicació",
+      "without_many": "{{count}} resultats sense ubicació",
+      "without_other": "{{count}} resultats sense ubicació",
+      "mapLabel": "Mapa d'on provenen els documents dels resultats",
+      "showResults": "Mostra els resultats d’aquest document a Resultats de la consulta"
+    }
   }
 }

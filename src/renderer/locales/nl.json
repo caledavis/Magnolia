@@ -141,7 +141,8 @@
       "intercoder": "Overeenstemming tussen codeurs",
       "memo": "Memo",
       "softwareUpdate": "Software-update",
-      "magnoliaUpdate": "Magnolia-update"
+      "magnoliaUpdate": "Magnolia-update",
+      "resultsMap": "Resultatenkaart"
     },
     "update": {
       "checkFailed": "Kan niet zoeken naar updates",
@@ -1256,6 +1257,7 @@
       "tag": "Tag",
       "type": "Type",
       "folder": "Map",
+      "location": "Locatie",
       "allDocs": "Alle documenten",
       "setOp": "Logisch",
       "result": "Resultaat"
@@ -1265,6 +1267,7 @@
       "tag": "Alle documenten met een bepaalde tag",
       "type": "Alle documenten van een bepaald bestandstype",
       "folder": "Alle documenten in een map (inclusief submappen)",
+      "location": "Documenten naar waar ze vandaan komen: binnen een plaats, op een bepaalde afstand ervan, of met of zonder locatie",
       "allDocs": "Elk document in het project",
       "setOp": "Combineer documentensets met vereniging, doorsnede of verschil",
       "result": "De uiteindelijke documentselectie: verbind hier een invoer of bewerking"
@@ -1737,7 +1740,9 @@
     "preview": "Voorbeeld",
     "previewUpdating": "Bijwerken…",
     "showPreview": "Voorbeeld tonen",
-    "hidePreview": "Voorbeeld verbergen"
+    "hidePreview": "Voorbeeld verbergen",
+    "includeMap": "Kaart opnemen",
+    "mapUnavailable": "Zonder internetverbinding kan de kaart niet worden getekend."
   },
   "map": {
     "doubleClickToEdit": "Dubbelklik om te bewerken",
@@ -2176,5 +2181,47 @@
     },
     "addedBy": "[Toegevoegd door {{app}} op {{date}} om {{time}}]",
     "codedWithAi": "Gecodeerd met AI-assistentie"
+  },
+  "geo": {
+    "editLocation": "Locatie bewerken",
+    "editLocationEllipsis": "Locatie bewerken...",
+    "searchPlaceholder": "Adres of plaats zoeken",
+    "search": "Zoeken",
+    "searching": "Zoeken…",
+    "results": "Gevonden plaatsen",
+    "noResults": "Geen plaatsen gevonden. Probeer een andere spelling, of voeg het land toe.",
+    "offlineSearch": "Kan niet naar plaatsen zoeken: geen internetverbinding.",
+    "searchFailed": "Zoeken naar plaatsen lukte nu niet. Probeer het zo opnieuw.",
+    "region": "Regio",
+    "point": "Punt",
+    "mapLabel": "Kaart: klik om de locatie te plaatsen",
+    "lookingUp": "Adres opzoeken…",
+    "removeLocation": "Locatie verwijderen",
+    "noLocation": "Geen locatie",
+    "offline": "Geen internetverbinding: de kaart kan niet worden getoond. Opgeslagen locaties blijven bewaard en filteren erop werkt nog steeds.",
+    "pinTitle": "Locatie: {{name}}",
+    "node": {
+      "modeLabel": "Voorwaarde",
+      "inside": "Binnen",
+      "within": "Binnen een afstand van",
+      "has": "Heeft een locatie",
+      "none": "Heeft geen locatie",
+      "distance": "Afstand",
+      "km": "km",
+      "preview": "Kaart van {{name}}",
+      "insideName": "Binnen {{place}}",
+      "withinName": "Binnen {{km}} km van {{place}}"
+    },
+    "showMap": "Kaart tonen",
+    "showMapTitle": "Op een kaart tonen waar de documenten in deze resultaten vandaan komen",
+    "resultsMap": {
+      "title": "Resultatenkaart",
+      "with_one": "{{count}} resultaat met locatie",
+      "with_other": "{{count}} resultaten met locatie",
+      "without_one": "{{count}} resultaat zonder locatie",
+      "without_other": "{{count}} resultaten zonder locatie",
+      "mapLabel": "Kaart van waar de documenten in de resultaten vandaan komen",
+      "showResults": "De resultaten van dit document tonen in Queryresultaten"
+    }
   }
 }
