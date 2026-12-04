@@ -31,6 +31,10 @@ log = "0.4"
 lopdf = "0.46"
 resvg = "0.45"
 urlencoding = "2"
+# Place search for geotags (geocode.rs): the same HTTP client and TLS the
+# updater already brings in.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 icu_plurals = "2.4"
 icu_decimal = "2.4"
 icu_locale_core = "2.4"

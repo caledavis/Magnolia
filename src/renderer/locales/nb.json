@@ -1256,6 +1256,7 @@
       "tag": "Etikett",
       "type": "Type",
       "folder": "Mappe",
+      "location": "Sted",
       "allDocs": "Alle dok.",
       "setOp": "Logisk",
       "result": "Resultat"
@@ -1265,6 +1266,7 @@
       "tag": "Alle dokumenter som har en bestemt etikett",
       "type": "Alle dokumenter med et bestemt filetternavn",
       "folder": "Alle dokumenter i en mappe (inkludert undermapper)",
+      "location": "Dokumenter etter hvor de er fra: innenfor et sted, innenfor en avstand fra det, eller med eller uten sted",
       "allDocs": "Alle dokumenter i prosjektet",
       "setOp": "Kombiner dokumentsett med union, snitt eller differanse",
       "result": "Det endelige dokumentutvalget – koble en inndata eller operasjon hit"
@@ -2176,5 +2178,37 @@
     },
     "addedBy": "[Lagt til av {{app}} {{date}} kl. {{time}}]",
     "codedWithAi": "Kodet med KI-assistanse"
+  },
+  "geo": {
+    "editLocation": "Rediger sted",
+    "editLocationEllipsis": "Rediger sted …",
+    "searchPlaceholder": "Søk etter en adresse eller et sted",
+    "search": "Søk",
+    "searching": "Søker …",
+    "results": "Steder funnet",
+    "noResults": "Fant ingen steder. Prøv en annen stavemåte, eller legg til landet.",
+    "offlineSearch": "Kan ikke søke etter steder: ingen internettforbindelse.",
+    "searchFailed": "Kunne ikke søke etter steder akkurat nå. Prøv igjen om litt.",
+    "region": "Region",
+    "point": "Punkt",
+    "mapLabel": "Kart: klikk for å plassere stedet",
+    "clickHint": "Klikk på kartet for å plassere stedet der, eller søk etter et sted for å velge en hel region.",
+    "lookingUp": "Slår opp adressen …",
+    "removeLocation": "Fjern sted",
+    "noLocation": "Uten sted",
+    "offline": "Ingen internettforbindelse: kartet kan ikke vises. Lagrede steder beholdes, og filtrering etter dem fungerer fortsatt.",
+    "pinTitle": "Sted: {{name}}",
+    "node": {
+      "modeLabel": "Vilkår",
+      "inside": "Innenfor",
+      "within": "Innenfor en avstand fra",
+      "has": "Har et sted",
+      "none": "Har ikke noe sted",
+      "distance": "Avstand",
+      "km": "km",
+      "preview": "Kart over {{name}}",
+      "insideName": "Innenfor {{place}}",
+      "withinName": "Innenfor {{km}} km fra {{place}}"
+    }
   }
 }

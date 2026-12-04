@@ -1256,6 +1256,7 @@
       "tag": "Tagg",
       "type": "Typ",
       "folder": "Mapp",
+      "location": "Plats",
       "allDocs": "Alla dok.",
       "setOp": "Logisk",
       "result": "Resultat"
@@ -1265,6 +1266,7 @@
       "tag": "Alla dokument som har en viss tagg",
       "type": "Alla dokument med en viss filändelse",
       "folder": "Alla dokument i en mapp (inklusive undermappar)",
+      "location": "Dokument efter var de kommer ifrån: inom en plats, inom ett visst avstånd från den, eller med eller utan plats",
       "allDocs": "Alla dokument i projektet",
       "setOp": "Kombinera dokumentmängder med union, snitt eller differens",
       "result": "Det slutliga dokumenturvalet – koppla en indata eller operation hit"
@@ -2176,5 +2178,37 @@
     },
     "addedBy": "[Tillagd av {{app}} den {{date}} kl. {{time}}]",
     "codedWithAi": "Kodad med AI-assistans"
+  },
+  "geo": {
+    "editLocation": "Redigera plats",
+    "editLocationEllipsis": "Redigera plats…",
+    "searchPlaceholder": "Sök efter en adress eller plats",
+    "search": "Sök",
+    "searching": "Söker…",
+    "results": "Hittade platser",
+    "noResults": "Inga platser hittades. Prova en annan stavning eller lägg till landet.",
+    "offlineSearch": "Kan inte söka efter platser: ingen internetanslutning.",
+    "searchFailed": "Det gick inte att söka efter platser just nu. Försök igen om en stund.",
+    "region": "Region",
+    "point": "Punkt",
+    "mapLabel": "Karta: klicka för att placera platsen",
+    "clickHint": "Klicka på kartan för att placera platsen där, eller sök efter en plats för att välja en hel region.",
+    "lookingUp": "Slår upp adressen…",
+    "removeLocation": "Ta bort plats",
+    "noLocation": "Ingen plats",
+    "offline": "Ingen internetanslutning: kartan kan inte visas. Sparade platser behålls, och filtrering efter dem fungerar fortfarande.",
+    "pinTitle": "Plats: {{name}}",
+    "node": {
+      "modeLabel": "Villkor",
+      "inside": "Inom",
+      "within": "Inom ett avstånd från",
+      "has": "Har en plats",
+      "none": "Har ingen plats",
+      "distance": "Avstånd",
+      "km": "km",
+      "preview": "Karta över {{name}}",
+      "insideName": "Inom {{place}}",
+      "withinName": "Inom {{km}} km från {{place}}"
+    }
   }
 }

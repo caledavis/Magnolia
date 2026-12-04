@@ -1211,6 +1211,7 @@
       "tag": "标签",
       "type": "类型",
       "folder": "文件夹",
+      "location": "位置",
       "allDocs": "所有文档",
       "setOp": "逻辑",
       "result": "结果"
@@ -1220,6 +1221,7 @@
       "tag": "带有某个标签的所有文档",
       "type": "与某个文件扩展名匹配的所有文档",
       "folder": "文件夹中的所有文档（含子文件夹）",
+      "location": "按文档来源地筛选：位于某地内、在其一定距离内，或有无位置",
       "allDocs": "项目中的每个文档",
       "setOp": "以并集、交集或差集组合文档集",
       "result": "最终的文档选择——将输入或运算连接到此处"
@@ -2087,5 +2089,37 @@
     },
     "addedBy": "[由 {{app}} 于 {{date}} {{time}} 添加]",
     "codedWithAi": "借助 AI 辅助编码"
+  },
+  "geo": {
+    "editLocation": "编辑位置",
+    "editLocationEllipsis": "编辑位置…",
+    "searchPlaceholder": "搜索地址或地点",
+    "search": "搜索",
+    "searching": "正在搜索…",
+    "results": "找到的地点",
+    "noResults": "未找到地点。请尝试其他拼写，或加上国家名称。",
+    "offlineSearch": "无法搜索地点：没有互联网连接。",
+    "searchFailed": "暂时无法搜索地点。请稍后再试。",
+    "region": "区域",
+    "point": "点",
+    "mapLabel": "地图：点按以放置位置",
+    "clickHint": "点按地图将位置放在该处，或搜索地点以选择整个区域。",
+    "lookingUp": "正在查找地址…",
+    "removeLocation": "移除位置",
+    "noLocation": "无位置",
+    "offline": "没有互联网连接：无法显示地图。已保存的位置会保留，按位置筛选仍然有效。",
+    "pinTitle": "位置：{{name}}",
+    "node": {
+      "modeLabel": "匹配",
+      "inside": "位于",
+      "within": "在距离内",
+      "has": "有位置",
+      "none": "无位置",
+      "distance": "距离",
+      "km": "公里",
+      "preview": "{{name}} 的地图",
+      "insideName": "位于 {{place}} 内",
+      "withinName": "距 {{place}} {{km}} 公里内"
+    }
   }
 }

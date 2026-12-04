@@ -53,6 +53,7 @@
     "i18next": "26.5.7",
     "jszip": "^3.10.1",
     "lucide-react": "^1.20.0",
+    "maplibre-gl": "^6.20.0",
     "marked": "^17.0.5",
     "mp4box": "^2.4.1",
     "pdfjs-dist": "^4.10.38",

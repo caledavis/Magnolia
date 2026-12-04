@@ -1,0 +1,148 @@
+//! A document's location written as the standard's variables
+//! (geo_variables.rs): the file says what it should and validates, the
+//! location reads back whole, the variables aren't read as tags, and a file
+//! that kept only the variables still gives the point.
+mod common;
+use common::*;
+use magnolia_core::qdpx::geo_variables::{LATITUDE_GUID, LOCATION_GUID, LONGITUDE_GUID};
+use magnolia_core::qdpx::reader::read_qdpx;
+use magnolia_core::qdpx::writer::{WriteOptions, write_qdpx};
+use serde_json::{Map, Value, json};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+
+fn sample() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../e2e/fixture/sample.qdpx")
+}
+
+fn save(project: &Value, path: &Path) {
+    let mut p = project.clone();
+    let contents: Map<String, Value> = p.as_object_mut().unwrap().remove("sourceContents").and_then(|c| c.as_object().cloned()).unwrap_or_default();
+    let opts = WriteOptions { app_version: "0.0.0-test", editor_name: "", ..Default::default() };
+    write_qdpx(path, &mut p, &contents, &opts).unwrap();
+}
+
+fn entry(path: &Path, suffix: &str) -> String {
+    let mut z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    let name = (0..z.len()).map(|i| z.name_for_index(i).unwrap().unwrap().to_string()).find(|n| n.ends_with(suffix)).unwrap();
+    let mut s = String::new();
+    z.by_name(&name).unwrap().read_to_string(&mut s).unwrap();
+    s
+}
+
+fn qde(path: &Path) -> String {
+    entry(path, ".qde").lines().map(str::trim).collect()
+}
+
+fn rewrite_entry(path: &Path, name: &str, f: impl Fn(String) -> String) {
+    let mut z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    let mut entries: Vec<(String, Vec<u8>)> = Vec::new();
+    for i in 0..z.len() {
+        let mut e = z.by_index(i).unwrap();
+        let mut b = Vec::new();
+        e.read_to_end(&mut b).unwrap();
+        let n = e.name().map(|n| n.to_string()).unwrap();
+        if n == name {
+            b = f(String::from_utf8(b).unwrap()).into_bytes();
+        }
+        entries.push((n, b));
+    }
+    drop(z);
+    let mut w = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+    for (n, b) in entries {
+        w.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+        w.write_all(&b).unwrap();
+    }
+    w.finish().unwrap();
+}
+
+fn region() -> Value {
+    json!({
+        "kind": "region",
+        "name": "West Yorkshire, England, United Kingdom",
+        "lat": 53.75, "lon": -1.65,
+        "bbox": [-2.17, 53.52, -1.2, 53.96],
+        "outline": { "type": "Polygon", "coordinates": [[[-2.17, 53.52], [-1.2, 53.52], [-1.2, 53.96], [-2.17, 53.96], [-2.17, 53.52]]] }
+    })
+}
+
+/// The sample with a region on its first plain document, a point on a
+/// second, and a location (which must be ignored) on its survey.
+fn with_locations() -> (Value, String, String) {
+    let mut project = read_qdpx(&sample(), None).unwrap();
+    let sources = project["sources"].as_array_mut().unwrap();
+    let mut docs = sources.iter_mut().filter(|s| s.get("sourceType").is_none_or(|t| t == "text"));
+    let a = docs.next().unwrap();
+    a["location"] = region();
+    let a_guid = a["guid"].as_str().unwrap().to_string();
+    let b = docs.next().unwrap();
+    b["location"] = json!({ "kind": "point", "name": "Leeds", "lat": 53.7974, "lon": -1.5438 });
+    let b_guid = b["guid"].as_str().unwrap().to_string();
+    if let Some(survey) = sources.iter_mut().find(|s| s["sourceType"] == "survey") {
+        survey["location"] = json!({ "kind": "point", "name": "Nowhere", "lat": 1.0, "lon": 1.0 });
+    }
+    (project, a_guid, b_guid)
+}
+
+fn location_of(project: &Value, guid: &str) -> Option<Value> {
+    project["sources"].as_array().unwrap().iter().find(|s| s["guid"].as_str().unwrap().eq_ignore_ascii_case(guid)).and_then(|s| s.get("location").cloned())
+}
+
+#[test]
+fn a_location_is_three_variables_and_reads_back_whole() {
+    let dir = temp();
+    let (project, a, b) = with_locations();
+    let out = p(&dir, "out.qdpx");
+    save(&project, &out);
+    let xml = qde(&out);
+    validate(&xml).unwrap();
+
+    assert!(xml.contains(&format!(r#"<Variable guid="{LOCATION_GUID}" name="Location" typeOfVariable="Text">"#)), "{xml}");
+    assert!(xml.contains(&format!(r#"<Variable guid="{LATITUDE_GUID}" name="Latitude" typeOfVariable="Float">"#)));
+    assert!(xml.contains(&format!(r#"<Variable guid="{LONGITUDE_GUID}" name="Longitude" typeOfVariable="Float">"#)));
+    assert!(xml.contains(&format!(r#"<VariableValue><VariableRef targetGUID="{LATITUDE_GUID}"/><FloatValue>53.7974</FloatValue></VariableValue>"#)), "{xml}");
+    assert!(xml.contains("<TextValue>West Yorkshire, England, United Kingdom</TextValue>"));
+    // Two documents carry values; the survey doesn't.
+    assert_eq!(xml.matches(&format!(r#"<VariableRef targetGUID="{LONGITUDE_GUID}"/>"#)).count(), 2);
+    assert!(!xml.contains("Nowhere"));
+
+    let back = read_qdpx(&out, None).unwrap();
+    assert_eq!(location_of(&back, &a).unwrap(), region(), "the outline comes back from the side table");
+    assert_eq!(location_of(&back, &b).unwrap()["name"], "Leeds");
+    // Not tags, not tag categories.
+    let names: Vec<&str> = back["tagCategories"].as_array().map(|a| a.iter().filter_map(|c| c["name"].as_str()).collect()).unwrap_or_default();
+    assert!(!names.iter().any(|n| ["Location", "Latitude", "Longitude"].contains(n)), "{names:?}");
+    assert!(!back["sets"].as_array().unwrap().iter().any(|t| t["name"].as_str().unwrap_or("").contains("Leeds")));
+}
+
+#[test]
+fn a_file_with_only_the_variables_gives_the_point() {
+    let dir = temp();
+    let (project, a, b) = with_locations();
+    let out = p(&dir, "out.qdpx");
+    save(&project, &out);
+    // Another program kept the variables but dropped Magnolia's side table.
+    rewrite_entry(&out, "magnolia-sources.json", |j| {
+        let mut v: Value = serde_json::from_str(&j).unwrap();
+        for m in v["sourceMeta"].as_array_mut().unwrap() {
+            m.as_object_mut().unwrap().remove("location");
+        }
+        v.to_string()
+    });
+    let back = read_qdpx(&out, None).unwrap();
+    let la = location_of(&back, &a).unwrap();
+    assert_eq!(la["kind"], "point");
+    assert_eq!(la["name"], "West Yorkshire, England, United Kingdom");
+    assert_eq!(la["lat"], 53.75);
+    assert!(la.get("outline").is_none());
+    assert_eq!(location_of(&back, &b).unwrap()["lon"], -1.5438);
+}
+
+#[test]
+fn no_location_writes_no_variables() {
+    let dir = temp();
+    let project = read_qdpx(&sample(), None).unwrap();
+    let out = p(&dir, "out.qdpx");
+    save(&project, &out);
+    assert!(!qde(&out).contains(LOCATION_GUID));
+}

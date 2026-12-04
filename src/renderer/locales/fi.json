@@ -1256,6 +1256,7 @@
       "tag": "Tunniste",
       "type": "Tyyppi",
       "folder": "Kansio",
+      "location": "Sijainti",
       "allDocs": "Kaikki dok.",
       "setOp": "Looginen",
       "result": "Tulos"
@@ -1265,6 +1266,7 @@
       "tag": "Kaikki dokumentit, joilla on tietty tunniste",
       "type": "Kaikki dokumentit, joilla on tietty tiedostotunniste",
       "folder": "Kaikki kansion dokumentit (alikansiot mukaan lukien)",
+      "location": "Dokumentit sen mukaan, mistä ne ovat peräisin: paikan sisällä, tietyn etäisyyden päässä siitä tai sen mukaan, onko niillä sijainti",
       "allDocs": "Projektin kaikki dokumentit",
       "setOp": "Yhdistä dokumenttijoukkoja yhdisteenä, leikkauksena tai erotuksena",
       "result": "Lopullinen dokumenttivalinta – yhdistä tähän syöte tai operaatio"
@@ -2176,5 +2178,37 @@
     },
     "addedBy": "[Lisännyt {{app}} {{date}} klo {{time}}]",
     "codedWithAi": "Koodattu Tekoälyavun avulla"
+  },
+  "geo": {
+    "editLocation": "Muokkaa sijaintia",
+    "editLocationEllipsis": "Muokkaa sijaintia…",
+    "searchPlaceholder": "Hae osoitetta tai paikkaa",
+    "search": "Hae",
+    "searching": "Haetaan…",
+    "results": "Löydetyt paikat",
+    "noResults": "Paikkoja ei löytynyt. Kokeile toista kirjoitusasua tai lisää maa.",
+    "offlineSearch": "Paikkoja ei voi hakea: ei internetyhteyttä.",
+    "searchFailed": "Paikkojen haku ei onnistunut juuri nyt. Yritä hetken kuluttua uudelleen.",
+    "region": "Alue",
+    "point": "Piste",
+    "mapLabel": "Kartta: aseta sijainti klikkaamalla",
+    "clickHint": "Aseta sijainti klikkaamalla karttaa, tai valitse kokonainen alue hakemalla paikkaa.",
+    "lookingUp": "Haetaan osoitetta…",
+    "removeLocation": "Poista sijainti",
+    "noLocation": "Ei sijaintia",
+    "offline": "Ei internetyhteyttä: karttaa ei voi näyttää. Tallennetut sijainnit säilyvät, ja niiden mukaan suodattaminen toimii edelleen.",
+    "pinTitle": "Sijainti: {{name}}",
+    "node": {
+      "modeLabel": "Ehto",
+      "inside": "Sisällä",
+      "within": "Tietyn etäisyyden sisällä",
+      "has": "On sijainti",
+      "none": "Ei sijaintia",
+      "distance": "Etäisyys",
+      "km": "km",
+      "preview": "Kartta: {{name}}",
+      "insideName": "Alueella {{place}}",
+      "withinName": "Enintään {{km}} km:n päässä paikasta {{place}}"
+    }
   }
 }

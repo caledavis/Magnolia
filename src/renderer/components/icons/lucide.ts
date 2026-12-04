@@ -13,6 +13,8 @@
  * never need to know which library is active.
  */
 import {
+  MapPin,
+  Pentagon,
   Folder,
   Hand,
   FolderPlus,
@@ -176,6 +178,8 @@ export const faFile = File
 export const faFileAlt = FileText
 export const faTags = Tags
 export const faTag = Tag
+export const faLocationDot = MapPin
+export const faDrawPolygon = Pentagon
 export const faHand = Hand
 export const faPaperclip = Paperclip
 export const faThumbtack = Pin

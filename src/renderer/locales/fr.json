@@ -1301,6 +1301,7 @@
       "tag": "Étiquette",
       "type": "Type",
       "folder": "Dossier",
+      "location": "Localisation",
       "allDocs": "Tous les docs",
       "setOp": "Logique",
       "result": "Résultat"
@@ -1310,6 +1311,7 @@
       "tag": "Tous les documents ayant une étiquette donnée",
       "type": "Tous les documents d’une extension de fichier donnée",
       "folder": "Tous les documents d’un dossier (sous-dossiers inclus)",
+      "location": "Documents selon leur provenance : dans un lieu, à une certaine distance de celui-ci, avec ou sans localisation",
       "allDocs": "Tous les documents du projet",
       "setOp": "Combiner des ensembles de documents par union, intersection ou soustraction",
       "result": "La sélection finale de documents — reliez ici une entrée ou une opération"
@@ -2265,5 +2267,37 @@
     },
     "addedBy": "[Ajouté par {{app}} le {{date}} à {{time}}]",
     "codedWithAi": "Codé avec l’Assistance IA"
+  },
+  "geo": {
+    "editLocation": "Modifier la localisation",
+    "editLocationEllipsis": "Modifier la localisation…",
+    "searchPlaceholder": "Rechercher une adresse ou un lieu",
+    "search": "Rechercher",
+    "searching": "Recherche…",
+    "results": "Lieux trouvés",
+    "noResults": "Aucun lieu trouvé. Essayez une autre orthographe ou ajoutez le pays.",
+    "offlineSearch": "Impossible de rechercher des lieux : pas de connexion Internet.",
+    "searchFailed": "La recherche de lieux n’a pas abouti. Réessayez dans un instant.",
+    "region": "Région",
+    "point": "Point",
+    "mapLabel": "Carte : cliquez pour placer la localisation",
+    "clickHint": "Cliquez sur la carte pour y placer la localisation, ou recherchez un lieu pour choisir une région entière.",
+    "lookingUp": "Recherche de l’adresse…",
+    "removeLocation": "Retirer la localisation",
+    "noLocation": "Aucune localisation",
+    "offline": "Pas de connexion Internet : impossible d’afficher la carte. Les localisations enregistrées sont conservées, et le filtrage selon celles-ci fonctionne toujours.",
+    "pinTitle": "Localisation : {{name}}",
+    "node": {
+      "modeLabel": "Critère",
+      "inside": "À l’intérieur de",
+      "within": "À une distance maximale de",
+      "has": "Avec localisation",
+      "none": "Sans localisation",
+      "distance": "Distance",
+      "km": "km",
+      "preview": "Carte de {{name}}",
+      "insideName": "Dans {{place}}",
+      "withinName": "À moins de {{km}} km de {{place}}"
+    }
   }
 }

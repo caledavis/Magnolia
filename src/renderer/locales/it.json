@@ -1301,6 +1301,7 @@
       "tag": "Etichetta",
       "type": "Tipo",
       "folder": "Cartella",
+      "location": "Posizione",
       "allDocs": "Tutti i doc.",
       "setOp": "Logico",
       "result": "Risultato"
@@ -1310,6 +1311,7 @@
       "tag": "Tutti i documenti con una certa etichetta",
       "type": "Tutti i documenti con una certa estensione di file",
       "folder": "Tutti i documenti di una cartella (sottocartelle incluse)",
+      "location": "Documenti in base alla provenienza: dentro un luogo, entro una certa distanza da esso, o con o senza posizione",
       "allDocs": "Tutti i documenti del progetto",
       "setOp": "Combina insiemi di documenti con unione, intersezione o sottrazione",
       "result": "La selezione finale di documenti — collega qui un input o un’operazione"
@@ -2265,5 +2267,37 @@
     },
     "addedBy": "[Aggiunto da {{app}} il {{date}} alle {{time}}]",
     "codedWithAi": "Codificato con Assistenza IA"
+  },
+  "geo": {
+    "editLocation": "Modifica posizione",
+    "editLocationEllipsis": "Modifica posizione…",
+    "searchPlaceholder": "Cerca un indirizzo o un luogo",
+    "search": "Cerca",
+    "searching": "Ricerca in corso…",
+    "results": "Luoghi trovati",
+    "noResults": "Nessun luogo trovato. Prova un’altra grafia o aggiungi il paese.",
+    "offlineSearch": "Impossibile cercare luoghi: nessuna connessione a internet.",
+    "searchFailed": "Non è stato possibile cercare luoghi in questo momento. Riprova tra poco.",
+    "region": "Regione",
+    "point": "Punto",
+    "mapLabel": "Mappa: fai clic per collocare la posizione",
+    "clickHint": "Fai clic sulla mappa per mettere lì la posizione, oppure cerca un luogo per scegliere un’intera regione.",
+    "lookingUp": "Ricerca dell’indirizzo…",
+    "removeLocation": "Rimuovi posizione",
+    "noLocation": "Nessuna posizione",
+    "offline": "Nessuna connessione a internet: impossibile mostrare la mappa. Le posizioni salvate restano, e il filtro in base a esse funziona comunque.",
+    "pinTitle": "Posizione: {{name}}",
+    "node": {
+      "modeLabel": "Criterio",
+      "inside": "All’interno di",
+      "within": "Entro una distanza di",
+      "has": "Con posizione",
+      "none": "Senza posizione",
+      "distance": "Distanza",
+      "km": "km",
+      "preview": "Mappa di {{name}}",
+      "insideName": "All’interno di {{place}}",
+      "withinName": "Entro {{km}} km da {{place}}"
+    }
   }
 }

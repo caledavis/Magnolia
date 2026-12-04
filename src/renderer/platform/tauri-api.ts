@@ -490,6 +490,8 @@ const api: MagnoliaAPI = {
   readTextFiles: readImports,
   zoteroGet: (path) => invoke('zotero_get', { path }),
   zoteroFilePath: (library, key) => invoke('zotero_file_path', { library, key }),
+  geocodeSearch: (query, lang) => invoke('geocode_search', { query, lang }),
+  geocodeReverse: (lat, lon, zoom, lang) => invoke('geocode_reverse', { lat, lon, zoom, lang }),
   onImportProgress: (callback) => {
     importProgress.add(callback)
     return () => { importProgress.delete(callback) }

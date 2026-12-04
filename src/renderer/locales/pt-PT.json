@@ -1301,6 +1301,7 @@
       "tag": "Etiqueta",
       "type": "Tipo",
       "folder": "Pasta",
+      "location": "Localização",
       "allDocs": "Todos os docs.",
       "setOp": "Lógico",
       "result": "Resultado"
@@ -1310,6 +1311,7 @@
       "tag": "Todos os documentos com uma etiqueta específica",
       "type": "Todos os documentos de um tipo de ficheiro",
       "folder": "Todos os documentos de uma pasta (incluindo subpastas)",
+      "location": "Documentos pela sua origem: dentro de um local, a uma certa distância dele, ou com ou sem localização",
       "allDocs": "Todos os documentos do projeto",
       "setOp": "Combine conjuntos de documentos com união, interseção ou subtração",
       "result": "A seleção final de documentos: conecte aqui uma entrada ou operação"
@@ -2265,5 +2267,37 @@
     },
     "addedBy": "[Adicionado por {{app}} a {{date}} às {{time}}]",
     "codedWithAi": "Codificado com Assistência de IA"
+  },
+  "geo": {
+    "editLocation": "Editar localização",
+    "editLocationEllipsis": "Editar localização...",
+    "searchPlaceholder": "Procurar uma morada ou um local",
+    "search": "Procurar",
+    "searching": "A procurar…",
+    "results": "Locais encontrados",
+    "noResults": "Nenhum local encontrado. Experimente outra grafia ou acrescente o país.",
+    "offlineSearch": "Não é possível procurar locais: sem ligação à internet.",
+    "searchFailed": "Não foi possível procurar locais agora. Tente novamente daqui a pouco.",
+    "region": "Região",
+    "point": "Ponto",
+    "mapLabel": "Mapa: clique para colocar a localização",
+    "clickHint": "Clique no mapa para colocar aí a localização, ou procure um local para escolher uma região inteira.",
+    "lookingUp": "A procurar a morada…",
+    "removeLocation": "Remover localização",
+    "noLocation": "Sem localização",
+    "offline": "Sem ligação à internet: não é possível mostrar o mapa. As localizações guardadas são mantidas e a filtragem por elas continua a funcionar.",
+    "pinTitle": "Localização: {{name}}",
+    "node": {
+      "modeLabel": "Critério",
+      "inside": "Dentro de",
+      "within": "A uma distância de",
+      "has": "Tem localização",
+      "none": "Não tem localização",
+      "distance": "Distância",
+      "km": "km",
+      "preview": "Mapa de {{name}}",
+      "insideName": "Dentro de {{place}}",
+      "withinName": "A menos de {{km}} km de {{place}}"
+    }
   }
 }

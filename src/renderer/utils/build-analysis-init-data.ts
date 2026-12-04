@@ -77,7 +77,8 @@ export function buildAnalysisInitData(
       name: s.name,
       sourceType: s.sourceType,
       duration: s.formatData?.duration,
-      lineTimes: s.formatData?.lineTimes
+      lineTimes: s.formatData?.lineTimes,
+      location: s.location
     })),
     folders: docStore.folders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null, kind: f.kind })),
     sourceFolder: docStore.sourceFolder,

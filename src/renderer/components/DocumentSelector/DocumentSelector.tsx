@@ -12,12 +12,16 @@ import {
   type DocCategory,
   type DocumentFilterState,
   dateSpan,
-  newestFirst
+  newestFirst,
+  DEFAULT_RADIUS_KM,
+  type GeoMode
 } from '../../utils/document-graph'
+import { GeoMap } from '../Geo/GeoMap'
+import { PlaceSearch } from '../Geo/PlaceSearch'
 import type { SurveyEntityRef } from '../../models/types'
 import { SurveyScopeLine, chosenIds, mayBeSurveyEntityDrag, parseSurveyEntityDrop, withSurveyEntity, withSurveyIds } from './SurveyScope'
 import { useTranslation } from 'react-i18next'
-import { t, compareText } from '../../i18n'
+import { t, compareText, formatNumber } from '../../i18n'
 import { isLetterKey } from '../../utils/keys'
 import { dropZone } from '../../utils/key-activate'
 
@@ -34,6 +38,8 @@ export interface DocumentSelectorSource {
   /** Used so the Type filter can scope to surveys (which have no
    *  identifying file extension). */
   sourceType?: string
+  /** For Location boxes. */
+  location?: import('../../models/types').GeoLocation
 }
 
 export interface DocumentSelectorTag {
@@ -87,6 +93,9 @@ const DOCS_W = 150
 const TAG_W = 160
 const TYPE_W = 120
 const FOLDER_W = 160
+const LOCATION_W = 200
+/** A Location box's map preview. */
+const GEO_MAP_H = 96
 const ALL_W = 110
 const OP_W = 110
 const RESULT_W = 100
@@ -106,6 +115,7 @@ const KIND_COLOR: Record<DNodeKind, string> = {
   tag: '#8b5cf6',
   type: '#f59e0b',
   folder: '#0ea5e9',
+  location: '#e11d48',
   allDocs: '#10b981',
   setOp: '#6366f1',
   result: '#8b5cf6'
@@ -122,6 +132,18 @@ const SET_OP_COLOR: Record<SetOp, string> = {
 const setOpTooltip = (op: SetOp): string => t(`docSelector.op.${op}`)
 
 const kindTooltip = (kind: DNodeKind): string => t(`docSelector.tip.${kind}`)
+
+/** A Location box's name: what it matches. */
+function locationNodeName(n: DNode): string {
+  const mode = n.geoMode ?? 'inside'
+  if (mode === 'has') return t('geo.node.has')
+  if (mode === 'none') return t('geo.node.none')
+  if (!n.geoPlace) return kindLabel('location')
+  const place = n.geoPlace.name.split(',')[0]
+  return mode === 'within'
+    ? t('geo.node.withinName', { km: formatNumber(n.geoRadiusKm ?? DEFAULT_RADIUS_KM), place })
+    : t('geo.node.insideName', { place })
+}
 
 /* ═══════════════════════════════════════════════════
    Helpers
@@ -264,6 +286,7 @@ function nodeW(n: DNode): number {
     case 'tag': return TAG_W
     case 'type': return TYPE_W
     case 'folder': return FOLDER_W
+    case 'location': return LOCATION_W
     case 'allDocs': return ALL_W
     case 'setOp': return OP_W
     case 'result': return RESULT_W
@@ -283,7 +306,7 @@ function setOpSlotCount(n: DNode): number {
 }
 
 function inputSlots(n: DNode): number {
-  if (n.kind === 'docs' || n.kind === 'tag' || n.kind === 'type' || n.kind === 'folder' || n.kind === 'allDocs') return 0
+  if (n.kind === 'docs' || n.kind === 'tag' || n.kind === 'type' || n.kind === 'folder' || n.kind === 'location' || n.kind === 'allDocs') return 0
   if (n.kind === 'result') return 1
   if (n.kind === 'setOp') return setOpSlotCount(n)
   return 0
@@ -321,11 +344,25 @@ function tagNodeH(n: DNode): number {
   return h
 }
 
+/** A Location box: its mode; for Inside and Within, the search, then the
+ *  place and its map once one is chosen, and Within's distance. */
+function locationNodeH(n: DNode): number {
+  const mode = n.geoMode ?? 'inside'
+  let h = HDR_H + 22 // header, mode menu (and the bottom padding)
+  if (mode === 'inside' || mode === 'within') {
+    h += 20 // search box
+    if (n.geoPlace) h += 16 + GEO_MAP_H + 2 // its name, its map
+    if (mode === 'within') h += 20 // distance
+  }
+  return h
+}
+
 function nodeH(n: DNode): number {
   if (n.kind === 'docs') return docsNodeH(n)
   if (n.kind === 'tag') return tagNodeH(n)
   if (n.kind === 'type') return HDR_H + 26
   if (n.kind === 'folder') return HDR_H + 26
+  if (n.kind === 'location') return locationNodeH(n)
   if (n.kind === 'allDocs') return 34
   if (n.kind === 'result') return RESULT_H
   if (n.kind === 'setOp') {
@@ -461,6 +498,7 @@ export function DocumentSelector({
     if (n.kind === 'tag') return n.tagName || t('common.tag')
     if (n.kind === 'type') return n.typeExt ? categoryLabel(n.typeExt as DocCategory) : kindLabel('type')
     if (n.kind === 'folder') return folders.find((f) => f.guid === n.folderGuid)?.name || kindLabel('folder')
+    if (n.kind === 'location') return locationNodeName(n)
     if (n.kind === 'setOp') {
       const op = n.setOps?.find((o) => o != null)
       return op ? `${kindLabel('setOp')} — ${setOpTooltip(op)}` : kindLabel('setOp')
@@ -778,7 +816,7 @@ export function DocumentSelector({
       if (d.t === 'wire') {
         const [mx, my] = cpos(e)
         for (const n of nodesRef.current) {
-          if (n.kind === 'docs' || n.kind === 'tag' || n.kind === 'type' || n.kind === 'folder' || n.kind === 'allDocs' || n.id === d.fromId) continue
+          if (n.kind === 'docs' || n.kind === 'tag' || n.kind === 'type' || n.kind === 'folder' || n.kind === 'location' || n.kind === 'allDocs' || n.id === d.fromId) continue
           const ic = inputSlots(n)
           for (let i = 0; i < ic; i++) {
             const [px, py] = inPortXY(n, i)
@@ -1144,6 +1182,14 @@ export function DocumentSelector({
             onClick={() => addNode('folder')}
           />
           <PaletteButton
+            kind="location"
+            label={kindLabel('location')}
+            color={KIND_COLOR.location}
+            tooltip={kindTooltip('location')}
+            dragMimeType="application/x-magnolia-ds-node"
+            onClick={() => addNode('location')}
+          />
+          <PaletteButton
             kind="allDocs"
             label={kindLabel('allDocs')}
             color={KIND_COLOR.allDocs}
@@ -1257,6 +1303,7 @@ export function DocumentSelector({
               const fname = folders.find((f) => f.guid === src.folderGuid)?.name
               return fname || kindLabel('folder')
             }
+            if (src.kind === 'location') return locationNodeName(src)
             if (src.kind === 'allDocs') return t('docSelector.allDocsPort')
             if (src.kind === 'setOp') return t('docSelector.setInput')
             return t('queryBuilder.input')
@@ -1692,6 +1739,71 @@ export function DocumentSelector({
                   </select>
                 </div>
               )}
+
+              {node.kind === 'location' && (() => {
+                const mode = node.geoMode ?? 'inside'
+                const update = (patch: Partial<DNode>): void =>
+                  setNodes((p) => p.map((nd) => (nd.id === node.id ? { ...nd, ...patch } : nd)))
+                const fieldStyle: React.CSSProperties = {
+                  width: '100%', fontSize: 9, padding: '2px 4px',
+                  border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-primary)', color: 'var(--text-primary)', outline: 'none'
+                }
+                return (
+                  <div style={{ padding: '0 6px 4px', pointerEvents: 'auto' }} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+                    <select
+                      aria-label={t('geo.node.modeLabel')}
+                      value={mode}
+                      onChange={(e) => update({ geoMode: e.target.value as GeoMode })}
+                      style={fieldStyle}
+                    >
+                      <option value="inside">{t('geo.node.inside')}</option>
+                      <option value="within">{t('geo.node.within')}</option>
+                      <option value="has">{t('geo.node.has')}</option>
+                      <option value="none">{t('geo.node.none')}</option>
+                    </select>
+                    {(mode === 'inside' || mode === 'within') && (
+                      <>
+                        <div style={{ marginTop: 3 }}>
+                          <PlaceSearch compact onChoose={(place) => update({ geoPlace: place })} />
+                        </div>
+                        {node.geoPlace && (
+                          <>
+                            <div title={node.geoPlace.name} style={{ fontSize: 9, lineHeight: '14px', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--text-primary)' }}>
+                              {node.geoPlace.name}
+                            </div>
+                            <div style={{ marginTop: 2 }}>
+                              <GeoMap
+                                location={node.geoPlace}
+                                radiusKm={mode === 'within' ? node.geoRadiusKm ?? DEFAULT_RADIUS_KM : undefined}
+                                height={GEO_MAP_H}
+                                label={t('geo.node.preview', { name: node.geoPlace.name })}
+                              />
+                            </div>
+                          </>
+                        )}
+                        {mode === 'within' && (
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3, fontSize: 9, color: 'var(--text-secondary)' }}>
+                            {t('geo.node.distance')}
+                            <input
+                              type="number"
+                              min={0.1}
+                              step="any"
+                              value={node.geoRadiusKm ?? DEFAULT_RADIUS_KM}
+                              onChange={(e) => {
+                                const v = parseFloat(e.target.value)
+                                if (Number.isFinite(v) && v > 0) update({ geoRadiusKm: v })
+                              }}
+                              style={{ ...fieldStyle, width: 60 }}
+                            />
+                            {t('geo.node.km')}
+                          </label>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              })()}
 
               {/* SetOp node: variable slots with operator dropdowns */}
               {node.kind === 'setOp' && (() => {

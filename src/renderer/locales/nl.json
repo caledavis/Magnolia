@@ -1256,6 +1256,7 @@
       "tag": "Tag",
       "type": "Type",
       "folder": "Map",
+      "location": "Locatie",
       "allDocs": "Alle documenten",
       "setOp": "Logisch",
       "result": "Resultaat"
@@ -1265,6 +1266,7 @@
       "tag": "Alle documenten met een bepaalde tag",
       "type": "Alle documenten van een bepaald bestandstype",
       "folder": "Alle documenten in een map (inclusief submappen)",
+      "location": "Documenten naar waar ze vandaan komen: binnen een plaats, op een bepaalde afstand ervan, of met of zonder locatie",
       "allDocs": "Elk document in het project",
       "setOp": "Combineer documentensets met vereniging, doorsnede of verschil",
       "result": "De uiteindelijke documentselectie: verbind hier een invoer of bewerking"
@@ -2176,5 +2178,37 @@
     },
     "addedBy": "[Toegevoegd door {{app}} op {{date}} om {{time}}]",
     "codedWithAi": "Gecodeerd met AI-assistentie"
+  },
+  "geo": {
+    "editLocation": "Locatie bewerken",
+    "editLocationEllipsis": "Locatie bewerken...",
+    "searchPlaceholder": "Adres of plaats zoeken",
+    "search": "Zoeken",
+    "searching": "Zoeken…",
+    "results": "Gevonden plaatsen",
+    "noResults": "Geen plaatsen gevonden. Probeer een andere spelling, of voeg het land toe.",
+    "offlineSearch": "Kan niet naar plaatsen zoeken: geen internetverbinding.",
+    "searchFailed": "Zoeken naar plaatsen lukte nu niet. Probeer het zo opnieuw.",
+    "region": "Regio",
+    "point": "Punt",
+    "mapLabel": "Kaart: klik om de locatie te plaatsen",
+    "clickHint": "Klik op de kaart om de locatie daar te zetten, of zoek een plaats om een hele regio te kiezen.",
+    "lookingUp": "Adres opzoeken…",
+    "removeLocation": "Locatie verwijderen",
+    "noLocation": "Geen locatie",
+    "offline": "Geen internetverbinding: de kaart kan niet worden getoond. Opgeslagen locaties blijven bewaard en filteren erop werkt nog steeds.",
+    "pinTitle": "Locatie: {{name}}",
+    "node": {
+      "modeLabel": "Voorwaarde",
+      "inside": "Binnen",
+      "within": "Binnen een afstand van",
+      "has": "Heeft een locatie",
+      "none": "Heeft geen locatie",
+      "distance": "Afstand",
+      "km": "km",
+      "preview": "Kaart van {{name}}",
+      "insideName": "Binnen {{place}}",
+      "withinName": "Binnen {{km}} km van {{place}}"
+    }
   }
 }

@@ -105,6 +105,24 @@ since its last change.
     has a `magnolia` entry), not `%APPDATA%\Claude`, which that Claude
     doesn't read.
 
+## Geotags
+
+14. (Windows, Linux) **Maps and place search**: right-click a document in
+    the Document Browser → `Edit Location...`. The map should draw (light
+    in the Magnolia theme, dark in Magnolia Dark) with place names in
+    capitals; type `Brisbane`, press `Enter`, and choose "Brisbane,
+    Queensland, Australia" (Region): its outline shows. Click the map:
+    a dot goes there, named after the address within a second or two, and
+    the view stays put. `Save`: a pin shows beside the document's name.
+    (WebView2 and WebKitGTK load MapLibre's worker their own way, and the
+    search goes through the system's TLS and proxy settings.)
+15. (Windows, Linux) **The Location box**: in an analysis tool's `From these
+    documents`, add `+ Location`, search for `Queensland` and choose it:
+    a small map of it shows in the box. Switch it to `Within a distance of`:
+    the area that far outside Queensland's edge is shaded red. Then, with the network off, open
+    `Edit Location...` again: a "No internet connection" notice stands in
+    for the map, and the saved location is still listed and can be removed.
+
 ## Screen readers
 
 11. (Windows, Linux) **NVDA** on Windows, **Orca** on Linux: with the screen reader on, move through the

@@ -6,6 +6,7 @@ pub mod checkout;
 pub mod codebook;
 pub mod deserializer;
 pub mod format;
+pub mod geo_variables;
 pub mod graph_refi;
 pub mod reader;
 pub mod serializer;

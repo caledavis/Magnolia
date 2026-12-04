@@ -1256,6 +1256,7 @@
       "tag": "Tag",
       "type": "Type",
       "folder": "Folder",
+      "location": "Location",
       "allDocs": "All docs",
       "setOp": "Logical",
       "result": "Result"
@@ -1265,6 +1266,7 @@
       "tag": "All documents assigned to a particular tag",
       "type": "All documents matching a file type extension",
       "folder": "All documents inside a folder (sub-folders included)",
+      "location": "Documents by where they are from: inside a place, within a distance of it, or with or without a location",
       "allDocs": "Every document in the project",
       "setOp": "Combine document sets with union, intersect, or subtract",
       "result": "The final document selection — connect an input or operation here"
@@ -2176,5 +2178,37 @@
     },
     "addedBy": "[Added by {{app}} on {{date}} at {{time}}]",
     "codedWithAi": "Coded with AI Assistance"
+  },
+  "geo": {
+    "editLocation": "Edit Location",
+    "editLocationEllipsis": "Edit Location...",
+    "searchPlaceholder": "Search for an address or place",
+    "search": "Search",
+    "searching": "Searching…",
+    "results": "Places found",
+    "noResults": "No places found. Try another spelling, or add the country.",
+    "offlineSearch": "Can’t search for places: no internet connection.",
+    "searchFailed": "Couldn’t search for places just now. Try again in a moment.",
+    "region": "Region",
+    "point": "Point",
+    "mapLabel": "Map: click to place the location",
+    "clickHint": "Click the map to put the location there, or search for a place to choose a whole region.",
+    "lookingUp": "Looking up the address…",
+    "removeLocation": "Remove Location",
+    "noLocation": "No location",
+    "offline": "No internet connection: the map can’t be shown. Saved locations are kept, and filtering by them still works.",
+    "pinTitle": "Location: {{name}}",
+    "node": {
+      "modeLabel": "Match",
+      "inside": "Inside",
+      "within": "Within a distance of",
+      "has": "Has a location",
+      "none": "Has no location",
+      "distance": "Distance",
+      "km": "km",
+      "preview": "Map of {{name}}",
+      "insideName": "Inside {{place}}",
+      "withinName": "Within {{km}} km of {{place}}"
+    }
   }
 }

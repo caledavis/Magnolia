@@ -5,6 +5,7 @@ pub mod mcp;
 mod access;
 mod automation;
 mod commands;
+mod geocode;
 mod i18n;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -143,6 +144,8 @@ pub fn run() {
             commands::open_project,
             zotero::zotero_get,
             zotero::zotero_file_path,
+            geocode::geocode_search,
+            geocode::geocode_reverse,
             commands::pick_project_file,
             commands::pick_project_files,
             commands::open_project_path,

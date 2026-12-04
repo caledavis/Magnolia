@@ -10,6 +10,7 @@
 //! (foreign files and fresh imports) are flagged `_pendingPdfText`, because
 //! Magnolia's character offsets are defined by pdf.js — see `pdf_info`.
 
+use super::geo_variables as geo;
 use crate::util::normalize_guid;
 use super::archive::Archive;
 use super::deserializer::deserialize_project;
@@ -386,7 +387,12 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     // Magnolia's own tags in a category are variables in the file, with the
     // category's guid (tag_variables.rs); they're read from the categories'
     // records, so the file's copies are left out of everything below.
-    let own = super::tag_variables::own_variable_guids(&project);
+    // A location is three variables of fixed guids (geo_variables.rs): never
+    // tags either.
+    let mut own = super::tag_variables::own_variable_guids(&project);
+    for g in [geo::LOCATION_GUID, geo::LATITUDE_GUID, geo::LONGITUDE_GUID] {
+        own.insert(g.to_string());
+    }
     let not_own = |v: &Value| !own.contains(&normalize_guid(get_str(v, "variableGuid")));
     let refi_variables: Vec<Value> = take(&mut project, "_refiVariables")
         .and_then(|v| v.as_array().cloned())
@@ -409,6 +415,14 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         .iter_mut()
         .filter_map(|s| {
             let values = take(s, "_refiVariableValues")?.as_array()?.clone();
+            // A location only in the variables (another program kept them
+            // but not the side table): a point from them.
+            if s.get("location").is_none_or(|l| !l.is_object())
+                && get_str(s, "sourceType") != Some("survey")
+                && let Some(loc) = geo::location_from_values(&values)
+            {
+                s["location"] = loc;
+            }
             let values: Vec<Value> = values.into_iter().filter(not_own).collect();
             Some((get_str(s, "guid").unwrap_or("").to_string(), values))
         })
@@ -1082,6 +1096,9 @@ fn apply_source_meta(
     }
     if let Some(link) = meta.get("zoteroLink").filter(|v| truthy(v)) {
         source["zoteroLink"] = link.clone();
+    }
+    if let Some(loc) = meta.get("location").filter(|v| v.is_object()) {
+        source["location"] = loc.clone();
     }
     if source.get("selections").and_then(Value::as_array).is_none() {
         source["selections"] = json!([]);

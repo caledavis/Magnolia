@@ -1346,6 +1346,7 @@
       "tag": "Štítek",
       "type": "Typ",
       "folder": "Složka",
+      "location": "Poloha",
       "allDocs": "Všechny dok.",
       "setOp": "Logický",
       "result": "Výsledek"
@@ -1355,6 +1356,7 @@
       "tag": "Všechny dokumenty s určitým štítkem",
       "type": "Všechny dokumenty s určitou příponou souboru",
       "folder": "Všechny dokumenty ve složce (včetně podsložek)",
+      "location": "Dokumenty podle místa původu: uvnitř místa, do určité vzdálenosti od něj, nebo s polohou či bez ní",
       "allDocs": "Všechny dokumenty v projektu",
       "setOp": "Kombinovat sady dokumentů sjednocením, průnikem nebo rozdílem",
       "result": "Konečný výběr dokumentů – připojte sem vstup nebo operaci"
@@ -2354,5 +2356,37 @@
     },
     "addedBy": "[Přidáno aplikací {{app}} {{date}} v {{time}}]",
     "codedWithAi": "Kódováno s Asistencí AI"
+  },
+  "geo": {
+    "editLocation": "Upravit polohu",
+    "editLocationEllipsis": "Upravit polohu…",
+    "searchPlaceholder": "Hledat adresu nebo místo",
+    "search": "Hledat",
+    "searching": "Hledání…",
+    "results": "Nalezená místa",
+    "noResults": "Nebyla nalezena žádná místa. Zkuste jiný pravopis nebo přidejte zemi.",
+    "offlineSearch": "Místa nelze vyhledat: chybí připojení k internetu.",
+    "searchFailed": "Místa se teď nepodařilo vyhledat. Zkuste to za chvíli znovu.",
+    "region": "Oblast",
+    "point": "Bod",
+    "mapLabel": "Mapa: klepnutím umístíte polohu",
+    "clickHint": "Klepnutím do mapy tam umístíte polohu, nebo vyhledejte místo a vyberte celou oblast.",
+    "lookingUp": "Vyhledávání adresy…",
+    "removeLocation": "Odebrat polohu",
+    "noLocation": "Bez polohy",
+    "offline": "Chybí připojení k internetu: mapu nelze zobrazit. Uložené polohy zůstávají a filtrování podle nich stále funguje.",
+    "pinTitle": "Poloha: {{name}}",
+    "node": {
+      "modeLabel": "Podmínka",
+      "inside": "Uvnitř",
+      "within": "Do určité vzdálenosti",
+      "has": "Má polohu",
+      "none": "Nemá polohu",
+      "distance": "Vzdálenost",
+      "km": "km",
+      "preview": "Mapa: {{name}}",
+      "insideName": "V oblasti {{place}}",
+      "withinName": "Do {{km}} km od místa {{place}}"
+    }
   }
 }

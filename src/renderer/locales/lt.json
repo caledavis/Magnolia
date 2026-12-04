@@ -1346,6 +1346,7 @@
       "tag": "Žyma",
       "type": "Tipas",
       "folder": "Aplankas",
+      "location": "Vieta",
       "allDocs": "Visi dokumentai",
       "setOp": "Loginis",
       "result": "Rezultatas"
@@ -1355,6 +1356,7 @@
       "tag": "Visi dokumentai, turintys tam tikrą žymą",
       "type": "Visi dokumentai, turintys tam tikrą failo plėtinį",
       "folder": "Visi dokumentai aplanke (įskaitant poaplankius)",
+      "location": "Dokumentai pagal kilmės vietą: vietos ribose, tam tikru atstumu nuo jos arba su vieta ar be jos",
       "allDocs": "Visi projekto dokumentai",
       "setOp": "Sujungti dokumentų rinkinius sąjunga, sankirta arba atimtimi",
       "result": "Galutinis dokumentų pasirinkimas – prijunkite čia įvestį ar operaciją"
@@ -2354,5 +2356,37 @@
     },
     "addedBy": "[Pridėjo {{app}} {{date}} {{time}}]",
     "codedWithAi": "Koduota su DI pagalba"
+  },
+  "geo": {
+    "editLocation": "Keisti vietą",
+    "editLocationEllipsis": "Keisti vietą…",
+    "searchPlaceholder": "Ieškoti adreso ar vietos",
+    "search": "Ieškoti",
+    "searching": "Ieškoma…",
+    "results": "Rastos vietos",
+    "noResults": "Vietų nerasta. Pabandykite kitaip parašyti arba pridėkite šalį.",
+    "offlineSearch": "Negalima ieškoti vietų: nėra interneto ryšio.",
+    "searchFailed": "Šiuo metu nepavyko ieškoti vietų. Pabandykite vėl po akimirkos.",
+    "region": "Regionas",
+    "point": "Taškas",
+    "mapLabel": "Žemėlapis: spustelėkite, kad nustatytumėte vietą",
+    "clickHint": "Spustelėkite žemėlapį, kad ten nustatytumėte vietą, arba ieškokite vietos, kad pasirinktumėte visą regioną.",
+    "lookingUp": "Ieškoma adreso…",
+    "removeLocation": "Pašalinti vietą",
+    "noLocation": "Vieta nenurodyta",
+    "offline": "Nėra interneto ryšio: žemėlapio parodyti negalima. Įrašytos vietos išlieka, o filtravimas pagal jas vis tiek veikia.",
+    "pinTitle": "Vieta: {{name}}",
+    "node": {
+      "modeLabel": "Sąlyga",
+      "inside": "Viduje",
+      "within": "Tam tikru atstumu",
+      "has": "Turi vietą",
+      "none": "Neturi vietos",
+      "distance": "Atstumas",
+      "km": "km",
+      "preview": "Žemėlapis: {{name}}",
+      "insideName": "Vietos {{place}} ribose",
+      "withinName": "Iki {{km}} km nuo vietos {{place}}"
+    }
   }
 }
