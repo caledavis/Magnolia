@@ -86,24 +86,93 @@ impl GeoVariables {
     }
 }
 
-/// Read: a location from a document's own variable values, for a document
-/// whose record in the side table doesn't have one. A point, since the
-/// values carry no outline. None without both coordinates.
+/// The variables a location is read from: Magnolia's own three, or, in a
+/// file without them, a project's own variables named for them (see
+/// [`LocationVariables::named`]).
+pub struct LocationVariables {
+    pub location: Option<String>,
+    pub latitude: String,
+    pub longitude: String,
+}
+
+impl LocationVariables {
+    /// Magnolia's own three.
+    pub fn own() -> Self {
+        LocationVariables {
+            location: Some(LOCATION_GUID.to_string()),
+            latitude: LATITUDE_GUID.to_string(),
+            longitude: LONGITUDE_GUID.to_string(),
+        }
+    }
+
+    /// In a file without Magnolia's own three: one variable named Latitude
+    /// (or Lat) and one named Longitude (or Lon, Lng, Long), and maybe one
+    /// named Location (or Place) for the place's name: a location is read
+    /// from them too, wherever they came from (another program, or a
+    /// version of Magnolia without locations that kept them as tags).
+    /// None if either coordinate is missing, or a name is used twice.
+    pub fn named(variables: &[Value]) -> Option<Self> {
+        if variables.iter().any(|v| is_own(get_str(v, "guid").unwrap_or(""))) {
+            return None;
+        }
+        let one = |names: &[&str]| -> Result<Option<String>, ()> {
+            let found: Vec<String> = variables
+                .iter()
+                .filter(|v| {
+                    let n = get_str(v, "name").unwrap_or("").trim().to_lowercase();
+                    names.contains(&n.as_str())
+                })
+                .filter_map(|v| get_str(v, "guid").map(|g| normalize_guid(Some(g))))
+                .collect();
+            match found.len() {
+                0 => Ok(None),
+                1 => Ok(found.into_iter().next()),
+                _ => Err(()),
+            }
+        };
+        let latitude = one(&["latitude", "lat"]).ok()??;
+        let longitude = one(&["longitude", "lon", "lng", "long"]).ok()??;
+        let location = one(&["location", "place"]).unwrap_or(None);
+        Some(LocationVariables { location, latitude, longitude })
+    }
+
+    /// The variables' guids.
+    pub fn guids(&self) -> Vec<String> {
+        let mut g = vec![self.latitude.clone(), self.longitude.clone()];
+        g.extend(self.location.clone());
+        g
+    }
+
+    /// Read: a location from a document's own variable values, for a
+    /// document whose record in the side table doesn't have one. A point,
+    /// since the values carry no outline. None without both coordinates.
+    pub fn location_from(&self, values: &[Value]) -> Option<Value> {
+        let of = |guid: &str| values.iter().find(|v| normalize_guid(get_str(v, "variableGuid")) == guid);
+        // A number, or text that is one (another program's Text variable).
+        let float = |guid: &str| {
+            let v = of(guid)?;
+            v.get("floatValue")
+                .and_then(Value::as_f64)
+                .or_else(|| v.get("integerValue").and_then(Value::as_f64))
+                .or_else(|| get_str(v, "textValue").and_then(|t| t.trim().parse::<f64>().ok()))
+        };
+        let lat = float(&self.latitude)?;
+        let lon = float(&self.longitude)?;
+        let name = self
+            .location
+            .as_deref()
+            .and_then(of)
+            .and_then(|v| get_str(v, "textValue"))
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("{lat:.5}, {lon:.5}"));
+        let loc = json!({ "kind": "point", "name": name, "lat": lat, "lon": lon });
+        point_of(&loc).is_some().then_some(loc)
+    }
+}
+
+/// Read: a location from a document's values of Magnolia's own three.
 pub fn location_from_values(values: &[Value]) -> Option<Value> {
-    let of = |guid: &str| {
-        values
-            .iter()
-            .find(|v| normalize_guid(get_str(v, "variableGuid")) == guid)
-    };
-    let float = |guid: &str| of(guid).and_then(|v| v.get("floatValue")).and_then(Value::as_f64);
-    let lat = float(LATITUDE_GUID)?;
-    let lon = float(LONGITUDE_GUID)?;
-    let name = of(LOCATION_GUID)
-        .and_then(|v| get_str(v, "textValue"))
-        .map(str::trim)
-        .filter(|n| !n.is_empty())
-        .map(str::to_string)
-        .unwrap_or_else(|| format!("{lat:.5}, {lon:.5}"));
-    let loc = json!({ "kind": "point", "name": name, "lat": lat, "lon": lon });
-    point_of(&loc).is_some().then_some(loc)
+    LocationVariables::own().location_from(values)
 }

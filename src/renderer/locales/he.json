@@ -1518,7 +1518,8 @@
     "item": "פריט",
     "sankeyHidden_one": "פריט אחד ללא תוצאות לא מוצג",
     "sankeyHidden_two": "{{count}} פריטים ללא תוצאות לא מוצגים",
-    "sankeyHidden_other": "{{count}} פריטים ללא תוצאות לא מוצגים"
+    "sankeyHidden_other": "{{count}} פריטים ללא תוצאות לא מוצגים",
+    "viewMap": "מפה"
   },
   "words": {
     "countIn": "ספירת מילים ב",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "הצגת הרשת כתרשים סנקי של תוצאות שאילתות הזורמות אל מסמכים.",
     "binaryTitle": "הצגת כל תא כ-1 (נמצאה התאמה) או 0 (אין התאמה); הסכומים סופרים תאים.",
     "dropHint": "יש לגרור שאילתות שמורות מהחלונית \"שאילתות\" כדי לבנות את הרשת",
-    "removeQuery": "הסרת השאילתה"
+    "removeQuery": "הסרת השאילתה",
+    "mapTitle": "הצגה על מפה של מקור המסמכים שכל שאילתה מוצאת",
+    "mapDocTitle": "הצגת התוצאות של שאילתה זו במסמך זה",
+    "mapKey": "מקרא",
+    "mapLabel": "מפה של מקור המסמכים של כל שאילתה",
+    "mapDocs_one": "{{count}} מסמך במפה",
+    "mapDocs_two": "{{count}} מסמכים במפה",
+    "mapDocs_other": "{{count}} מסמכים במפה",
+    "mapWith_one": "{{count}} מסמך עם מיקום",
+    "mapWith_two": "{{count}} מסמכים עם מיקום",
+    "mapWith_other": "{{count}} מסמכים עם מיקום",
+    "mapWithout_one": "{{count}} מסמך ללא מיקום",
+    "mapWithout_two": "{{count}} מסמכים ללא מיקום",
+    "mapWithout_other": "{{count}} מסמכים ללא מיקום",
+    "mapDot_one": "{{place}}: {{count}} מסמך",
+    "mapDot_two": "{{place}}: {{count}} מסמכים",
+    "mapDot_other": "{{place}}: {{count}} מסמכים",
+    "mapShow": "הצגה",
+    "mapGroupTitle": "הצגת המסמכים שב־{{group}} בלבד"
   },
   "codeFreq": {
     "howCalculated": "איך מחושבים האחוזים האלה?",

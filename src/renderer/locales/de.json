@@ -1470,7 +1470,8 @@
     "query": "Abfrage",
     "item": "Element",
     "sankeyHidden_one": "{{count}} Element ohne Ergebnisse wird nicht gezeigt",
-    "sankeyHidden_other": "{{count}} Elemente ohne Ergebnisse werden nicht gezeigt"
+    "sankeyHidden_other": "{{count}} Elemente ohne Ergebnisse werden nicht gezeigt",
+    "viewMap": "Karte"
   },
   "words": {
     "countIn": "Wörter zählen in",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Das Raster als Sankey-Diagramm der Abfrageergebnisse zeigen, die in Dokumente fließen.",
     "binaryTitle": "Jede Zelle als 1 (Abfrage passt) oder 0 (kein Treffer) zeigen; Summen zählen die Zellen.",
     "dropHint": "Ziehen Sie gespeicherte Abfragen aus dem Bereich „Abfragen“, um das Raster aufzubauen",
-    "removeQuery": "Abfrage entfernen"
+    "removeQuery": "Abfrage entfernen",
+    "mapTitle": "Auf einer Karte zeigen, woher die Dokumente stammen, die jede Abfrage findet",
+    "mapDocTitle": "Die Ergebnisse dieser Abfrage in diesem Dokument zeigen",
+    "mapKey": "Legende",
+    "mapLabel": "Karte, woher die Dokumente jeder Abfrage stammen",
+    "mapDocs_one": "{{count}} Dokument auf der Karte",
+    "mapDocs_other": "{{count}} Dokumente auf der Karte",
+    "mapWith_one": "{{count}} Dokument mit Ort",
+    "mapWith_other": "{{count}} Dokumente mit Ort",
+    "mapWithout_one": "{{count}} Dokument ohne Ort",
+    "mapWithout_other": "{{count}} Dokumente ohne Ort",
+    "mapDot_one": "{{place}}: {{count}} Dokument",
+    "mapDot_other": "{{place}}: {{count}} Dokumente",
+    "mapShow": "Zeigen",
+    "mapGroupTitle": "Nur die Dokumente in {{group}} zeigen"
   },
   "codeFreq": {
     "howCalculated": "Wie werden diese Prozentwerte berechnet?",

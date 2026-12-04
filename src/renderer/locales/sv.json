@@ -1470,7 +1470,8 @@
     "query": "Sökfråga",
     "item": "Objekt",
     "sankeyHidden_one": "{{count}} objekt utan resultat visas inte",
-    "sankeyHidden_other": "{{count}} objekt utan resultat visas inte"
+    "sankeyHidden_other": "{{count}} objekt utan resultat visas inte",
+    "viewMap": "Karta"
   },
   "words": {
     "countIn": "Räkna ord i",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Visa rutnätet som ett Sankeydiagram där sökresultat flödar in i dokument.",
     "binaryTitle": "Visa varje cell som 1 (sökfrågan gav träff) eller 0 (ingen träff); summorna räknar cellerna.",
     "dropHint": "Dra sparade sökfrågor från panelen Sökfrågor för att bygga rutnätet",
-    "removeQuery": "Ta bort sökfråga"
+    "removeQuery": "Ta bort sökfråga",
+    "mapTitle": "Visa på en karta varifrån dokumenten som varje sökning hittar kommer",
+    "mapDocTitle": "Visa sökningens resultat i det här dokumentet",
+    "mapKey": "Teckenförklaring",
+    "mapLabel": "Karta över varifrån varje söknings dokument kommer",
+    "mapDocs_one": "{{count}} dokument på kartan",
+    "mapDocs_other": "{{count}} dokument på kartan",
+    "mapWith_one": "{{count}} dokument med en plats",
+    "mapWith_other": "{{count}} dokument med en plats",
+    "mapWithout_one": "{{count}} dokument utan plats",
+    "mapWithout_other": "{{count}} dokument utan plats",
+    "mapDot_one": "{{place}}: {{count}} dokument",
+    "mapDot_other": "{{place}}: {{count}} dokument",
+    "mapShow": "Visa",
+    "mapGroupTitle": "Visa bara dokumenten i {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Hur beräknas procentsatserna?",

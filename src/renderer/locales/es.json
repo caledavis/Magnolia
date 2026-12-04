@@ -1518,7 +1518,8 @@
     "item": "Elemento",
     "sankeyHidden_one": "No se muestra {{count}} elemento sin resultados",
     "sankeyHidden_many": "No se muestran {{count}} de elementos sin resultados",
-    "sankeyHidden_other": "No se muestran {{count}} elementos sin resultados"
+    "sankeyHidden_other": "No se muestran {{count}} elementos sin resultados",
+    "viewMap": "Mapa"
   },
   "words": {
     "countIn": "Contar palabras en",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "Muestra la cuadrícula como un diagrama de Sankey de los resultados de consultas que fluyen hacia los documentos.",
     "binaryTitle": "Muestra cada celda como 1 (la consulta coincide) o 0 (sin coincidencias); los totales cuentan las celdas.",
     "dropHint": "Arrastra consultas guardadas desde el panel Consultas para crear la cuadrícula",
-    "removeQuery": "Quitar consulta"
+    "removeQuery": "Quitar consulta",
+    "mapTitle": "Mostrar en un mapa de dónde vienen los documentos que encuentra cada consulta",
+    "mapDocTitle": "Mostrar los resultados de esta consulta en este documento",
+    "mapKey": "Leyenda",
+    "mapLabel": "Mapa de la procedencia de los documentos de cada consulta",
+    "mapDocs_one": "{{count}} documento en el mapa",
+    "mapDocs_many": "{{count}} documentos en el mapa",
+    "mapDocs_other": "{{count}} documentos en el mapa",
+    "mapWith_one": "{{count}} documento con ubicación",
+    "mapWith_many": "{{count}} documentos con ubicación",
+    "mapWith_other": "{{count}} documentos con ubicación",
+    "mapWithout_one": "{{count}} documento sin ubicación",
+    "mapWithout_many": "{{count}} documentos sin ubicación",
+    "mapWithout_other": "{{count}} documentos sin ubicación",
+    "mapDot_one": "{{place}}: {{count}} documento",
+    "mapDot_many": "{{place}}: {{count}} documentos",
+    "mapDot_other": "{{place}}: {{count}} documentos",
+    "mapShow": "Mostrar",
+    "mapGroupTitle": "Mostrar solo los documentos de {{group}}"
   },
   "codeFreq": {
     "howCalculated": "¿Cómo se calculan estos porcentajes?",

@@ -167,3 +167,73 @@ fn no_location_writes_no_variables() {
     save(&project, &out);
     assert!(!qde(&out).contains(LOCATION_GUID));
 }
+
+#[test]
+fn variables_named_latitude_and_longitude_give_the_point() {
+    let dir = temp();
+    let (project, a, b) = with_locations();
+    let out = p(&dir, "out.qdpx");
+    save(&project, &out);
+    // Another program's variables: guids and descriptions of their own,
+    // names in its own case, no side table.
+    rewrite_entry(&out, "magnolia-sources.json", |j| {
+        let mut v: Value = serde_json::from_str(&j).unwrap();
+        for m in v["sourceMeta"].as_array_mut().unwrap() {
+            m.as_object_mut().unwrap().remove("location");
+        }
+        v.to_string()
+    });
+    let qde_name = entry_name(&out, ".qde");
+    rewrite_entry(&out, &qde_name, |x| {
+        x.replace(LOCATION_GUID, "11111111-0000-0000-0000-000000000001")
+            .replace(LATITUDE_GUID, "11111111-0000-0000-0000-000000000002")
+            .replace(LONGITUDE_GUID, "11111111-0000-0000-0000-000000000003")
+            .replace("name=\"Latitude\"", "name=\"LATITUDE\"")
+            .replace("name=\"Longitude\"", "name=\"lng\"")
+    });
+    let back = read_qdpx(&out, None).unwrap();
+    let la = location_of(&back, &a).unwrap();
+    assert_eq!(la["name"], "West Yorkshire, England, United Kingdom");
+    assert_eq!(la["lat"], 53.75);
+    assert_eq!(location_of(&back, &b).unwrap()["lon"], -1.5438);
+    // Taken in as the location: not tags as well.
+    let names: Vec<&str> = back["tagCategories"].as_array().map(|c| c.iter().filter_map(|c| c["name"].as_str()).collect()).unwrap_or_default();
+    assert!(!names.iter().any(|n| ["Location", "LATITUDE", "lng"].contains(n)), "{names:?}");
+    let tags = serde_json::to_string(&back["sets"]).unwrap();
+    assert!(!tags.contains("53.75") && !tags.contains("Leeds"), "{tags}");
+    // Saved again, it's Magnolia's own three.
+    let again = p(&dir, "again.qdpx");
+    save(&back, &again);
+    let x = qde(&again);
+    assert!(x.contains(LATITUDE_GUID) && !x.contains("11111111-0000-0000-0000-000000000002"));
+}
+
+#[test]
+fn a_latitude_that_isnt_one_stays_a_variable() {
+    let dir = temp();
+    let (project, _, _) = with_locations();
+    let out = p(&dir, "out.qdpx");
+    save(&project, &out);
+    rewrite_entry(&out, "magnolia-sources.json", |j| {
+        let mut v: Value = serde_json::from_str(&j).unwrap();
+        for m in v["sourceMeta"].as_array_mut().unwrap() {
+            m.as_object_mut().unwrap().remove("location");
+        }
+        v.to_string()
+    });
+    let qde_name = entry_name(&out, ".qde");
+    rewrite_entry(&out, &qde_name, |x| {
+        // Latitude now a word: not a location, so all of it stays.
+        x.replace(LATITUDE_GUID, "11111111-0000-0000-0000-000000000002")
+            .replace(LONGITUDE_GUID, "11111111-0000-0000-0000-000000000003")
+            .replace(LOCATION_GUID, "11111111-0000-0000-0000-000000000001")
+            .replace("<FloatValue>53.75</FloatValue>", "<TextValue>north</TextValue>")
+    });
+    let back = read_qdpx(&out, None).unwrap();
+    assert!(back["sources"].as_array().unwrap().iter().all(|s| s.get("location").is_none()));
+}
+
+fn entry_name(path: &Path, suffix: &str) -> String {
+    let z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    (0..z.len()).map(|i| z.name_for_index(i).unwrap().unwrap().to_string()).find(|n| n.ends_with(suffix)).unwrap()
+}

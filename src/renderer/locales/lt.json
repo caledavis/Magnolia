@@ -1566,7 +1566,8 @@
     "sankeyHidden_one": "Nerodomas {{count}} elementas be rezultatų",
     "sankeyHidden_few": "Nerodomi {{count}} elementai be rezultatų",
     "sankeyHidden_many": "Nerodoma {{count}} elemento be rezultatų",
-    "sankeyHidden_other": "Nerodoma {{count}} elementų be rezultatų"
+    "sankeyHidden_other": "Nerodoma {{count}} elementų be rezultatų",
+    "viewMap": "Žemėlapis"
   },
   "words": {
     "countIn": "Skaičiuoti žodžius",
@@ -1656,7 +1657,29 @@
     "sankeyTitle": "Rodyti tinklelį kaip Sankey diagramą, kurioje užklausų rezultatai teka į dokumentus.",
     "binaryTitle": "Rodyti kiekvieną langelį kaip 1 (užklausa rado atitikmenį) arba 0 (nerado); sumos skaičiuoja langelius.",
     "dropHint": "Nutempkite įrašytas užklausas iš polangio „Užklausos“, kad sudarytumėte tinklelį",
-    "removeQuery": "Pašalinti užklausą"
+    "removeQuery": "Pašalinti užklausą",
+    "mapTitle": "Žemėlapyje rodyti, iš kur kilę kiekvienos užklausos randami dokumentai",
+    "mapDocTitle": "Rodyti šios užklausos rezultatus šiame dokumente",
+    "mapKey": "Legenda",
+    "mapLabel": "Žemėlapis, iš kur kilę kiekvienos užklausos dokumentai",
+    "mapDocs_one": "Žemėlapyje: {{count}} dokumentas",
+    "mapDocs_few": "Žemėlapyje: {{count}} dokumentai",
+    "mapDocs_many": "Žemėlapyje: {{count}} dokumento",
+    "mapDocs_other": "Žemėlapyje: {{count}} dokumentų",
+    "mapWith_one": "Su vieta: {{count}} dokumentas",
+    "mapWith_few": "Su vieta: {{count}} dokumentai",
+    "mapWith_many": "Su vieta: {{count}} dokumento",
+    "mapWith_other": "Su vieta: {{count}} dokumentų",
+    "mapWithout_one": "Be vietos: {{count}} dokumentas",
+    "mapWithout_few": "Be vietos: {{count}} dokumentai",
+    "mapWithout_many": "Be vietos: {{count}} dokumento",
+    "mapWithout_other": "Be vietos: {{count}} dokumentų",
+    "mapDot_one": "{{place}}: {{count}} dokumentas",
+    "mapDot_few": "{{place}}: {{count}} dokumentai",
+    "mapDot_many": "{{place}}: {{count}} dokumento",
+    "mapDot_other": "{{place}}: {{count}} dokumentų",
+    "mapShow": "Rodyti",
+    "mapGroupTitle": "Rodyti tik grupės {{group}} dokumentus"
   },
   "codeFreq": {
     "howCalculated": "Kaip apskaičiuojami šie procentai?",

@@ -1470,7 +1470,8 @@
     "query": "Haku",
     "item": "Kohde",
     "sankeyHidden_one": "{{count}} kohdetta ilman tuloksia ei näytetä",
-    "sankeyHidden_other": "{{count}} kohdetta ilman tuloksia ei näytetä"
+    "sankeyHidden_other": "{{count}} kohdetta ilman tuloksia ei näytetä",
+    "viewMap": "Kartta"
   },
   "words": {
     "countIn": "Laske sanat",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Näytä ruudukko Sankey-kaaviona hakutuloksista, jotka virtaavat dokumentteihin.",
     "binaryTitle": "Näytä kukin solu arvona 1 (haku osui) tai 0 (ei osumaa); summat laskevat solut.",
     "dropHint": "Rakenna ruudukko vetämällä tallennettuja hakuja Haut-paneelista",
-    "removeQuery": "Poista haku"
+    "removeQuery": "Poista haku",
+    "mapTitle": "Näytä kartalla, mistä kunkin haun löytämät asiakirjat ovat peräisin",
+    "mapDocTitle": "Näytä tämän haun tulokset tässä asiakirjassa",
+    "mapKey": "Selite",
+    "mapLabel": "Kartta siitä, mistä kunkin haun asiakirjat ovat peräisin",
+    "mapDocs_one": "{{count}} asiakirja kartalla",
+    "mapDocs_other": "{{count}} asiakirjaa kartalla",
+    "mapWith_one": "{{count}} asiakirja, joilla on sijainti",
+    "mapWith_other": "{{count}} asiakirjaa, joilla on sijainti",
+    "mapWithout_one": "{{count}} asiakirja ilman sijaintia",
+    "mapWithout_other": "{{count}} asiakirjaa ilman sijaintia",
+    "mapDot_one": "{{place}}: {{count}} asiakirja",
+    "mapDot_other": "{{place}}: {{count}} asiakirjaa",
+    "mapShow": "Näytä",
+    "mapGroupTitle": "Näytä vain ryhmän {{group}} asiakirjat"
   },
   "codeFreq": {
     "howCalculated": "Miten nämä prosentit lasketaan?",

@@ -1518,7 +1518,8 @@
     "item": "Item",
     "sankeyHidden_one": "{{count}} item sem resultados não mostrado",
     "sankeyHidden_many": "{{count}} de itens sem resultados não mostrados",
-    "sankeyHidden_other": "{{count}} itens sem resultados não mostrados"
+    "sankeyHidden_other": "{{count}} itens sem resultados não mostrados",
+    "viewMap": "Mapa"
   },
   "words": {
     "countIn": "Contar palavras em",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "Mostra a grelha como um diagrama de Sankey dos resultados de consultas a fluir para os documentos.",
     "binaryTitle": "Mostra cada célula como 1 (a consulta corresponde) ou 0 (sem correspondência); os totais contam as células.",
     "dropHint": "Arraste consultas guardadas do painel Consultas para montar a grelha",
-    "removeQuery": "Remover consulta"
+    "removeQuery": "Remover consulta",
+    "mapTitle": "Mostrar num mapa de onde vêm os documentos que cada consulta encontra",
+    "mapDocTitle": "Mostrar os resultados desta consulta neste documento",
+    "mapKey": "Legenda",
+    "mapLabel": "Mapa da origem dos documentos de cada consulta",
+    "mapDocs_one": "{{count}} documento no mapa",
+    "mapDocs_many": "{{count}} documentos no mapa",
+    "mapDocs_other": "{{count}} documentos no mapa",
+    "mapWith_one": "{{count}} documento com localização",
+    "mapWith_many": "{{count}} documentos com localização",
+    "mapWith_other": "{{count}} documentos com localização",
+    "mapWithout_one": "{{count}} documento sem localização",
+    "mapWithout_many": "{{count}} documentos sem localização",
+    "mapWithout_other": "{{count}} documentos sem localização",
+    "mapDot_one": "{{place}}: {{count}} documento",
+    "mapDot_many": "{{place}}: {{count}} documentos",
+    "mapDot_other": "{{place}}: {{count}} documentos",
+    "mapShow": "Mostrar",
+    "mapGroupTitle": "Mostrar só os documentos de {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Como esses percentuais são calculados?",

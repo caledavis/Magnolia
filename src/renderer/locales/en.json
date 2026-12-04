@@ -1470,7 +1470,8 @@
     "query": "Query",
     "item": "Item",
     "sankeyHidden_one": "{{count}} item with no results not shown",
-    "sankeyHidden_other": "{{count}} items with no results not shown"
+    "sankeyHidden_other": "{{count}} items with no results not shown",
+    "viewMap": "Map"
   },
   "words": {
     "countIn": "Count words in",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Show the grid as a Sankey diagram of query results flowing into documents.",
     "binaryTitle": "Show each cell as 1 (query matched) or 0 (no match); totals count the cells.",
     "dropHint": "Drag saved queries from the Queries panel to build the grid",
-    "removeQuery": "Remove query"
+    "removeQuery": "Remove query",
+    "mapTitle": "Show on a map where the documents each query finds come from",
+    "mapDocTitle": "Show this query’s results in this document",
+    "mapKey": "Key",
+    "mapLabel": "Map of where each query’s documents come from",
+    "mapDocs_one": "{{count}} document on the map",
+    "mapDocs_other": "{{count}} documents on the map",
+    "mapWith_one": "{{count}} document with a location",
+    "mapWith_other": "{{count}} documents with a location",
+    "mapWithout_one": "{{count}} document without a location",
+    "mapWithout_other": "{{count}} documents without a location",
+    "mapDot_one": "{{place}}: {{count}} document",
+    "mapDot_other": "{{place}}: {{count}} documents",
+    "mapShow": "Show",
+    "mapGroupTitle": "Show only the documents in {{group}}"
   },
   "codeFreq": {
     "howCalculated": "How are these percentages calculated?",

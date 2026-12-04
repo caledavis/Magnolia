@@ -1518,7 +1518,8 @@
     "item": "Élément",
     "sankeyHidden_one": "{{count}} élément sans résultat non affiché",
     "sankeyHidden_many": "{{count}} d’éléments sans résultat non affichés",
-    "sankeyHidden_other": "{{count}} éléments sans résultat non affichés"
+    "sankeyHidden_other": "{{count}} éléments sans résultat non affichés",
+    "viewMap": "Carte"
   },
   "words": {
     "countIn": "Compter les mots dans",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "Afficher la grille comme un diagramme de Sankey des résultats de requête allant vers les documents.",
     "binaryTitle": "Afficher chaque cellule comme 1 (la requête correspond) ou 0 (aucune correspondance) ; les totaux comptent les cellules.",
     "dropHint": "Faites glisser des requêtes enregistrées depuis le volet Requêtes pour construire la grille",
-    "removeQuery": "Retirer la requête"
+    "removeQuery": "Retirer la requête",
+    "mapTitle": "Montrer sur une carte d’où viennent les documents que trouve chaque requête",
+    "mapDocTitle": "Afficher les résultats de cette requête dans ce document",
+    "mapKey": "Légende",
+    "mapLabel": "Carte de la provenance des documents de chaque requête",
+    "mapDocs_one": "{{count}} document sur la carte",
+    "mapDocs_many": "{{count}} documents sur la carte",
+    "mapDocs_other": "{{count}} documents sur la carte",
+    "mapWith_one": "{{count}} document avec un lieu",
+    "mapWith_many": "{{count}} documents avec un lieu",
+    "mapWith_other": "{{count}} documents avec un lieu",
+    "mapWithout_one": "{{count}} document sans lieu",
+    "mapWithout_many": "{{count}} documents sans lieu",
+    "mapWithout_other": "{{count}} documents sans lieu",
+    "mapDot_one": "{{place}} : {{count}} document",
+    "mapDot_many": "{{place}} : {{count}} documents",
+    "mapDot_other": "{{place}} : {{count}} documents",
+    "mapShow": "Afficher",
+    "mapGroupTitle": "Afficher seulement les documents de {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Comment ces pourcentages sont-ils calculés ?",

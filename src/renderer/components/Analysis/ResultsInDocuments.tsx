@@ -17,6 +17,8 @@ import {
 } from './survey-grouping'
 import { useLiveAnalysisData } from './use-live-analysis-data'
 import { SankeyView } from './SankeyView'
+import { QueriesMap } from '../Geo/QueriesMap'
+import { mapGroupsOf, type QueriesMapSeries } from '../Geo/queries-map-data'
 import { SegmentedControl, type GridView } from './SegmentedControl'
 import { useCodeColourPresets, visualBoxColour } from '../../utils/code-colours'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
@@ -136,6 +138,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
   const [view, setView] = useState<GridView>('table')
   const visualMode = view === 'visual'
   const sankeyMode = view === 'sankey'
+  const mapMode = view === 'map'
   const [binaryMode, setBinaryMode] = useState(false)
   const [dropOver, setDropOver] = useState(false)
   const [tagDropOver, setTagDropOver] = useState(false)
@@ -384,6 +387,24 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
     [queryGuids, queryMap, t, colourPresets]
   )
   const sankeyRight = useMemo(() => columns.map((c) => ({ id: c.id, label: c.label })), [columns])
+
+  // Map view: each query's documents where they come from, in the query's
+  // Sankey colour. Built only while the map is shown.
+  const mapSeries = useMemo((): QueriesMapSeries[] => {
+    if (!mapMode) return []
+    return sankeyLeft.map((q) => {
+      const counts = new Map<string, number>()
+      for (const r of queryResults.get(q.id) || []) counts.set(r.sourceGuid, (counts.get(r.sourceGuid) ?? 0) + 1)
+      return { id: q.id, label: q.label, colour: q.color, documents: [...counts].map(([guid, count]) => ({ guid, count })) }
+    })
+  }, [mapMode, sankeyLeft, queryResults])
+  const mapGroups = useMemo(() => (mapMode ? mapGroupsOf(columns, headerGroups) : []), [mapMode, columns, headerGroups])
+  // A document in the map's list: that query's results in it.
+  const handleMapDocument = useCallback((qGuid: string, docGuid: string) => {
+    const sq = queryMap.get(qGuid)
+    if (!sq?.query) return
+    window.api.sendAnalysisAction('run-query-in-docs', sq.query, [docGuid], surveyScope())
+  }, [queryMap, surveyScope])
   const sankeyExclude = useMemo(
     () => new Set(columns.map((c, j) => (c.isSubtotal ? j : -1)).filter((j) => j >= 0)),
     [columns]
@@ -614,10 +635,11 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                 options={[
                   { value: 'table', label: t('analysis.viewTable'), title: t('analysis.viewTableTitle') },
                   { value: 'visual', label: t('analysis.viewVisual'), title: t('analysis.viewVisualTitle') },
-                  { value: 'sankey', label: t('analysis.viewSankey'), title: t('resultsInDocs.sankeyTitle') }
+                  { value: 'sankey', label: t('analysis.viewSankey'), title: t('resultsInDocs.sankeyTitle') },
+                  { value: 'map', label: t('analysis.viewMap'), title: t('resultsInDocs.mapTitle') }
                 ]}
               />
-              <SegmentedControl
+              {!mapMode && <SegmentedControl
                 label={t('analysis.values')}
                 value={binaryMode ? 'binary' : 'counts'}
                 onChange={(v) => setBinaryMode(v === 'binary')}
@@ -625,7 +647,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                   { value: 'counts', label: t('analysis.valuesCounts'), title: t('analysis.valuesCountsTitle') },
                   { value: 'binary', label: t('analysis.valuesBinary'), title: t('resultsInDocs.binaryTitle') }
                 ]}
-              />
+              />}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv} disabled={queryGuids.length === 0}>
@@ -638,6 +660,8 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
             <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)', position: 'relative', zIndex: 1 }}>
               {t('resultsInDocs.dropHint')}
             </div>
+          ) : mapMode ? (
+            <QueriesMap series={mapSeries} sources={data.sources} groups={mapGroups} onDocumentClick={handleMapDocument} />
           ) : sankeyMode ? (
             <div style={{ overflowX: 'auto' }}>
               <SankeyView

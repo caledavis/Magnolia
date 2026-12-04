@@ -1470,7 +1470,8 @@
     "query": "Sorgu",
     "item": "Öğe",
     "sankeyHidden_one": "Sonucu olmayan {{count}} öğe gösterilmiyor",
-    "sankeyHidden_other": "Sonucu olmayan {{count}} öğe gösterilmiyor"
+    "sankeyHidden_other": "Sonucu olmayan {{count}} öğe gösterilmiyor",
+    "viewMap": "Harita"
   },
   "words": {
     "countIn": "Sözcüklerin sayılacağı yer",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Izgarayı, sorgu sonuçlarının belgelere aktığı bir Sankey diyagramı olarak göster.",
     "binaryTitle": "Her hücreyi 1 (sorgu eşleşti) ya da 0 (eşleşme yok) olarak göster; toplamlar hücreleri sayar.",
     "dropHint": "Izgarayı oluşturmak için Sorgular panelinden kayıtlı sorguları sürükleyin",
-    "removeQuery": "Sorguyu kaldır"
+    "removeQuery": "Sorguyu kaldır",
+    "mapTitle": "Her sorgunun bulduğu belgelerin nereden geldiğini haritada göster",
+    "mapDocTitle": "Bu sorgunun bu belgedeki sonuçlarını göster",
+    "mapKey": "Açıklama",
+    "mapLabel": "Her sorgunun belgelerinin nereden geldiğini gösteren harita",
+    "mapDocs_one": "Haritada {{count}} belge",
+    "mapDocs_other": "Haritada {{count}} belge",
+    "mapWith_one": "Konumu olan {{count}} belge",
+    "mapWith_other": "Konumu olan {{count}} belge",
+    "mapWithout_one": "Konumu olmayan {{count}} belge",
+    "mapWithout_other": "Konumu olmayan {{count}} belge",
+    "mapDot_one": "{{place}}: {{count}} belge",
+    "mapDot_other": "{{place}}: {{count}} belge",
+    "mapShow": "Göster",
+    "mapGroupTitle": "Yalnızca {{group}} içindeki belgeleri göster"
   },
   "codeFreq": {
     "howCalculated": "Bu yüzdeler nasıl hesaplanıyor?",

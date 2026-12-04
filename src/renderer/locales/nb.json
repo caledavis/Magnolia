@@ -1470,7 +1470,8 @@
     "query": "Spørring",
     "item": "Element",
     "sankeyHidden_one": "{{count}} element uten resultater vises ikke",
-    "sankeyHidden_other": "{{count}} elementer uten resultater vises ikke"
+    "sankeyHidden_other": "{{count}} elementer uten resultater vises ikke",
+    "viewMap": "Kart"
   },
   "words": {
     "countIn": "Tell ord i",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Vis rutenettet som et Sankey-diagram der spørringsresultater strømmer inn i dokumenter.",
     "binaryTitle": "Vis hver celle som 1 (spørringen ga treff) eller 0 (ingen treff); summene teller cellene.",
     "dropHint": "Dra lagrede spørringer fra Spørringer-panelet for å bygge rutenettet",
-    "removeQuery": "Fjern spørring"
+    "removeQuery": "Fjern spørring",
+    "mapTitle": "Vis på et kart hvor dokumentene hver spørring finner, kommer fra",
+    "mapDocTitle": "Vis denne spørringens resultater i dette dokumentet",
+    "mapKey": "Tegnforklaring",
+    "mapLabel": "Kart over hvor hver spørrings dokumenter kommer fra",
+    "mapDocs_one": "{{count}} dokument på kartet",
+    "mapDocs_other": "{{count}} dokumenter på kartet",
+    "mapWith_one": "{{count}} dokument med et sted",
+    "mapWith_other": "{{count}} dokumenter med et sted",
+    "mapWithout_one": "{{count}} dokument uten sted",
+    "mapWithout_other": "{{count}} dokumenter uten sted",
+    "mapDot_one": "{{place}}: {{count}} dokument",
+    "mapDot_other": "{{place}}: {{count}} dokumenter",
+    "mapShow": "Vis",
+    "mapGroupTitle": "Vis bare dokumentene i {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Hvordan beregnes disse prosentene?",

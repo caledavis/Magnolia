@@ -1518,7 +1518,8 @@
     "item": "Element",
     "sankeyHidden_one": "No es mostra {{count}} element sense resultats",
     "sankeyHidden_many": "No es mostren {{count}} elements sense resultats",
-    "sankeyHidden_other": "No es mostren {{count}} elements sense resultats"
+    "sankeyHidden_other": "No es mostren {{count}} elements sense resultats",
+    "viewMap": "Mapa"
   },
   "words": {
     "countIn": "Compta les paraules a",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "Mostra la graella com un diagrama de Sankey de resultats de consultes que flueixen cap als documents.",
     "binaryTitle": "Mostra cada cel·la com a 1 (la consulta ha coincidit) o 0 (cap coincidència); els totals compten les cel·les.",
     "dropHint": "Arrossegueu consultes desades des del plafó Consultes per construir la graella",
-    "removeQuery": "Treu la consulta"
+    "removeQuery": "Treu la consulta",
+    "mapTitle": "Mostra en un mapa d’on vénen els documents que troba cada consulta",
+    "mapDocTitle": "Mostra els resultats d’aquesta consulta en aquest document",
+    "mapKey": "Llegenda",
+    "mapLabel": "Mapa de la procedència dels documents de cada consulta",
+    "mapDocs_one": "{{count}} document al mapa",
+    "mapDocs_many": "{{count}} documents al mapa",
+    "mapDocs_other": "{{count}} documents al mapa",
+    "mapWith_one": "{{count}} document amb ubicació",
+    "mapWith_many": "{{count}} documents amb ubicació",
+    "mapWith_other": "{{count}} documents amb ubicació",
+    "mapWithout_one": "{{count}} document sense ubicació",
+    "mapWithout_many": "{{count}} documents sense ubicació",
+    "mapWithout_other": "{{count}} documents sense ubicació",
+    "mapDot_one": "{{place}}: {{count}} document",
+    "mapDot_many": "{{place}}: {{count}} documents",
+    "mapDot_other": "{{place}}: {{count}} documents",
+    "mapShow": "Mostra",
+    "mapGroupTitle": "Mostra només els documents de {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Com es calculen aquests percentatges?",

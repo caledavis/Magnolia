@@ -2526,6 +2526,127 @@ textarea {
 .results-map-popup .results-map-popup-doc:active {
   opacity: 0.7;
 }
+/* Results in Documents' Map view: a dot per place in its queries' colours
+   (QueriesMap.tsx), with how many documents are there beside it. */
+.queries-map-marker {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.queries-map-dot {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.queries-map-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.queries-map-count {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #222;
+  background: #fff;
+  border-radius: 8px;
+  padding: 2px 5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.queries-map-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.queries-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11px;
+}
+.queries-map-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.queries-map-key-name {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.queries-map-key-count {
+  color: var(--text-muted);
+}
+.queries-map-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.queries-map-groups-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-inline-end: 2px;
+}
+.queries-map-groups-band {
+  color: var(--text-muted);
+  margin-inline-start: 4px;
+  margin-inline-end: -6px;
+}
+.queries-map-groups-band::after {
+  content: ':';
+}
+.queries-map-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.queries-map-check input {
+  margin: 0;
+}
+.queries-map-check.empty {
+  color: var(--text-muted);
+}
+.queries-map-check-count {
+  color: var(--text-muted);
+}
+.queries-map-doc {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.results-map-popup .queries-map-doc .results-map-popup-doc {
+  width: auto;
+  flex: 0 1 auto;
+}
+.queries-map-doc-groups {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.queries-map-popup-query {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.queries-map-popup-query ~ .queries-map-doc {
+  padding-inline-start: 15px;
+}
+
 /* A document group the Results Map asked to show, flashed so it's found. */
 .query-results-group-flash {
   animation: query-pulse 1.4s ease-out;

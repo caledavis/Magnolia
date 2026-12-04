@@ -389,14 +389,38 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     // records, so the file's copies are left out of everything below.
     // A location is three variables of fixed guids (geo_variables.rs): never
     // tags either.
+    // A file without them may have variables named Latitude and Longitude
+    // (another program's, or tags a version of Magnolia without locations
+    // made of them): they're the location too, when every document with a
+    // value in them gets one, and are then no longer variables or tags.
+    let all_variables: Vec<Value> = take(&mut project, "_refiVariables")
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default();
+    let named = geo::LocationVariables::named(&all_variables).filter(|named| {
+        let guids = named.guids();
+        sources.iter().all(|s| {
+            let values = get_arr(s, "_refiVariableValues");
+            let has = values.iter().any(|v| guids.contains(&normalize_guid(get_str(v, "variableGuid"))));
+            !has || (get_str(s, "sourceType") != Some("survey") && named.location_from(values).is_some())
+        })
+    });
     let mut own = super::tag_variables::own_variable_guids(&project);
     for g in [geo::LOCATION_GUID, geo::LATITUDE_GUID, geo::LONGITUDE_GUID] {
         own.insert(g.to_string());
     }
+    if let Some(named) = &named {
+        let guids = named.guids();
+        own.extend(guids.iter().cloned());
+        let in_named = |x: &Value, key: &str| guids.contains(&normalize_guid(get_str(x, key)));
+        if let Some(cats) = project.get_mut("tagCategories").and_then(Value::as_array_mut) {
+            cats.retain(|c| !in_named(c, "guid"));
+        }
+        if let Some(sets) = project.get_mut("sets").and_then(Value::as_array_mut) {
+            sets.retain(|t| !in_named(t, "categoryGuid"));
+        }
+    }
     let not_own = |v: &Value| !own.contains(&normalize_guid(get_str(v, "variableGuid")));
-    let refi_variables: Vec<Value> = take(&mut project, "_refiVariables")
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default()
+    let refi_variables: Vec<Value> = all_variables
         .into_iter()
         .filter(|v| !own.contains(&normalize_guid(get_str(v, "guid"))))
         .collect();
@@ -419,7 +443,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
             // but not the side table): a point from them.
             if s.get("location").is_none_or(|l| !l.is_object())
                 && get_str(s, "sourceType") != Some("survey")
-                && let Some(loc) = geo::location_from_values(&values)
+                && let Some(loc) = geo::location_from_values(&values).or_else(|| named.as_ref()?.location_from(&values))
             {
                 s["location"] = loc;
             }

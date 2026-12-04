@@ -1518,7 +1518,8 @@
     "item": "Elemento",
     "sankeyHidden_one": "{{count}} elemento senza risultati non mostrato",
     "sankeyHidden_many": "{{count}} di elementi senza risultati non mostrati",
-    "sankeyHidden_other": "{{count}} elementi senza risultati non mostrati"
+    "sankeyHidden_other": "{{count}} elementi senza risultati non mostrati",
+    "viewMap": "Mappa"
   },
   "words": {
     "countIn": "Conta le parole in",
@@ -1600,7 +1601,25 @@
     "sankeyTitle": "Mostra la griglia come diagramma di Sankey dei risultati delle query che confluiscono nei documenti.",
     "binaryTitle": "Mostra ogni cella come 1 (la query corrisponde) o 0 (nessuna corrispondenza); i totali contano le celle.",
     "dropHint": "Trascina le query salvate dal riquadro Query per costruire la griglia",
-    "removeQuery": "Rimuovi query"
+    "removeQuery": "Rimuovi query",
+    "mapTitle": "Mostra su una mappa da dove provengono i documenti trovati da ogni query",
+    "mapDocTitle": "Mostra i risultati di questa query in questo documento",
+    "mapKey": "Legenda",
+    "mapLabel": "Mappa della provenienza dei documenti di ogni query",
+    "mapDocs_one": "{{count}} documento sulla mappa",
+    "mapDocs_many": "{{count}} documenti sulla mappa",
+    "mapDocs_other": "{{count}} documenti sulla mappa",
+    "mapWith_one": "{{count}} documento con una posizione",
+    "mapWith_many": "{{count}} documenti con una posizione",
+    "mapWith_other": "{{count}} documenti con una posizione",
+    "mapWithout_one": "{{count}} documento senza posizione",
+    "mapWithout_many": "{{count}} documenti senza posizione",
+    "mapWithout_other": "{{count}} documenti senza posizione",
+    "mapDot_one": "{{place}}: {{count}} documento",
+    "mapDot_many": "{{place}}: {{count}} documenti",
+    "mapDot_other": "{{place}}: {{count}} documenti",
+    "mapShow": "Mostra",
+    "mapGroupTitle": "Mostra solo i documenti di {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Come vengono calcolate queste percentuali?",

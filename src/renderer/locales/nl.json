@@ -1470,7 +1470,8 @@
     "query": "Query",
     "item": "Item",
     "sankeyHidden_one": "{{count}} item zonder resultaten niet getoond",
-    "sankeyHidden_other": "{{count}} items zonder resultaten niet getoond"
+    "sankeyHidden_other": "{{count}} items zonder resultaten niet getoond",
+    "viewMap": "Kaart"
   },
   "words": {
     "countIn": "Woorden tellen in",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Toon het raster als een sankeydiagram van queryresultaten die naar documenten stromen.",
     "binaryTitle": "Toon elke cel als 1 (query komt overeen) of 0 (geen overeenkomst); totalen tellen de cellen.",
     "dropHint": "Sleep bewaarde query's vanuit het paneel Query's om het raster op te bouwen",
-    "removeQuery": "Query verwijderen"
+    "removeQuery": "Query verwijderen",
+    "mapTitle": "Op een kaart tonen waar de documenten vandaan komen die elke query vindt",
+    "mapDocTitle": "De resultaten van deze query in dit document tonen",
+    "mapKey": "Legenda",
+    "mapLabel": "Kaart van waar de documenten van elke query vandaan komen",
+    "mapDocs_one": "{{count}} document op de kaart",
+    "mapDocs_other": "{{count}} documenten op de kaart",
+    "mapWith_one": "{{count}} document met een locatie",
+    "mapWith_other": "{{count}} documenten met een locatie",
+    "mapWithout_one": "{{count}} document zonder locatie",
+    "mapWithout_other": "{{count}} documenten zonder locatie",
+    "mapDot_one": "{{place}}: {{count}} document",
+    "mapDot_other": "{{place}}: {{count}} documenten",
+    "mapShow": "Tonen",
+    "mapGroupTitle": "Alleen de documenten in {{group}} tonen"
   },
   "codeFreq": {
     "howCalculated": "Hoe worden deze percentages berekend?",

@@ -1422,7 +1422,8 @@
     "queries": "クエリ",
     "query": "クエリ",
     "item": "項目",
-    "sankeyHidden_other": "結果のない {{count}} 件の項目は表示していません"
+    "sankeyHidden_other": "結果のない {{count}} 件の項目は表示していません",
+    "viewMap": "地図"
   },
   "words": {
     "countIn": "数える対象",
@@ -1488,7 +1489,17 @@
     "sankeyTitle": "グリッドを、クエリの結果からドキュメントへ流れるサンキー図で表示します。",
     "binaryTitle": "各セルを 1（クエリに一致）か 0（一致なし）で表示します。合計はセルの数です。",
     "dropHint": "「クエリ」パネルから保存したクエリをドラッグしてグリッドを作ります",
-    "removeQuery": "クエリを取り除く"
+    "removeQuery": "クエリを取り除く",
+    "mapTitle": "各クエリが見つけた文書の出どころを地図に表示",
+    "mapDocTitle": "この文書でのこのクエリの結果を表示",
+    "mapKey": "凡例",
+    "mapLabel": "各クエリの文書の出どころの地図",
+    "mapDocs_other": "地図上の文書 {{count}} 件",
+    "mapWith_other": "場所のある文書 {{count}} 件",
+    "mapWithout_other": "場所のない文書 {{count}} 件",
+    "mapDot_other": "{{place}}：文書 {{count}} 件",
+    "mapShow": "表示",
+    "mapGroupTitle": "{{group}} の文書だけを表示"
   },
   "codeFreq": {
     "howCalculated": "このパーセントはどう計算されますか？",

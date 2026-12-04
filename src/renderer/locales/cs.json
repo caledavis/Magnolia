@@ -1566,7 +1566,8 @@
     "sankeyHidden_one": "{{count}} položka bez výsledků není zobrazena",
     "sankeyHidden_few": "{{count}} položky bez výsledků nejsou zobrazeny",
     "sankeyHidden_many": "{{count}} položek bez výsledků není zobrazeno",
-    "sankeyHidden_other": "{{count}} položek bez výsledků není zobrazeno"
+    "sankeyHidden_other": "{{count}} položek bez výsledků není zobrazeno",
+    "viewMap": "Mapa"
   },
   "words": {
     "countIn": "Počítat slova v",
@@ -1656,7 +1657,29 @@
     "sankeyTitle": "Zobrazit mřížku jako Sankeyův diagram výsledků dotazů tekoucích do dokumentů.",
     "binaryTitle": "Zobrazit každou buňku jako 1 (dotaz našel shodu) nebo 0 (žádná shoda); součty počítají buňky.",
     "dropHint": "Mřížku sestavíte přetažením uložených dotazů z panelu Dotazy",
-    "removeQuery": "Odebrat dotaz"
+    "removeQuery": "Odebrat dotaz",
+    "mapTitle": "Ukázat na mapě, odkud pocházejí dokumenty, které najde každý dotaz",
+    "mapDocTitle": "Zobrazit výsledky tohoto dotazu v tomto dokumentu",
+    "mapKey": "Legenda",
+    "mapLabel": "Mapa původu dokumentů jednotlivých dotazů",
+    "mapDocs_one": "{{count}} dokument na mapě",
+    "mapDocs_few": "{{count}} dokumenty na mapě",
+    "mapDocs_many": "{{count}} dokumentu na mapě",
+    "mapDocs_other": "{{count}} dokumentů na mapě",
+    "mapWith_one": "{{count}} dokument s místem",
+    "mapWith_few": "{{count}} dokumenty s místem",
+    "mapWith_many": "{{count}} dokumentu s místem",
+    "mapWith_other": "{{count}} dokumentů s místem",
+    "mapWithout_one": "{{count}} dokument bez místa",
+    "mapWithout_few": "{{count}} dokumenty bez místa",
+    "mapWithout_many": "{{count}} dokumentu bez místa",
+    "mapWithout_other": "{{count}} dokumentů bez místa",
+    "mapDot_one": "{{place}}: {{count}} dokument",
+    "mapDot_few": "{{place}}: {{count}} dokumenty",
+    "mapDot_many": "{{place}}: {{count}} dokumentu",
+    "mapDot_other": "{{place}}: {{count}} dokumentů",
+    "mapShow": "Zobrazit",
+    "mapGroupTitle": "Zobrazit jen dokumenty ve skupině {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Jak se tato procenta počítají?",

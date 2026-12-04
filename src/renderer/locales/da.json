@@ -1470,7 +1470,8 @@
     "query": "Forespørgsel",
     "item": "Element",
     "sankeyHidden_one": "{{count}} element uden resultater vises ikke",
-    "sankeyHidden_other": "{{count}} elementer uden resultater vises ikke"
+    "sankeyHidden_other": "{{count}} elementer uden resultater vises ikke",
+    "viewMap": "Kort"
   },
   "words": {
     "countIn": "Tæl ord i",
@@ -1544,7 +1545,21 @@
     "sankeyTitle": "Vis gitteret som et Sankey-diagram, hvor forespørgselsresultater strømmer ind i dokumenter.",
     "binaryTitle": "Vis hver celle som 1 (forespørgslen gav match) eller 0 (intet match); totalerne tæller cellerne.",
     "dropHint": "Træk gemte forespørgsler fra panelet Forespørgsler for at bygge gitteret",
-    "removeQuery": "Fjern forespørgsel"
+    "removeQuery": "Fjern forespørgsel",
+    "mapTitle": "Vis på et kort, hvor de dokumenter, hver forespørgsel finder, kommer fra",
+    "mapDocTitle": "Vis denne forespørgsels resultater i dette dokument",
+    "mapKey": "Signatur",
+    "mapLabel": "Kort over, hvor hver forespørgsels dokumenter kommer fra",
+    "mapDocs_one": "{{count}} dokument på kortet",
+    "mapDocs_other": "{{count}} dokumenter på kortet",
+    "mapWith_one": "{{count}} dokument med en placering",
+    "mapWith_other": "{{count}} dokumenter med en placering",
+    "mapWithout_one": "{{count}} dokument uden placering",
+    "mapWithout_other": "{{count}} dokumenter uden placering",
+    "mapDot_one": "{{place}}: {{count}} dokument",
+    "mapDot_other": "{{place}}: {{count}} dokumenter",
+    "mapShow": "Vis",
+    "mapGroupTitle": "Vis kun dokumenterne i {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Hvordan beregnes disse procenter?",

@@ -126,7 +126,8 @@ export function useLiveAnalysisData(): LiveAnalysisData {
       name: s.name,
       sourceType: s.sourceType,
       duration: (s.formatData as { duration?: number } | undefined)?.duration,
-      lineTimes: (s.formatData as { lineTimes?: Record<string, number> } | undefined)?.lineTimes
+      lineTimes: (s.formatData as { lineTimes?: Record<string, number> } | undefined)?.lineTimes,
+      location: s.location
     })),
     [docSources]
   )

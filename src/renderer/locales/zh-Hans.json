@@ -1422,7 +1422,8 @@
     "queries": "查询",
     "query": "查询",
     "item": "项目",
-    "sankeyHidden_other": "{{count}} 个没有结果的项目未显示"
+    "sankeyHidden_other": "{{count}} 个没有结果的项目未显示",
+    "viewMap": "地图"
   },
   "words": {
     "countIn": "统计词语的范围",
@@ -1488,7 +1489,17 @@
     "sankeyTitle": "将网格显示为查询结果流向文档的桑基图。",
     "binaryTitle": "将每个单元格显示为 1（查询匹配）或 0（不匹配）；合计统计单元格数。",
     "dropHint": "从“查询”窗格拖入已存查询以构建网格",
-    "removeQuery": "移除查询"
+    "removeQuery": "移除查询",
+    "mapTitle": "在地图上显示每个查询找到的文档来自何处",
+    "mapDocTitle": "显示此查询在此文档中的结果",
+    "mapKey": "图例",
+    "mapLabel": "每个查询的文档来源地图",
+    "mapDocs_other": "地图上有 {{count}} 个文档",
+    "mapWith_other": "{{count}} 个文档有位置",
+    "mapWithout_other": "{{count}} 个文档没有位置",
+    "mapDot_other": "{{place}}：{{count}} 个文档",
+    "mapShow": "显示",
+    "mapGroupTitle": "只显示 {{group}} 中的文档"
   },
   "codeFreq": {
     "howCalculated": "这些百分比是如何计算的？",
