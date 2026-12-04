@@ -4,6 +4,9 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+- **Clicking in a text document no longer jumps the view elsewhere.** Since the keyboard caret came in (2.3.0), Magnolia kept the caret in view by scrolling to its whole paragraph, so a click in the later part of a long paragraph jumped back to its start (GitHub #39). And after Find or a query result moved the view, the first click back in the document scrolled to wherever the caret had last been, often another page, so the passage you meant to code was gone (GitHub #41). The view now moves only to follow the caret when it moves, and only as far as its line.
+
 ## [2.3.1]
 
 ### Fixed
