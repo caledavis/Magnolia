@@ -2284,7 +2284,6 @@
     "region": "Regió",
     "point": "Punt",
     "mapLabel": "Mapa: feu clic per situar la ubicació",
-    "clickHint": "Feu clic al mapa per posar-hi la ubicació, o cerqueu un lloc per triar una regió sencera.",
     "lookingUp": "S’està cercant l’adreça…",
     "removeLocation": "Treu la ubicació",
     "noLocation": "Sense ubicació",
@@ -2312,7 +2311,8 @@
       "without_one": "{{count}} resultat sense ubicació",
       "without_many": "{{count}} resultats sense ubicació",
       "without_other": "{{count}} resultats sense ubicació",
-      "mapLabel": "Mapa d'on provenen els documents dels resultats"
+      "mapLabel": "Mapa d'on provenen els documents dels resultats",
+      "showResults": "Mostra els resultats d’aquest document a Resultats de la consulta"
     }
   }
 }

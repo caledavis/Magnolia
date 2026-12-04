@@ -19,7 +19,7 @@
  * `groupByDocument` and `buildHighlightedSpans` are exported here too so
  * both viewers consume them from the same module.
  */
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   Icon,
   faChevronDown,
@@ -486,6 +486,9 @@ interface QueryResultsBodyProps {
   /** Optional missing-document warning (inline only — popout doesn't
    *  surface this currently). */
   missingDocuments?: string[]
+  /** Scroll to this document's results (opening its group) and flash its
+   *  header: the Results Map asked for it. A new `seq` asks again. */
+  reveal?: { guid: string; seq: number } | null
 }
 
 export function QueryResultsBody({
@@ -503,7 +506,8 @@ export function QueryResultsBody({
   pdfFilePathForGuid,
   pdfPageOffsetsForGuid,
   surveyForGuid,
-  missingDocuments
+  missingDocuments,
+  reveal
 }: QueryResultsBodyProps) {
   const { t } = useTranslation()
   const groups = useMemo(() => groupByDocument(results), [results])
@@ -519,6 +523,40 @@ export function QueryResultsBody({
     return () => clearTimeout(timer)
   }, [results, shownCount])
   let budget = shownCount
+
+  // Bring a document's results into view. Its group may not be drawn yet
+  // (results come a batch at a time), so look for it each frame, a while.
+  const scope = useId()
+  const revealLatest = useRef({ collapsedGroups, toggleGroup })
+  revealLatest.current = { collapsedGroups, toggleGroup }
+  useEffect(() => {
+    if (!reveal) return
+    const { collapsedGroups: collapsed, toggleGroup: toggle } = revealLatest.current
+    if (collapsed.has(reveal.guid)) toggle(reveal.guid)
+    let frame = 0
+    let tries = 0
+    const look = (): void => {
+      const el = document.querySelector<HTMLElement>(`[data-results-body="${CSS.escape(scope)}"][data-result-group="${CSS.escape(reveal.guid)}"]`)
+      if (el) {
+        // Scroll the list itself, at once: scrollIntoView also shifts the
+        // panes around it, and a smooth scroll is dropped in a window
+        // that's behind another (the map's) as it starts.
+        let list = el.parentElement
+        while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement
+        if (list) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top
+        const head = el.querySelector<HTMLElement>('.query-results-group-header')
+        if (head) {
+          head.classList.remove('query-results-group-flash')
+          void head.offsetWidth
+          head.classList.add('query-results-group-flash')
+        }
+        return
+      }
+      if (++tries < 120) frame = requestAnimationFrame(look)
+    }
+    frame = requestAnimationFrame(look)
+    return () => cancelAnimationFrame(frame)
+  }, [reveal, scope])
   // What each listed result is given stays the same from batch to batch.
   const latest = useRef({ toggleExpand, onOpenResult })
   latest.current = { toggleExpand, onOpenResult }
@@ -573,7 +611,7 @@ export function QueryResultsBody({
         const drawn = isCollapsed ? group.results : group.results.slice(0, budget)
         if (!isCollapsed) budget -= drawn.length
         return (
-          <div key={group.sourceGuid}>
+          <div key={group.sourceGuid} data-results-body={scope} data-result-group={group.sourceGuid}>
             <div
               className="query-results-group-header"
               style={{

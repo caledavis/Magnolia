@@ -2195,7 +2195,6 @@
     "region": "Alue",
     "point": "Piste",
     "mapLabel": "Kartta: aseta sijainti klikkaamalla",
-    "clickHint": "Aseta sijainti klikkaamalla karttaa, tai valitse kokonainen alue hakemalla paikkaa.",
     "lookingUp": "Haetaan osoitetta…",
     "removeLocation": "Poista sijainti",
     "noLocation": "Ei sijaintia",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} tulosta, joilla on sijainti",
       "without_one": "{{count}} tulos ilman sijaintia",
       "without_other": "{{count}} tulosta ilman sijaintia",
-      "mapLabel": "Kartta siitä, mistä tulosten dokumentit ovat peräisin"
+      "mapLabel": "Kartta siitä, mistä tulosten dokumentit ovat peräisin",
+      "showResults": "Näytä tämän asiakirjan tulokset Hakutuloksissa"
     }
   }
 }

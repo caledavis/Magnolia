@@ -4,6 +4,7 @@
  * documents' locations, and sent to the map window whenever either changes.
  */
 import type { GeoLocation, QueryResult } from '../../models/types'
+import { bboxOf, polygonsOf } from '../../utils/geo'
 
 /** One dot: the documents found at one location. */
 export interface ResultsMapPlace {
@@ -11,6 +12,9 @@ export interface ResultsMapPlace {
   lon: number
   /** The location's name (the first document's, when several share it). */
   name: string
+  /** A region's bounds [west, south, east, north] (the first document's,
+   *  when several share the dot): clicking the dot zooms to them. */
+  bbox?: [number, number, number, number]
   documents: { guid: string; name: string }[]
 }
 
@@ -48,7 +52,10 @@ export function buildResultsMapData(
     const key = `${loc.lat.toFixed(5)},${loc.lon.toFixed(5)}`
     const place = places.get(key)
     if (place) place.documents.push({ guid: src.guid, name: src.name })
-    else places.set(key, { lat: loc.lat, lon: loc.lon, name: loc.name, documents: [{ guid: src.guid, name: src.name }] })
+    else {
+      const bbox = loc.kind !== 'region' ? undefined : polygonsOf(loc).length > 0 ? bboxOf(loc) : loc.bbox
+      places.set(key, { lat: loc.lat, lon: loc.lon, name: loc.name, ...(bbox ? { bbox } : {}), documents: [{ guid: src.guid, name: src.name }] })
+    }
   }
   return { theme, queryName, withLocation, withoutLocation, places: [...places.values()] }
 }

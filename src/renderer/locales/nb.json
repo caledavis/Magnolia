@@ -2195,7 +2195,6 @@
     "region": "Region",
     "point": "Punkt",
     "mapLabel": "Kart: klikk for å plassere stedet",
-    "clickHint": "Klikk på kartet for å plassere stedet der, eller søk etter et sted for å velge en hel region.",
     "lookingUp": "Slår opp adressen …",
     "removeLocation": "Fjern sted",
     "noLocation": "Uten sted",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} resultater med sted",
       "without_one": "{{count}} resultat uten sted",
       "without_other": "{{count}} resultater uten sted",
-      "mapLabel": "Kart over hvor dokumentene i resultatene kommer fra"
+      "mapLabel": "Kart over hvor dokumentene i resultatene kommer fra",
+      "showResults": "Vis dette dokumentets resultater i Spørringsresultater"
     }
   }
 }

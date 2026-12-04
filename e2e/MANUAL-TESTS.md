@@ -129,7 +129,11 @@ since its last change.
     with a dot for each place (the shared one counted). Zoom out until the
     dots merge, then click the merged dot: the map zooms in and they part.
     Run another query: the map follows it. Pop Query Results out and press
-    `Show Map` there: the same window comes forward. Then drag the saved
+    `Show Map` there: the same window comes forward. Click a dot, then a
+    document's name in its popup: the Query Results window comes to the
+    front, scrolled to that document's results, its header flashing. Pop
+    Query Results back in and do the same: the main window comes forward
+    with the pane scrolled to them. Then drag the saved
     query into a report and tick `Include Map`: the preview and the
     exported PDF show the map under the query's results.
 

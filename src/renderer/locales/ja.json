@@ -2106,7 +2106,6 @@
     "region": "地域",
     "point": "地点",
     "mapLabel": "地図：クリックして場所を置く",
-    "clickHint": "地図をクリックしてそこに場所を置くか、場所を検索して地域全体を選びます。",
     "lookingUp": "住所を調べています…",
     "removeLocation": "場所を削除",
     "noLocation": "場所なし",
@@ -2130,7 +2129,8 @@
       "title": "結果の地図",
       "with_other": "場所のある結果：{{count}} 件",
       "without_other": "場所のない結果：{{count}} 件",
-      "mapLabel": "結果のドキュメントの場所を示す地図"
+      "mapLabel": "結果のドキュメントの場所を示す地図",
+      "showResults": "この文書の結果をクエリの結果に表示"
     }
   }
 }

@@ -129,6 +129,12 @@ export interface QueryResultsMessages {
   'edit-saved-query': [query: { guid: string }]
 }
 
+/** The Results Map window → the main window. */
+export interface ResultsMapMessages {
+  /** Show the document's results in Query Results (pane or window). */
+  'show-document': [sourceGuid: string]
+}
+
 /** The popped-out Inter-coder Agreement results → the tool. */
 export interface IntercoderResultsMessages {
   view: [view: ResultsView]

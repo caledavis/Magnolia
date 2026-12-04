@@ -285,6 +285,25 @@ function pageMetrics(): { h: number; w: number } {
   return { h: Math.round((hIn - 0.95 * 2) * 96), w: Math.round((wIn - 0.5 * 2) * 96) }
 }
 
+/** As the PDF's export script does (buildExportScript): a table still too
+ *  wide for the page is scaled down to fit, so the preview shows it as the
+ *  PDF will. */
+export function fitWideTables(root: ParentNode): void {
+  for (const wrap of root.querySelectorAll<HTMLElement>('.report-wide')) {
+    const table = wrap.querySelector('table')
+    if (!table) continue
+    const avail = wrap.clientWidth
+    const w = table.scrollWidth
+    if (avail > 0 && w > avail) {
+      const scale = avail / w
+      table.style.transformOrigin = 'top left'
+      table.style.transform = `scale(${scale})`
+      wrap.style.height = `${Math.ceil(table.scrollHeight * scale)}px`
+      wrap.style.overflow = 'hidden'
+    }
+  }
+}
+
 /** Runs in the export window before printToPDF: (1) scales over-wide
  *  analysis tables to fit, then (2) estimates each TOC target's page —
  *  Chromium printToPDF has no target-counter — and writes the numbers in.

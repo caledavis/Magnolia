@@ -3,7 +3,7 @@
  * from Query Results in the pane or popped out), and keeping it up to date
  * with where the current results' documents come from.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { create } from 'zustand'
 import { t } from '../i18n'
 import { useQueryStore } from '../stores/query-store'
@@ -34,6 +34,32 @@ export const useResultsMapStore = create<{ open: boolean; show: () => void; clos
   },
   closed: () => set({ open: false })
 }))
+
+/** A document whose results the Query Results pane should scroll to (the
+ *  Results Map's document names). `seq` counts asks, so the same document
+ *  asked for again scrolls again. */
+export const useQueryResultsReveal = create<{ target: { guid: string; seq: number } | null; reveal: (guid: string) => void }>((set, get) => ({
+  target: null,
+  reveal: (guid) => set({ target: { guid, seq: (get().target?.seq ?? 0) + 1 } })
+}))
+
+/** Act on the Results Map: a document's name clicked shows its results in
+ *  Query Results, popped out (that window comes to the front) or in the
+ *  pane (opened if closed, the main window to the front). */
+export function useResultsMapMessages(poppedOut: boolean, openPane: () => void): void {
+  const latest = useRef({ poppedOut, openPane })
+  latest.current = { poppedOut, openPane }
+  useEffect(() => window.api.onResultsMapAction(({ action, payload }) => {
+    if (action !== 'show-document') return
+    if (latest.current.poppedOut) {
+      window.api.revealInQueryResultsWindow(payload)
+    } else {
+      latest.current.openPane()
+      window.api.focusMainWindow()
+      useQueryResultsReveal.getState().reveal(payload)
+    }
+  }), [])
+}
 
 /** While the Results Map is open, send it the results' places whenever the
  *  query, its results, or the documents (and their locations) change. */

@@ -1905,7 +1905,6 @@
     "geo.region": "Region",
     "geo.point": "Point",
     "geo.mapLabel": "Map: click to place the location",
-    "geo.clickHint": "Click the map to put the location there, or search for a place to choose a whole region.",
     "geo.lookingUp": "Looking up the address…",
     "geo.removeLocation": "Remove Location",
     "geo.noLocation": "No location",
@@ -1928,6 +1927,7 @@
     "geo.resultsMap.with_other": "{{count}} results with a location",
     "geo.resultsMap.without_one": "{{count}} result without a location",
     "geo.resultsMap.without_other": "{{count}} results without a location",
-    "geo.resultsMap.mapLabel": "Map of where the documents in the results come from"
+    "geo.resultsMap.mapLabel": "Map of where the documents in the results come from",
+    "geo.resultsMap.showResults": "Show this document’s results in Query Results"
   }
 }

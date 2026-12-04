@@ -2451,3 +2451,33 @@ textarea {
   font-weight: 600;
   margin-bottom: 4px;
 }
+/* A document's name: shows its results in Query Results. A plain link,
+   not a button (the popup's own selector outranks button:hover's fill). */
+.results-map-popup .results-map-popup-doc {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: none;
+}
+.results-map-popup .results-map-popup-doc:hover,
+.results-map-popup .results-map-popup-doc:focus-visible {
+  background: none;
+  text-decoration: underline;
+}
+.results-map-popup .results-map-popup-doc:active {
+  opacity: 0.7;
+}
+/* A document group the Results Map asked to show, flashed so it's found. */
+.query-results-group-flash {
+  animation: query-pulse 1.4s ease-out;
+}

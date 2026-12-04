@@ -16,7 +16,7 @@ import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
-import { useResultsMapStore } from '../../app/results-map'
+import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
 
 interface Props {
   onSaveQuery?: () => void
@@ -87,6 +87,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // A document the Results Map asked to show.
+  const reveal = useQueryResultsReveal((s) => s.target)
   const [codeAllMenu, setCodeAllMenu] = useState<null | 'context' | 'drop-zone'>(null)
   const [dropOver, setDropOver] = useState(false)
   const codeAllRef = useRef<HTMLDivElement>(null)
@@ -499,6 +501,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               rows that are about to be replaced. */}
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
             <QueryResultsBody
+              reveal={reveal}
               results={results}
               isActive={isActive}
               expandedKeys={expandedKeys}

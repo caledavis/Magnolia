@@ -3,14 +3,55 @@
  * current query's results come from, with how many documents share a dot
  * beside it (when more than one). The main window sends the places
  * (ResultsMapData) and sends them again whenever the query or the
- * documents' locations change. Click a dot to see its documents.
+ * documents' locations change. Click a dot to zoom in to it and see its
+ * place and documents; click a document to see its results in Query
+ * Results.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { t as translate } from '../../i18n'
 import type { Map as MlMap, GeoJSONSource, Popup } from 'maplibre-gl'
 import type { ResultsMapData } from './results-map-data'
 import { isDarkTheme, loadMapLibre, mapStyle } from './map-style'
 import { addPlaces, fitPlaces, placesGeoJson } from './results-map-layers'
+
+/** Bring `center` to the middle of the map at `zoom`, panning and zooming
+ *  as one: each frame the spot is as much nearer the middle as the zoom is
+ *  nearer its end. (easeTo's zoom outruns its pan, and flyTo's pan
+ *  outruns its zoom: either looks like one, then the other.) Touching the
+ *  map stops it. */
+function zoomTo(map: MlMap, center: [number, number], zoom: number): void {
+  stopZoom?.()
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const z0 = map.getZoom()
+  const canvas = map.getCanvas()
+  const p = map.project(center)
+  const v0 = [p.x - canvas.clientWidth / 2, p.y - canvas.clientHeight / 2]
+  if (reduced) { map.jumpTo({ center, zoom }); return }
+  const start = performance.now()
+  const DURATION = 700
+  let frame = 0
+  const stop = (): void => {
+    cancelAnimationFrame(frame)
+    canvas.removeEventListener('pointerdown', stop)
+    canvas.removeEventListener('wheel', stop)
+    if (stopZoom === stop) stopZoom = null
+  }
+  const step = (now: number): void => {
+    const t = Math.min(1, (now - start) / DURATION)
+    // Ease in and out.
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+    // `offset` puts the spot that far from the middle.
+    map.easeTo({ center, zoom: z0 + (zoom - z0) * e, offset: [v0[0] * (1 - e), v0[1] * (1 - e)], duration: 0 })
+    if (t < 1) frame = requestAnimationFrame(step)
+    else stop()
+  }
+  canvas.addEventListener('pointerdown', stop)
+  canvas.addEventListener('wheel', stop, { passive: true })
+  stopZoom = stop
+  frame = requestAnimationFrame(step)
+}
+let stopZoom: (() => void) | null = null
 
 export function ResultsMapWindow() {
   const { t } = useTranslation()
@@ -78,6 +119,18 @@ export function ResultsMapWindow() {
         const i = f?.properties?.i as number | undefined
         const place = i === undefined ? undefined : dataRef.current?.places[i]
         if (!place) return
+        // In to the dot, which ends in the middle: a point close up, a
+        // region as close as shows all of it (never out from where the
+        // view already is: then it's only brought to the middle). Not the
+        // middle of a region's bounds: a country's take in far islands.
+        let zoom = Math.max(map.getZoom(), 13)
+        if (place.bbox) {
+          const [w, s, e2, n] = place.bbox
+          const cam = map.cameraForBounds([[w, s], [e2, n]], { padding: 60, maxZoom: 14 })
+          zoom = Math.max(map.getZoom(), cam?.zoom ?? 0)
+        }
+        const to = { center: [place.lon, place.lat] as [number, number], zoom }
+        zoomTo(map, to.center, to.zoom)
         popup.current?.remove()
         const el = document.createElement('div')
         el.className = 'results-map-popup'
@@ -85,12 +138,17 @@ export function ResultsMapWindow() {
         title.className = 'results-map-popup-place'
         title.textContent = place.name
         el.appendChild(title)
+        // Each document's name shows its results in Query Results.
         for (const d of place.documents) {
-          const row = document.createElement('div')
-          row.textContent = d.name
-          el.appendChild(row)
+          const link = document.createElement('button')
+          link.type = 'button'
+          link.className = 'results-map-popup-doc'
+          link.textContent = d.name
+          link.title = translate('geo.resultsMap.showResults')
+          link.addEventListener('click', () => window.api.sendResultsMapAction('show-document', d.guid))
+          el.appendChild(link)
         }
-        popup.current = new ml.Popup({ closeButton: true, maxWidth: '320px' }).setLngLat([place.lon, place.lat]).setDOMContent(el).addTo(map)
+        popup.current = new ml.Popup({ closeButton: true, maxWidth: '320px', focusAfterOpen: false }).setLngLat([place.lon, place.lat]).setDOMContent(el).addTo(map)
       })
       map.on('mouseenter', 'places', () => { map.getCanvas().style.cursor = 'pointer' })
       map.on('mouseleave', 'places', () => { map.getCanvas().style.cursor = '' })

@@ -33,6 +33,14 @@ describe('the Results Map', () => {
     expect(data.places.find((p) => p.name === 'Sydney')!.documents).toHaveLength(1)
   })
 
+  it('gives a region its bounds, so clicking its dot zooms to it', () => {
+    const outlined: GeoLocation = { ...brisbane, outline: { type: 'Polygon', coordinates: [[[152.6, -27.8], [153.4, -27.8], [153.4, -27.0], [152.6, -27.0], [152.6, -27.8]]] } }
+    const data = buildResultsMapData([result('a'), result('c')], [{ guid: 'a', name: 'Mia', location: outlined }, sources[2]], 'Query')
+    expect(data.places.find((p) => p.name === 'Brisbane')!.bbox).toEqual([152.6, -27.8, 153.4, -27.0])
+    // A point has none: it's zoomed to close up.
+    expect(data.places.find((p) => p.name === 'Sydney')!.bbox).toBeUndefined()
+  })
+
   it('shows nothing without results', () => {
     const data = buildResultsMapData([], sources, 'Query')
     expect(data).toMatchObject({ withLocation: 0, withoutLocation: 0, places: [] })

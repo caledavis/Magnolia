@@ -671,6 +671,8 @@ const api: MagnoliaAPI = {
   getResultsMapData: () => invoke('get_window_data'),
   onResultsMapData: (callback) => on('results-map-init-data', callback),
   onResultsMapClosed: (callback) => on('results-map-window-closed', () => callback()),
+  sendResultsMapAction: (action, ...args) => toMain('results-map-action', { action, payload: args[0] }),
+  onResultsMapAction: (callback) => on('results-map-action', callback),
 
   // Query results window (pop-out)
   openQueryResultsWindow: (data) => void invoke('open_child_window', { kind: 'query-results', data }),
@@ -680,6 +682,11 @@ const api: MagnoliaAPI = {
   onQueryResultsData: (callback) => on('query-results-init-data', callback),
   sendQueryResultsAction: (action, ...args) => toMain('query-results-action', { action, payload: args[0] }),
   onQueryResultsAction: (callback) => on('query-results-action', callback),
+  revealInQueryResultsWindow: (sourceGuid) => void emitTo('query-results', 'query-results-reveal', sourceGuid),
+  onQueryResultsReveal: (callback) => on('query-results-reveal', (guid: string) => {
+    void current.setFocus()
+    callback(guid)
+  }),
   jumpToQueryResult: (target) => {
     toMain('query-results-jump', target)
     void invoke('focus_main_window')

@@ -2195,7 +2195,6 @@
     "region": "Bölge",
     "point": "Nokta",
     "mapLabel": "Harita: konumu yerleştirmek için tıklayın",
-    "clickHint": "Konumu oraya yerleştirmek için haritaya tıklayın ya da bütün bir bölgeyi seçmek için bir yer arayın.",
     "lookingUp": "Adres aranıyor…",
     "removeLocation": "Konumu kaldır",
     "noLocation": "Konum yok",
@@ -2221,7 +2220,8 @@
       "with_other": "Konumu olan {{count}} sonuç",
       "without_one": "Konumu olmayan {{count}} sonuç",
       "without_other": "Konumu olmayan {{count}} sonuç",
-      "mapLabel": "Sonuçlardaki belgelerin nereden geldiğini gösteren harita"
+      "mapLabel": "Sonuçlardaki belgelerin nereden geldiğini gösteren harita",
+      "showResults": "Bu belgenin sonuçlarını Sorgu sonuçları'nda göster"
     }
   }
 }

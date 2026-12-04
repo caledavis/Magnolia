@@ -2106,7 +2106,6 @@
     "region": "区域",
     "point": "点",
     "mapLabel": "地图：点按以放置位置",
-    "clickHint": "点按地图将位置放在该处，或搜索地点以选择整个区域。",
     "lookingUp": "正在查找地址…",
     "removeLocation": "移除位置",
     "noLocation": "无位置",
@@ -2130,7 +2129,8 @@
       "title": "结果地图",
       "with_other": "有位置的结果：{{count}} 个",
       "without_other": "无位置的结果：{{count}} 个",
-      "mapLabel": "结果中文档来源地的地图"
+      "mapLabel": "结果中文档来源地的地图",
+      "showResults": "在查询结果中显示此文档的结果"
     }
   }
 }

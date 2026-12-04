@@ -12,7 +12,8 @@ import type {
   MemoUpdate,
   PayloadMessage,
   WindowSender,
-  QueryResultsMessages
+  QueryResultsMessages,
+  ResultsMapMessages
 } from './window-messages'
 /** Magnolia-specific document folder. The REFI-QDA standard has no
  *  folder concept — these are persisted in a `magnolia-folders.json`
@@ -40,6 +41,9 @@ export interface OpenedProject extends Project {
   /** What the file holds that Magnolia can't keep, by kind (from another
    *  program, usually): shown by NotKeptAlert. */
   notKept?: Partial<Record<NotKeptKind, number>>
+  /** By kind, the names of what those things are in or on (a variable, a
+   *  memo, a document…), at most eight each, so they can be found. */
+  notKeptNames?: Partial<Record<NotKeptKind, string[]>>
 }
 
 /** Kinds of things in a project file Magnolia can't keep (magnolia-core
@@ -890,6 +894,8 @@ export interface MagnoliaAPI {
   getResultsMapData: () => Promise<ResultsMapData | null>
   onResultsMapData: (callback: (data: ResultsMapData) => void) => () => void
   onResultsMapClosed: (callback: () => void) => () => void
+  sendResultsMapAction: <A extends keyof ResultsMapMessages>(action: A, ...args: ResultsMapMessages[A]) => void
+  onResultsMapAction: (callback: (message: PayloadMessage<ResultsMapMessages>) => void) => () => void
   // Query results window (pop-out)
   openQueryResultsWindow: (data: QueryResultsInitData) => void
   /** Whether Query Results was popped out when the main window last closed. */
@@ -899,6 +905,10 @@ export interface MagnoliaAPI {
   onQueryResultsData: (callback: (data: QueryResultsInitData) => void) => () => void
   sendQueryResultsAction: <A extends keyof QueryResultsMessages>(action: A, ...args: QueryResultsMessages[A]) => void
   onQueryResultsAction: (callback: (message: PayloadMessage<QueryResultsMessages>) => void) => () => void
+  /** Main → the popped-out Query Results: scroll to a document's results
+   *  (and come to the front). */
+  revealInQueryResultsWindow: (sourceGuid: string) => void
+  onQueryResultsReveal: (callback: (sourceGuid: string) => void) => () => void
   jumpToQueryResult: (target: {
     sourceGuid: string
     startPosition: number

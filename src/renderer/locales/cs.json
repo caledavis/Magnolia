@@ -2373,7 +2373,6 @@
     "region": "Oblast",
     "point": "Bod",
     "mapLabel": "Mapa: klepnutím umístíte polohu",
-    "clickHint": "Klepnutím do mapy tam umístíte polohu, nebo vyhledejte místo a vyberte celou oblast.",
     "lookingUp": "Vyhledávání adresy…",
     "removeLocation": "Odebrat polohu",
     "noLocation": "Bez polohy",
@@ -2403,7 +2402,8 @@
       "without_few": "{{count}} výsledky bez polohy",
       "without_many": "{{count}} výsledku bez polohy",
       "without_other": "{{count}} výsledků bez polohy",
-      "mapLabel": "Mapa, odkud pocházejí dokumenty ve výsledcích"
+      "mapLabel": "Mapa, odkud pocházejí dokumenty ve výsledcích",
+      "showResults": "Zobrazit výsledky tohoto dokumentu ve Výsledcích dotazu"
     }
   }
 }

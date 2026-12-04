@@ -61,7 +61,11 @@ export const REPORT_TABLE_CSS = `
   table.report-table { width: auto; border-collapse: collapse; font-size: 10px; margin: 2px 0 6px 0; }
   table.report-table th, table.report-table td { border: 1px solid #ddd; padding: 3px 6px; text-align: center; white-space: nowrap; }
   table.report-table th.rowhead, table.report-table td.rowhead { text-align: start; font-weight: 600; }
-  table.report-table th { background: #f3f4f6; color: #555; font-size: 9px; font-weight: 600; }
+  table.report-table th { background: #f3f4f6; color: #555; font-size: 9px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+  /* Many columns (a column per document, say): their names read bottom to
+     top, as in the grids, so the columns stay narrow enough for the page. */
+  table.report-table th.vcol { vertical-align: bottom; padding: 6px 3px 5px; min-width: 24px; }
+  table.report-table th.vcol .vlabel { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-align: start; margin: 0 auto; }
   table.report-table td.zero { color: #bbb; }
   table.report-table tr.total td { border-top: 2px solid #aab4c0; font-weight: 700; background: #eef1f5; }
   .report-note { font-size: 10px; color: #555; margin: 2px 0 4px 0; }
@@ -78,15 +82,17 @@ export const REPORT_TABLE_CSS = `
   table.report-grid th.col { width: 30px; min-width: 30px; max-width: 30px; vertical-align: bottom; padding: 6px 0 5px; background: #f4f6f8; }
   /* Vertical headers (read bottom-to-top) keep long document / respondent
      names from overflowing the way the on-screen diagonal labels would in
-     a fixed-width PDF page. */
-  table.report-grid th.col .vlabel { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 9px; color: #586271; margin: 0 auto; max-height: 130px; }
+     a fixed-width PDF page. Shown whole, on one line: the header row is as
+     tall as the longest name. (Rotated text that wraps throws out the
+     table's column widths.) */
+  table.report-grid th.col .vlabel { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-align: start; font-size: 9px; color: #586271; margin: 0 auto; }
   table.report-grid th.col.sub { background: #e6ebf1; }
   table.report-grid th.col.sub .vlabel { font-style: italic; font-weight: 700; color: #3a4a60; }
   table.report-grid th.col.band { background: #eef2f6; }
   table.report-grid th.col.totalhead { background: #e9edf2; }
   table.report-grid th.col.totalhead .vlabel { font-weight: 700; color: #2a3340; }
   table.report-grid th.band-label { text-align: center; font-size: 9px; font-weight: 700; color: #3a4a60; background: #eef2f6; padding: 3px 4px; white-space: nowrap; overflow: hidden; }
-  table.report-grid td.rowname { text-align: start; font-weight: 600; padding: 4px 8px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #222; }
+  table.report-grid td.rowname { text-align: start; font-weight: 600; padding: 4px 8px; max-width: 220px; white-space: normal; overflow-wrap: anywhere; color: #222; }
   table.report-grid td.cell { width: 30px; height: 26px; padding: 0; text-align: center; color: #333; }
   table.report-grid td.cell.sub { background: #eef1f6; font-weight: 700; }
   table.report-grid td.cell.band { background: #f6f8fb; }
@@ -115,10 +121,6 @@ function pctOf(value: number, total: number): string {
   return formatPercent((value / total) * 100)
 }
 
-function trunc(s: string, n: number): string {
-  return s.length > n ? s.slice(0, n - 1) + '…' : s
-}
-
 /** A sized colour box for a "Visual" cell, replicating the on-screen
  *  grid: box size and shade scaled by the value's share of the
  *  (non-subtotal) max; empty cells get a tiny grey square. */
@@ -127,6 +129,15 @@ function visualBox(v: number, maxVal: number): string {
   const size = v > 0 ? 5 + ratio * 15 : 3
   const color = v > 0 ? visualBoxHex(ratio) : '#e9eef5'
   return `<div style="width:${size}px;height:${size}px;background:${color};border-radius:2px"></div>`
+}
+
+/** More data columns than this, and their headers read bottom to top. */
+const VERTICAL_HEADERS_FROM = 5
+
+/** A column header for a table of `count` data columns: across when
+ *  there are few, bottom to top when there are many. */
+function colHead(label: string, count: number): string {
+  return count >= VERTICAL_HEADERS_FROM ? `<th class="vcol"><div class="vlabel">${escHtml(label)}</div></th>` : `<th>${escHtml(label)}</th>`
 }
 
 /** Wrap a table; flag wide ones so the export CSS can rotate/scale them
@@ -196,7 +207,7 @@ function renderGridTableHtml(
   // Rotated column header row.
   const headCells = visIdx
     .map((j) => {
-      const th = `<th class="col${colCls(j)}"><div class="vlabel">${escHtml(trunc(columns[j].label, 26))}</div></th>`
+      const th = `<th class="col${colCls(j)}"><div class="vlabel">${escHtml(columns[j].label)}</div></th>`
       const pctTh = columns[j].isSubtotal ? `<th class="col sub"><div class="vlabel">%</div></th>` : ''
       return th + pctTh
     })
@@ -346,7 +357,7 @@ function codeFrequenciesHtml(config: any, _options: AnalysisItemOptions): string
   )
   const depths = codeRowDepths(codeGuids, codeMap)
   // A column of several documents shows their average, and says so.
-  const thead = `<tr><th class="rowhead">${escHtml(t('analysis.code'))}</th>${columns.map((c) => `<th>${escHtml(isAverageColumn(c) ? t('codeFreq.averageLabel', { label: c.label }) : c.label)}</th>`).join('')}</tr>`
+  const thead = `<tr><th class="rowhead">${escHtml(t('analysis.code'))}</th>${columns.map((c) => colHead(isAverageColumn(c) ? t('codeFreq.averageLabel', { label: c.label }) : c.label, columns.length)).join('')}</tr>`
   const body = codeGuids
     .map((cg, i) => {
       const cells = columns
@@ -389,7 +400,7 @@ function codeCoOccurrencesHtml(config: any, options: AnalysisItemOptions): strin
   const rowDepths = codeRowDepths(rowCodeGuids, codeMap)
   const colHead = totalsOnly
     ? ''
-    : colCodeGuids.map((g) => `<th class="col"><div class="vlabel">${escHtml(trunc(codeMap.get(g)?.name ?? t('analysis.code'), 26))}</div></th>`).join('')
+    : colCodeGuids.map((g) => `<th class="col"><div class="vlabel">${escHtml(codeMap.get(g)?.name ?? t('analysis.code'))}</div></th>`).join('')
   const headerRow = `<tr><th class="corner"></th>${colHead}<th class="col totalhead"><div class="vlabel">${escHtml(t('analysis.total'))}</div></th><th class="col totalhead"><div class="vlabel">${escHtml(t('analysis.pctOfTotal'))}</div></th></tr>`
 
   const body = rowCodeGuids
@@ -655,7 +666,7 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
   const single = series.length === 1
   const thead = single
     ? `<tr><th class="rowhead">${escHtml(t('words.word'))}</th><th>${escHtml(t('words.frequency'))}</th></tr>`
-    : `<tr><th class="rowhead">${escHtml(t('words.word'))}</th>${series.map((s) => `<th>${escHtml(s.label)}</th>`).join('')}<th>${escHtml(t('analysis.total'))}</th></tr>`
+    : `<tr><th class="rowhead">${escHtml(t('words.word'))}</th>${series.map((s) => colHead(s.label, series.length + 1)).join('')}${colHead(t('analysis.total'), series.length + 1)}</tr>`
   const body = ranked
     .map(([w, tot]) => {
       if (single) return `<tr><td class="rowhead">${escHtml(w)}</td><td>${formatNumber(tot)}</td></tr>`

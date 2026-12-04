@@ -2373,7 +2373,6 @@
     "region": "Regionas",
     "point": "Taškas",
     "mapLabel": "Žemėlapis: spustelėkite, kad nustatytumėte vietą",
-    "clickHint": "Spustelėkite žemėlapį, kad ten nustatytumėte vietą, arba ieškokite vietos, kad pasirinktumėte visą regioną.",
     "lookingUp": "Ieškoma adreso…",
     "removeLocation": "Pašalinti vietą",
     "noLocation": "Vieta nenurodyta",
@@ -2403,7 +2402,8 @@
       "without_few": "{{count}} rezultatai be vietos",
       "without_many": "{{count}} rezultato be vietos",
       "without_other": "{{count}} rezultatų be vietos",
-      "mapLabel": "Žemėlapis, iš kur kilę rezultatų dokumentai"
+      "mapLabel": "Žemėlapis, iš kur kilę rezultatų dokumentai",
+      "showResults": "Rodyti šio dokumento rezultatus Užklausos rezultatuose"
     }
   }
 }

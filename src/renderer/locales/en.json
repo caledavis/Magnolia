@@ -2195,7 +2195,6 @@
     "region": "Region",
     "point": "Point",
     "mapLabel": "Map: click to place the location",
-    "clickHint": "Click the map to put the location there, or search for a place to choose a whole region.",
     "lookingUp": "Looking up the address…",
     "removeLocation": "Remove Location",
     "noLocation": "No location",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} results with a location",
       "without_one": "{{count}} result without a location",
       "without_other": "{{count}} results without a location",
-      "mapLabel": "Map of where the documents in the results come from"
+      "mapLabel": "Map of where the documents in the results come from",
+      "showResults": "Show this document’s results in Query Results"
     }
   }
 }

@@ -2195,7 +2195,6 @@
     "region": "Regio",
     "point": "Punt",
     "mapLabel": "Kaart: klik om de locatie te plaatsen",
-    "clickHint": "Klik op de kaart om de locatie daar te zetten, of zoek een plaats om een hele regio te kiezen.",
     "lookingUp": "Adres opzoeken…",
     "removeLocation": "Locatie verwijderen",
     "noLocation": "Geen locatie",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} resultaten met locatie",
       "without_one": "{{count}} resultaat zonder locatie",
       "without_other": "{{count}} resultaten zonder locatie",
-      "mapLabel": "Kaart van waar de documenten in de resultaten vandaan komen"
+      "mapLabel": "Kaart van waar de documenten in de resultaten vandaan komen",
+      "showResults": "De resultaten van dit document tonen in Queryresultaten"
     }
   }
 }

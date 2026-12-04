@@ -2284,7 +2284,6 @@
     "region": "Regione",
     "point": "Punto",
     "mapLabel": "Mappa: fai clic per collocare la posizione",
-    "clickHint": "Fai clic sulla mappa per mettere lì la posizione, oppure cerca un luogo per scegliere un’intera regione.",
     "lookingUp": "Ricerca dell’indirizzo…",
     "removeLocation": "Rimuovi posizione",
     "noLocation": "Nessuna posizione",
@@ -2312,7 +2311,8 @@
       "without_one": "{{count}} risultato senza posizione",
       "without_many": "{{count}} risultati senza posizione",
       "without_other": "{{count}} risultati senza posizione",
-      "mapLabel": "Mappa della provenienza dei documenti dei risultati"
+      "mapLabel": "Mappa della provenienza dei documenti dei risultati",
+      "showResults": "Mostra i risultati di questo documento in Risultati della query"
     }
   }
 }

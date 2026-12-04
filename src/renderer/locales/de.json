@@ -2195,7 +2195,6 @@
     "region": "Region",
     "point": "Punkt",
     "mapLabel": "Karte: klicken, um den Ort zu setzen",
-    "clickHint": "Klicken Sie auf die Karte, um den Ort dort zu setzen, oder suchen Sie einen Ort, um eine ganze Region zu wählen.",
     "lookingUp": "Adresse wird ermittelt…",
     "removeLocation": "Ort entfernen",
     "noLocation": "Kein Ort",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} Ergebnisse mit Ort",
       "without_one": "{{count}} Ergebnis ohne Ort",
       "without_other": "{{count}} Ergebnisse ohne Ort",
-      "mapLabel": "Karte: woher die Dokumente in den Ergebnissen stammen"
+      "mapLabel": "Karte: woher die Dokumente in den Ergebnissen stammen",
+      "showResults": "Ergebnisse dieses Dokuments in den Abfrageergebnissen zeigen"
     }
   }
 }

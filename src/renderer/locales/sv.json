@@ -2195,7 +2195,6 @@
     "region": "Region",
     "point": "Punkt",
     "mapLabel": "Karta: klicka för att placera platsen",
-    "clickHint": "Klicka på kartan för att placera platsen där, eller sök efter en plats för att välja en hel region.",
     "lookingUp": "Slår upp adressen…",
     "removeLocation": "Ta bort plats",
     "noLocation": "Ingen plats",
@@ -2221,7 +2220,8 @@
       "with_other": "{{count}} resultat med plats",
       "without_one": "{{count}} resultat utan plats",
       "without_other": "{{count}} resultat utan plats",
-      "mapLabel": "Karta över var dokumenten i resultaten kommer ifrån"
+      "mapLabel": "Karta över var dokumenten i resultaten kommer ifrån",
+      "showResults": "Visa dokumentets resultat i Sökresultat"
     }
   }
 }

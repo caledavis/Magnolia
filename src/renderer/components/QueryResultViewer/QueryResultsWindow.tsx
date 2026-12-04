@@ -24,6 +24,9 @@ export function QueryResultsWindow() {
   const [data, setData] = useState<QueryResultsInitData | null>(null)
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // A document the Results Map asked to show (through the main window).
+  const [reveal, setReveal] = useState<{ guid: string; seq: number } | null>(null)
+  useEffect(() => window.api.onQueryResultsReveal((guid) => setReveal((r) => ({ guid, seq: (r?.seq ?? 0) + 1 }))), [])
 
   useEffect(() => {
     void window.api.getQueryResultsData().then((initData) => {
@@ -562,6 +565,7 @@ export function QueryResultsWindow() {
             <QueryLoadingBar active={!!data.isLoading} />
             <div className="panel-content" aria-busy={!!data.isLoading} style={data.isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
               <QueryResultsBody
+                reveal={reveal}
                 results={data.results}
                 isActive={data.isActive}
                 expandedKeys={expandedKeys}

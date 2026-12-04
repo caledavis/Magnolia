@@ -66,7 +66,6 @@ export function EditLocationDialog({
 
         <div style={{ marginTop: 8 }}>
           <GeoMap location={draft} onPick={pick} height={320} label={t('geo.mapLabel')} />
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{t('geo.clickHint')}</div>
         </div>
 
         <div

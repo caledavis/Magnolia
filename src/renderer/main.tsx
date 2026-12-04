@@ -17,8 +17,8 @@ installErrorLog()
 // For the screenshot scripts (working_materials/screenshots): the stores,
 // so a script can set a scene up directly. Not in a release build.
 if (import.meta.env.DEV) {
-  void Promise.all([import('./stores/document-store'), import('./stores/query-store')]).then(([d, q]) => {
-    Object.assign(window, { __magnoliaStores: { document: d.useDocumentStore, query: q.useQueryStore } })
+  void Promise.all([import('./stores/document-store'), import('./stores/query-store'), import('./stores/project-store')]).then(([d, q, p]) => {
+    Object.assign(window, { __magnoliaStores: { document: d.useDocumentStore, query: q.useQueryStore, project: p.useProjectStore } })
   })
 }
 

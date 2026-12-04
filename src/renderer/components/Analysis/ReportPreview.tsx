@@ -14,7 +14,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { buildReportPreviewHtml, reportPageWidth, type DocAsset, type ReportItem } from './report-export'
+import { buildReportPreviewHtml, fitWideTables, reportPageWidth, type DocAsset, type ReportItem } from './report-export'
 import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { useMemoStore } from '../../stores/memo-store'
@@ -93,6 +93,7 @@ export function ReportPreview({ title, items }: { title: string; items: ReportIt
         const doc = new DOMParser().parseFromString(html, 'text/html')
         const css = [...doc.head.querySelectorAll('style')].map((s) => s.textContent ?? '').join('\n')
         hostRef.current.innerHTML = `<style>${scopedCss(css, '.rp-body')}</style><div class="rp-body">${doc.body.innerHTML}</div>`
+        fitWideTables(hostRef.current)
       } catch (err) {
         console.error('Report preview failed:', err)
       } finally {

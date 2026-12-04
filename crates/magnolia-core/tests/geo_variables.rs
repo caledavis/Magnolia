@@ -113,6 +113,27 @@ fn a_location_is_three_variables_and_reads_back_whole() {
     let names: Vec<&str> = back["tagCategories"].as_array().map(|a| a.iter().filter_map(|c| c["name"].as_str()).collect()).unwrap_or_default();
     assert!(!names.iter().any(|n| ["Location", "Latitude", "Longitude"].contains(n)), "{names:?}");
     assert!(!back["sets"].as_array().unwrap().iter().any(|t| t["name"].as_str().unwrap_or("").contains("Leeds")));
+    // Their descriptions are Magnolia's own: opening the file warns of
+    // nothing it can't keep.
+    assert!(back.get("notKept").is_none(), "{:?}", back["notKept"]);
+}
+
+#[test]
+fn what_cant_be_kept_is_named() {
+    let dir = temp();
+    let out = p(&dir, "out.qdpx");
+    save(&read_qdpx(&sample(), None).unwrap(), &out);
+    let qde_name = {
+        let z = zip::ZipArchive::new(std::fs::File::open(&out).unwrap()).unwrap();
+        (0..z.len()).map(|i| z.name_for_index(i).unwrap().unwrap().to_string()).find(|n| n.ends_with(".qde")).unwrap()
+    };
+    // Another program's variable, with a description Magnolia can't keep.
+    rewrite_entry(&out, &qde_name, |x| {
+        x.replacen("<Variables>", r#"<Variables><Variable guid="0B1C2D3E-4F50-4A6B-8C7D-8E9FA0B1C2D3" name="Region code" typeOfVariable="Text"><Description>ISO 3166-2</Description></Variable>"#, 1)
+    });
+    let back = read_qdpx(&out, None).unwrap();
+    assert_eq!(back["notKept"], json!({ "descriptions": 1 }));
+    assert_eq!(back["notKeptNames"], json!({ "descriptions": ["Region code"] }));
 }
 
 #[test]
