@@ -1675,7 +1675,9 @@
     "preview": "预览",
     "previewUpdating": "正在更新…",
     "showPreview": "显示预览",
-    "hidePreview": "隐藏预览"
+    "hidePreview": "隐藏预览",
+    "includeMap": "包含地图",
+    "mapUnavailable": "没有互联网连接，无法绘制地图。"
   },
   "map": {
     "doubleClickToEdit": "连按两次以编辑",

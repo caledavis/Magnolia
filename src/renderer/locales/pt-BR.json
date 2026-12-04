@@ -1805,7 +1805,9 @@
     "preview": "Pré-visualização",
     "previewUpdating": "Atualizando…",
     "showPreview": "Mostrar pré-visualização",
-    "hidePreview": "Ocultar pré-visualização"
+    "hidePreview": "Ocultar pré-visualização",
+    "includeMap": "Incluir mapa",
+    "mapUnavailable": "Não é possível desenhar o mapa sem conexão com a internet."
   },
   "map": {
     "doubleClickToEdit": "Clique duas vezes para editar",

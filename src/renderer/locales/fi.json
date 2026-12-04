@@ -1740,7 +1740,9 @@
     "preview": "Esikatselu",
     "previewUpdating": "Päivitetään…",
     "showPreview": "Näytä esikatselu",
-    "hidePreview": "Piilota esikatselu"
+    "hidePreview": "Piilota esikatselu",
+    "includeMap": "Sisällytä kartta",
+    "mapUnavailable": "Karttaa ei voi piirtää ilman internetyhteyttä."
   },
   "map": {
     "doubleClickToEdit": "Muokkaa kaksoisklikkaamalla",

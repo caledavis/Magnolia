@@ -1740,7 +1740,9 @@
     "preview": "Förhandsvisning",
     "previewUpdating": "Uppdaterar…",
     "showPreview": "Visa förhandsvisning",
-    "hidePreview": "Dölj förhandsvisning"
+    "hidePreview": "Dölj förhandsvisning",
+    "includeMap": "Ta med karta",
+    "mapUnavailable": "Kartan kan inte ritas utan internetanslutning."
   },
   "map": {
     "doubleClickToEdit": "Dubbelklicka för att redigera",

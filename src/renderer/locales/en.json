@@ -1740,7 +1740,9 @@
     "preview": "Preview",
     "previewUpdating": "Updating…",
     "showPreview": "Show Preview",
-    "hidePreview": "Hide Preview"
+    "hidePreview": "Hide Preview",
+    "includeMap": "Include Map",
+    "mapUnavailable": "The map can’t be drawn without an internet connection."
   },
   "map": {
     "doubleClickToEdit": "Double-click to edit",

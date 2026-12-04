@@ -1740,7 +1740,9 @@
     "preview": "Forhåndsvisning",
     "previewUpdating": "Oppdaterer…",
     "showPreview": "Vis forhåndsvisning",
-    "hidePreview": "Skjul forhåndsvisning"
+    "hidePreview": "Skjul forhåndsvisning",
+    "includeMap": "Ta med kart",
+    "mapUnavailable": "Kartet kan ikke tegnes uten internettforbindelse."
   },
   "map": {
     "doubleClickToEdit": "Dobbeltklikk for å redigere",

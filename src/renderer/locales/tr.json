@@ -1740,7 +1740,9 @@
     "preview": "Önizleme",
     "previewUpdating": "Güncelleniyor…",
     "showPreview": "Önizlemeyi göster",
-    "hidePreview": "Önizlemeyi gizle"
+    "hidePreview": "Önizlemeyi gizle",
+    "includeMap": "Haritayı ekle",
+    "mapUnavailable": "İnternet bağlantısı olmadan harita çizilemez."
   },
   "map": {
     "doubleClickToEdit": "Düzenlemek için çift tıklayın",

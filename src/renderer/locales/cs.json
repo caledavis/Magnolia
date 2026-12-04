@@ -1870,7 +1870,9 @@
     "preview": "Náhled",
     "previewUpdating": "Aktualizace…",
     "showPreview": "Zobrazit náhled",
-    "hidePreview": "Skrýt náhled"
+    "hidePreview": "Skrýt náhled",
+    "includeMap": "Zahrnout mapu",
+    "mapUnavailable": "Bez připojení k internetu nelze mapu vykreslit."
   },
   "map": {
     "doubleClickToEdit": "Poklepáním upravíte",

@@ -1805,7 +1805,9 @@
     "preview": "Previsualització",
     "previewUpdating": "S’està actualitzant…",
     "showPreview": "Mostra la previsualització",
-    "hidePreview": "Amaga la previsualització"
+    "hidePreview": "Amaga la previsualització",
+    "includeMap": "Inclou el mapa",
+    "mapUnavailable": "No es pot dibuixar el mapa sense connexió a internet."
   },
   "map": {
     "doubleClickToEdit": "Feu doble clic per editar",

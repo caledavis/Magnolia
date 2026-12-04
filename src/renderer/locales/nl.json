@@ -1740,7 +1740,9 @@
     "preview": "Voorbeeld",
     "previewUpdating": "Bijwerken…",
     "showPreview": "Voorbeeld tonen",
-    "hidePreview": "Voorbeeld verbergen"
+    "hidePreview": "Voorbeeld verbergen",
+    "includeMap": "Kaart opnemen",
+    "mapUnavailable": "Zonder internetverbinding kan de kaart niet worden getekend."
   },
   "map": {
     "doubleClickToEdit": "Dubbelklik om te bewerken",

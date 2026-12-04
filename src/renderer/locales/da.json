@@ -1740,7 +1740,9 @@
     "preview": "Eksempel",
     "previewUpdating": "Opdaterer…",
     "showPreview": "Vis eksempel",
-    "hidePreview": "Skjul eksempel"
+    "hidePreview": "Skjul eksempel",
+    "includeMap": "Medtag kort",
+    "mapUnavailable": "Kortet kan ikke tegnes uden internetforbindelse."
   },
   "map": {
     "doubleClickToEdit": "Dobbeltklik for at redigere",

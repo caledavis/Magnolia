@@ -1507,6 +1507,8 @@
     "reports.previewUpdating": "Updating…",
     "reports.showPreview": "Show Preview",
     "reports.hidePreview": "Hide Preview",
+    "reports.includeMap": "Include Map",
+    "reports.mapUnavailable": "The map can’t be drawn without an internet connection.",
     "map.doubleClickToEdit": "Double-click to edit",
     "map.dragToConnect": "Drag to connect",
     "map.dragToConnectLabel": "Drag to connect this text to another node",

@@ -1675,7 +1675,9 @@
     "preview": "プレビュー",
     "previewUpdating": "更新中…",
     "showPreview": "プレビューを表示",
-    "hidePreview": "プレビューを隠す"
+    "hidePreview": "プレビューを隠す",
+    "includeMap": "地図を含める",
+    "mapUnavailable": "インターネットに接続されていないため、地図を描画できません。"
   },
   "map": {
     "doubleClickToEdit": "ダブルクリックして編集",

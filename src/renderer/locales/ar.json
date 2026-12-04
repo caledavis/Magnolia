@@ -2000,7 +2000,9 @@
     "preview": "معاينة",
     "previewUpdating": "جارٍ التحديث…",
     "showPreview": "إظهار المعاينة",
-    "hidePreview": "إخفاء المعاينة"
+    "hidePreview": "إخفاء المعاينة",
+    "includeMap": "تضمين الخريطة",
+    "mapUnavailable": "لا يمكن رسم الخريطة دون اتصال بالإنترنت."
   },
   "map": {
     "doubleClickToEdit": "انقر نقرًا مزدوجًا للتحرير",

@@ -669,6 +669,13 @@ function ReportRow({
         </div>
       )}
 
+      {/* Query: its map too. */}
+      {item.kind === 'query' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
+          <OptionToggle label={t('reports.includeMap')} checked={!!item.map} onChange={(v) => onUpdate({ map: v })} />
+        </div>
+      )}
+
       {/* Analysis: display options. */}
       {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>

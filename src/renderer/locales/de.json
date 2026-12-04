@@ -1740,7 +1740,9 @@
     "preview": "Vorschau",
     "previewUpdating": "Wird aktualisiert…",
     "showPreview": "Vorschau einblenden",
-    "hidePreview": "Vorschau ausblenden"
+    "hidePreview": "Vorschau ausblenden",
+    "includeMap": "Karte einbeziehen",
+    "mapUnavailable": "Ohne Internetverbindung kann die Karte nicht gezeichnet werden."
   },
   "map": {
     "doubleClickToEdit": "Zum Bearbeiten doppelklicken",

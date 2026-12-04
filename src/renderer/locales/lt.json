@@ -1870,7 +1870,9 @@
     "preview": "Peržiūra",
     "previewUpdating": "Atnaujinama…",
     "showPreview": "Rodyti peržiūrą",
-    "hidePreview": "Slėpti peržiūrą"
+    "hidePreview": "Slėpti peržiūrą",
+    "includeMap": "Įtraukti žemėlapį",
+    "mapUnavailable": "Be interneto ryšio žemėlapio nupiešti negalima."
   },
   "map": {
     "doubleClickToEdit": "Dukart spustelėkite, kad redaguotumėte",
