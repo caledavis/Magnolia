@@ -455,8 +455,18 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
 
   const handleMouseUp = useCallback(() => {
     const sel = window.getSelection()
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return
+    if (!sel || sel.rangeCount === 0) return
     const range = sel.getRangeAt(0)
+    // A click in the text puts the caret there, as in a text document, so
+    // the keyboard carries on from where you clicked (not from a selection
+    // pages back).
+    if (sel.isCollapsed) {
+      const cp = resolveCp(range.startContainer, range.startOffset)
+      if (cp === null) return
+      const { start } = toText(cp, cp)
+      setPdfCaret({ anchor: start, focus: start })
+      return
+    }
 
     const startCp = resolveCp(range.startContainer, range.startOffset)
     const endCp = resolveCp(range.endContainer, range.endOffset)
@@ -529,7 +539,12 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     setAnnouncement(said)
   }, [selectionMode, pendingBoxSelection, docCps, docLineStarts, textMap, t, setPdfCaret])
 
-  // Draw the caret's selection on the page, or the caret itself.
+  // Draw the caret's selection on the page, or the caret itself, and keep
+  // it in view when it moves. Only when it moves: the text getting the
+  // focus back leaves the view be. After Find or a result moved the view,
+  // the caret is still where it was last put, often pages away, and a
+  // click to focus the text again scrolled back there (GitHub #41).
+  const revealedCaret = useRef<typeof pdfCaret>(null)
   useLayoutEffect(() => {
     const sc = scrollContainerRef.current
     if (!sc || !pdfCaret || !caretFocused) { setCaretBox(null); return }
@@ -540,7 +555,8 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     if (!a || !b) { setCaretBox(null); return }
     const focusPoint = pdfCaret.focus === start ? a : b
     const holder = focusPoint.node.nodeType === Node.TEXT_NODE ? focusPoint.node.parentElement : (focusPoint.node as HTMLElement)
-    holder?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    if (pdfCaret !== revealedCaret.current) holder?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    revealedCaret.current = pdfCaret
     const sel = window.getSelection()
     if (start === end) {
       sel?.removeAllRanges()

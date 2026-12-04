@@ -92,6 +92,7 @@ import { emptySaveAllowed, noteBulkReset, noteStateMatchesFile } from './stores/
 import { memosWindowData, sendCodebookData } from './app/other-windows'
 import { describeQuery } from './app/query-description'
 import { useResultsMapUpdates, useResultsMapMessages } from './app/results-map'
+import { useQueryBuilderReloads } from './stores/query-builder-reloads'
 import { useCodebookMessages, useLogbookMessages, useMemoWindowMessages, useQueryBuilderMessages, useQueryResultsWindowMessages, useQueryResultsWindowUpdates, useAnalysisMessages } from './app/window-messages'
 import { useProjectShortcuts } from './app/keyboard-shortcuts'
 import { collectProject, projectHasContent } from './app/project-file'
@@ -1498,10 +1499,15 @@ function App() {
       return
     }
     if (editCurrentQuery) {
+      // The tab already editing the current query shows it afresh: the
+      // query may have changed since (another Find, another query run). A
+      // tab with changes not yet run or saved is left as it is, and a new
+      // one opens.
       const existing = Object.entries(ats.instances).find(
-        ([, inst]) => inst.toolType === 'query-builder' && (inst.config as QueryBuilderTabConfig | undefined)?.editCurrentQuery === true
+        ([id, inst]) => inst.toolType === 'query-builder' && (inst.config as QueryBuilderTabConfig | undefined)?.editCurrentQuery === true && !inst.dirty && ds.openTabs.includes(id)
       )?.[0]
-      if (existing && ds.openTabs.includes(existing)) {
+      if (existing) {
+        useQueryBuilderReloads.getState().reload(existing)
         ds.openToolTab(existing)
         return
       }

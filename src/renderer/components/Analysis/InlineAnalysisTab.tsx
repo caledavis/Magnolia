@@ -25,6 +25,8 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useProjectStore } from '../../stores/project-store'
 import { buildAnalysisInitData } from '../../utils/build-analysis-init-data'
 import { buildQueryBuilderInitData } from '../../utils/build-query-builder-init-data'
+
+import { useQueryBuilderReloads } from '../../stores/query-builder-reloads'
 import { CodeCoOccurrences } from './CodeCoOccurrences'
 import { CodesInDocuments } from './CodesInDocuments'
 import { FrameworkMatrix } from './FrameworkMatrix'
@@ -71,6 +73,7 @@ export const InlineAnalysisTab = memo(function InlineAnalysisTab({ tabId }: Prop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance?.toolType, instance?.savedAnalysisGuid, savedAnalyses, isQueryBuilder])
 
+  const reloads = useQueryBuilderReloads((s) => s.counts[tabId] ?? 0)
   const queryBuilderData = useMemo(() => {
     if (!instance || !isQueryBuilder) return null
     // For an ad-hoc Query Builder tab the config snapshot persisted in
@@ -81,7 +84,9 @@ export const InlineAnalysisTab = memo(function InlineAnalysisTab({ tabId }: Prop
       editSavedQueryGuid: qb?.editSavedQueryGuid,
       editCurrentQuery: qb?.editCurrentQuery
     })
-  }, [instance, isQueryBuilder])
+    // `reloads`: built again from the current query when it's asked for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instance, isQueryBuilder, reloads])
 
   if (!instance) return null
   const toolType = instance.toolType as ToolKind
@@ -131,6 +136,7 @@ export const InlineAnalysisTab = memo(function InlineAnalysisTab({ tabId }: Prop
       {isQueryBuilder
         ? (queryBuilderData
             ? <QueryBuilderWindow
+                key={reloads}
                 initData={queryBuilderData}
                 inTab={{
                   onClose: handleClose,

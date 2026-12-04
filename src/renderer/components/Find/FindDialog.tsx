@@ -8,7 +8,7 @@
  * The Find tool is intentionally NOT a parallel feature — it's just a
  * quick keyboard-driven way to build a text query without opening the
  * full Query Builder. Options mirror the Text node box (search text,
- * case sensitive, whole word); "not" is omitted because Find is
+ * case sensitive, whole word, sentences); "not" is omitted because Find is
  * always about matching, not excluding.
  */
 import { useEffect, useRef, useState } from 'react'
@@ -29,6 +29,8 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
   const [searchText, setSearchText] = useState('')
   const [caseSensitive, setCaseSensitive] = useState(false)
   const [wholeWord, setWholeWord] = useState(false)
+  // Each result is the whole sentence the text occurs in.
+  const [sentences, setSentences] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Focus the text field each time the dialog opens so the user can
@@ -51,7 +53,8 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
         type: 'text',
         searchText: trimmed,
         caseSensitive,
-        wholeWord
+        wholeWord,
+        sentences: sentences || undefined
       }
     }
     useQueryStore.getState().setComplexQuery(query)
@@ -98,6 +101,14 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
               onChange={(e) => setWholeWord(e.target.checked)}
             />
             {t('find.wholeWord')}
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
+            <input
+              type="checkbox"
+              checked={sentences}
+              onChange={(e) => setSentences(e.target.checked)}
+            />
+            {t('find.sentences')}
           </label>
         </div>
         <div className="modal-actions">

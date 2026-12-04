@@ -11,12 +11,14 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Locations are saved in the project file the standard way,** as three variables of each document (Location, Latitude and Longitude), which other qualitative analysis programs show; a region's boundary is kept too.
 
 ### Changed
+- **Find can find whole sentences.** The Find popup (Ctrl+F, or Cmd+F on a Mac) has the Text box's **Find sentences containing** option: each result is the whole sentence the word or phrase occurs in.
 - **Opening a file with things Magnolia can’t keep names them.** Under each kind the warning now lists what they’re in or on (the variables, memos or documents), so they can be found before saving.
 
 ### Fixed
+- **Edit Query shows the query you just ran.** Once a Query Builder tab had been opened with Edit Query, pressing it again after another Find or query brought back that tab as it was, showing the earlier query, or nothing. It now loads the current query; a tab with changes you haven't run or saved is kept, and a new one opens.
 - **Query Results' buttons in a narrow pane or window.** They no longer squeeze their labels onto two or three lines: when they don't fit beside the query's name, they move onto a row of their own beneath it. A note above the results (such as a document no longer in the project) has space under it too.
 - **Analysis tables in reports show everything.** Codes in Documents, Results in Documents and Code Co-occurrences cut long document and code names short in a report; they're now shown whole. Word Frequencies and Code Frequencies tables with a column per document ran off the page; with more than four columns their names now read bottom to top, as in the other tables, so they fit. The live preview also shrinks a table that's still too wide, as the PDF does.
-- **Clicking in a text document no longer jumps the view elsewhere.** Since the keyboard caret came in (2.3.0), Magnolia kept the caret in view by scrolling to its whole paragraph, so a click in the later part of a long paragraph jumped back to its start (GitHub #39). And after Find or a query result moved the view, the first click back in the document scrolled to wherever the caret had last been, often another page, so the passage you meant to code was gone (GitHub #41). The view now moves only to follow the caret when it moves, and only as far as its line.
+- **Clicking in a text document no longer jumps the view elsewhere.** Since the keyboard caret came in (2.3.0), Magnolia kept the caret in view by scrolling to its whole paragraph, so a click in the later part of a long paragraph jumped back to its start (GitHub #39). And after Find or a query result moved the view, the first click back in the document scrolled to wherever the caret had last been, often another page, so the passage you meant to code was gone (GitHub #41). The view now moves only to follow the caret when it moves, and only as far as its line, in text documents, transcripts, notebooks and PDFs. In a PDF, a click now also puts the keyboard caret where you clicked, as it does in a text document.
 
 ## [2.3.1]
 
