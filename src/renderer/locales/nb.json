@@ -141,7 +141,8 @@
       "intercoder": "Samsvar mellom kodere",
       "memo": "Memo",
       "softwareUpdate": "Programvareoppdatering",
-      "magnoliaUpdate": "Oppdatering av Magnolia"
+      "magnoliaUpdate": "Oppdatering av Magnolia",
+      "resultsMap": "Resultatkart"
     },
     "update": {
       "checkFailed": "Kunne ikke se etter oppdateringer",
@@ -2209,6 +2210,16 @@
       "preview": "Kart over {{name}}",
       "insideName": "Innenfor {{place}}",
       "withinName": "Innenfor {{km}} km fra {{place}}"
+    },
+    "showMap": "Vis kart",
+    "showMapTitle": "Vis på et kart hvor dokumentene i disse resultatene kommer fra",
+    "resultsMap": {
+      "title": "Resultatkart",
+      "with_one": "{{count}} resultat med sted",
+      "with_other": "{{count}} resultater med sted",
+      "without_one": "{{count}} resultat uten sted",
+      "without_other": "{{count}} resultater uten sted",
+      "mapLabel": "Kart over hvor dokumentene i resultatene kommer fra"
     }
   }
 }

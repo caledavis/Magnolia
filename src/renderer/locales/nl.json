@@ -141,7 +141,8 @@
       "intercoder": "Overeenstemming tussen codeurs",
       "memo": "Memo",
       "softwareUpdate": "Software-update",
-      "magnoliaUpdate": "Magnolia-update"
+      "magnoliaUpdate": "Magnolia-update",
+      "resultsMap": "Resultatenkaart"
     },
     "update": {
       "checkFailed": "Kan niet zoeken naar updates",
@@ -2209,6 +2210,16 @@
       "preview": "Kaart van {{name}}",
       "insideName": "Binnen {{place}}",
       "withinName": "Binnen {{km}} km van {{place}}"
+    },
+    "showMap": "Kaart tonen",
+    "showMapTitle": "Op een kaart tonen waar de documenten in deze resultaten vandaan komen",
+    "resultsMap": {
+      "title": "Resultatenkaart",
+      "with_one": "{{count}} resultaat met locatie",
+      "with_other": "{{count}} resultaten met locatie",
+      "without_one": "{{count}} resultaat zonder locatie",
+      "without_other": "{{count}} resultaten zonder locatie",
+      "mapLabel": "Kaart van waar de documenten in de resultaten vandaan komen"
     }
   }
 }

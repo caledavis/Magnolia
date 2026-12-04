@@ -141,7 +141,8 @@
       "intercoder": "Acord entre codificadors",
       "memo": "Memo",
       "softwareUpdate": "Actualització de programari",
-      "magnoliaUpdate": "Actualització del Magnolia"
+      "magnoliaUpdate": "Actualització del Magnolia",
+      "resultsMap": "Mapa de resultats"
     },
     "update": {
       "checkFailed": "No s’han pogut cercar actualitzacions",
@@ -2298,6 +2299,18 @@
       "preview": "Mapa de {{name}}",
       "insideName": "Dins de {{place}}",
       "withinName": "A menys de {{km}} km de {{place}}"
+    },
+    "showMap": "Mostra el mapa",
+    "showMapTitle": "Mostra en un mapa d'on provenen els documents d'aquests resultats",
+    "resultsMap": {
+      "title": "Mapa de resultats",
+      "with_one": "{{count}} resultat amb ubicació",
+      "with_many": "{{count}} resultats amb ubicació",
+      "with_other": "{{count}} resultats amb ubicació",
+      "without_one": "{{count}} resultat sense ubicació",
+      "without_many": "{{count}} resultats sense ubicació",
+      "without_other": "{{count}} resultats sense ubicació",
+      "mapLabel": "Mapa d'on provenen els documents dels resultats"
     }
   }
 }

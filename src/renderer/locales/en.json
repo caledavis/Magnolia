@@ -141,7 +141,8 @@
       "intercoder": "Inter-coder Agreement",
       "memo": "Memo",
       "softwareUpdate": "Software Update",
-      "magnoliaUpdate": "Magnolia Update"
+      "magnoliaUpdate": "Magnolia Update",
+      "resultsMap": "Results Map"
     },
     "update": {
       "checkFailed": "Could not check for updates",
@@ -2209,6 +2210,16 @@
       "preview": "Map of {{name}}",
       "insideName": "Inside {{place}}",
       "withinName": "Within {{km}} km of {{place}}"
+    },
+    "showMap": "Show Map",
+    "showMapTitle": "Show on a map where the documents in these results come from",
+    "resultsMap": {
+      "title": "Results Map",
+      "with_one": "{{count}} result with a location",
+      "with_other": "{{count}} results with a location",
+      "without_one": "{{count}} result without a location",
+      "without_other": "{{count}} results without a location",
+      "mapLabel": "Map of where the documents in the results come from"
     }
   }
 }

@@ -122,6 +122,14 @@ since its last change.
     the area that far outside Queensland's edge is shaded red. Then, with the network off, open
     `Edit Location...` again: a "No internet connection" notice stands in
     for the map, and the saved location is still listed and can be removed.
+16. (Windows, Linux) **The Results Map**: give three documents locations
+    (two in the same city), run a query that finds passages in them, and
+    press `Show Map` in Query Results: a window like the other pop-outs
+    opens, saying how many results have a location and how many don't,
+    with a dot for each place (the shared one counted). Zoom out until the
+    dots merge, then click the merged dot: the map zooms in and they part.
+    Run another query: the map follows it. Pop Query Results out and press
+    `Show Map` there: the same window comes forward.
 
 ## Screen readers
 

@@ -141,7 +141,8 @@
       "intercoder": "Shoda mezi kódovateli",
       "memo": "Poznámka",
       "softwareUpdate": "Aktualizace softwaru",
-      "magnoliaUpdate": "Aktualizace aplikace Magnolia"
+      "magnoliaUpdate": "Aktualizace aplikace Magnolia",
+      "resultsMap": "Mapa výsledků"
     },
     "update": {
       "checkFailed": "Aktualizace se nepodařilo vyhledat",
@@ -2387,6 +2388,20 @@
       "preview": "Mapa: {{name}}",
       "insideName": "V oblasti {{place}}",
       "withinName": "Do {{km}} km od místa {{place}}"
+    },
+    "showMap": "Zobrazit mapu",
+    "showMapTitle": "Zobrazit na mapě, odkud pocházejí dokumenty v těchto výsledcích",
+    "resultsMap": {
+      "title": "Mapa výsledků",
+      "with_one": "{{count}} výsledek s polohou",
+      "with_few": "{{count}} výsledky s polohou",
+      "with_many": "{{count}} výsledku s polohou",
+      "with_other": "{{count}} výsledků s polohou",
+      "without_one": "{{count}} výsledek bez polohy",
+      "without_few": "{{count}} výsledky bez polohy",
+      "without_many": "{{count}} výsledku bez polohy",
+      "without_other": "{{count}} výsledků bez polohy",
+      "mapLabel": "Mapa, odkud pocházejí dokumenty ve výsledcích"
     }
   }
 }

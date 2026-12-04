@@ -127,6 +127,7 @@
     "native.window.memo": "Memo",
     "native.window.softwareUpdate": "Software Update",
     "native.window.magnoliaUpdate": "Magnolia Update",
+    "native.window.resultsMap": "Results Map",
     "native.update.checkFailed": "Could not check for updates",
     "native.update.downloadFailed": "Could not download the update",
     "native.update.installFailed": "Could not install the update",
@@ -1917,6 +1918,14 @@
     "geo.node.km": "km",
     "geo.node.preview": "Map of {{name}}",
     "geo.node.insideName": "Inside {{place}}",
-    "geo.node.withinName": "Within {{km}} km of {{place}}"
+    "geo.node.withinName": "Within {{km}} km of {{place}}",
+    "geo.showMap": "Show Map",
+    "geo.showMapTitle": "Show on a map where the documents in these results come from",
+    "geo.resultsMap.title": "Results Map",
+    "geo.resultsMap.with_one": "{{count}} result with a location",
+    "geo.resultsMap.with_other": "{{count}} results with a location",
+    "geo.resultsMap.without_one": "{{count}} result without a location",
+    "geo.resultsMap.without_other": "{{count}} results without a location",
+    "geo.resultsMap.mapLabel": "Map of where the documents in the results come from"
   }
 }

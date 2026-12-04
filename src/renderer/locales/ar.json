@@ -141,7 +141,8 @@
       "intercoder": "الاتفاق بين المرمِّزين",
       "memo": "مذكرة",
       "softwareUpdate": "تحديث البرنامج",
-      "magnoliaUpdate": "تحديث Magnolia"
+      "magnoliaUpdate": "تحديث Magnolia",
+      "resultsMap": "خريطة النتائج"
     },
     "update": {
       "checkFailed": "تعذّر التحقق من وجود تحديثات",
@@ -2565,6 +2566,24 @@
       "preview": "خريطة {{name}}",
       "insideName": "داخل {{place}}",
       "withinName": "على بُعد {{km}} كم من {{place}}"
+    },
+    "showMap": "عرض الخريطة",
+    "showMapTitle": "اعرض على خريطة من أين تأتي المستندات في هذه النتائج",
+    "resultsMap": {
+      "title": "خريطة النتائج",
+      "with_zero": "{{count}} نتيجة لها موقع",
+      "with_one": "نتيجة واحدة لها موقع",
+      "with_two": "نتيجتان لهما موقع",
+      "with_few": "{{count}} نتائج لها موقع",
+      "with_many": "{{count}} نتيجة لها موقع",
+      "with_other": "{{count}} نتيجة لها موقع",
+      "without_zero": "{{count}} نتيجة بلا موقع",
+      "without_one": "نتيجة واحدة بلا موقع",
+      "without_two": "نتيجتان بلا موقع",
+      "without_few": "{{count}} نتائج بلا موقع",
+      "without_many": "{{count}} نتيجة بلا موقع",
+      "without_other": "{{count}} نتيجة بلا موقع",
+      "mapLabel": "خريطة توضّح من أين تأتي المستندات في النتائج"
     }
   }
 }

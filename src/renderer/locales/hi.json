@@ -141,7 +141,8 @@
       "intercoder": "कोडर-आपसी सहमति",
       "memo": "मेमो",
       "softwareUpdate": "सॉफ़्टवेयर अपडेट",
-      "magnoliaUpdate": "Magnolia अपडेट"
+      "magnoliaUpdate": "Magnolia अपडेट",
+      "resultsMap": "परिणाम नक्शा"
     },
     "update": {
       "checkFailed": "अपडेट की जाँच नहीं की जा सकी",
@@ -2209,6 +2210,16 @@
       "preview": "{{name}} का नक्शा",
       "insideName": "{{place}} के भीतर",
       "withinName": "{{place}} से {{km}} कि.मी. के भीतर"
+    },
+    "showMap": "नक्शा दिखाएँ",
+    "showMapTitle": "नक्शे पर दिखाएँ कि इन परिणामों के दस्तावेज़ कहाँ से आते हैं",
+    "resultsMap": {
+      "title": "परिणाम नक्शा",
+      "with_one": "{{count}} परिणाम जिसका स्थान है",
+      "with_other": "{{count}} परिणाम जिनका स्थान है",
+      "without_one": "{{count}} परिणाम बिना स्थान के",
+      "without_other": "{{count}} परिणाम बिना स्थान के",
+      "mapLabel": "परिणामों के दस्तावेज़ कहाँ से आते हैं, इसका नक्शा"
     }
   }
 }

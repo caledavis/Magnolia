@@ -23,6 +23,7 @@ pub const LOGBOOK: &str = "logbook";
 pub const MEMOS: &str = "memos";
 pub const QUERY_RESULTS: &str = "query-results";
 pub const INTERCODER_RESULTS: &str = "intercoder-results";
+pub const RESULTS_MAP: &str = "results-map";
 pub const UPDATE: &str = "update";
 const MEMO_PREFIX: &str = "memo-";
 
@@ -686,6 +687,7 @@ pub fn retitle(app: &AppHandle) {
             LOGBOOK => "window.logbook",
             MEMOS => "window.memos",
             QUERY_RESULTS => "window.queries",
+            RESULTS_MAP => "window.resultsMap",
             UPDATE => {
                 let _ = w.set_title(&update_window_title());
                 continue;
@@ -701,7 +703,7 @@ pub fn retitle(app: &AppHandle) {
 /// across two screens — the main window on one, Query Results on the
 /// other — comes back after quitting. Memo windows are one per memo, so
 /// they aren't kept.
-const REMEMBERED: [&str; 6] = [MAIN, QUERY_RESULTS, INTERCODER_RESULTS, CODEBOOK, LOGBOOK, MEMOS];
+const REMEMBERED: [&str; 7] = [MAIN, QUERY_RESULTS, INTERCODER_RESULTS, RESULTS_MAP, CODEBOOK, LOGBOOK, MEMOS];
 
 /// Place (and true maximising) is the window-state plugin's. Size isn't:
 /// the plugin keeps no size for a window that reports itself maximized,
@@ -817,6 +819,9 @@ fn open_child(app: &AppHandle, label: &str, spec: ChildSpec, data: Value) {
                     if label == INTERCODER_RESULTS {
                         emit_to(&handle, MAIN, "intercoder-results-window-closed", ());
                     }
+                    if label == RESULTS_MAP {
+                        emit_to(&handle, MAIN, "results-map-window-closed", ());
+                    }
                     if is_memo_label(&label) {
                         memo_window_gone(&handle, &label);
                     }
@@ -924,6 +929,32 @@ pub fn update_intercoder_results(app: &AppHandle, data: Value) {
         .window_data
         .insert(INTERCODER_RESULTS.into(), data.clone());
     emit_to(app, INTERCODER_RESULTS, "intercoder-results-init-data", data);
+}
+
+/// A map of where the query results' documents come from.
+pub fn open_results_map(app: &AppHandle, data: Value) {
+    let spec = ChildSpec {
+        page: "results-map.html",
+        title: "window.resultsMap",
+        size: (900.0, 640.0),
+        min: (400.0, 300.0),
+        init_event: "results-map-init-data",
+    };
+    open_child(app, RESULTS_MAP, spec, data);
+}
+
+/// Refreshes the results map when it is open; does nothing otherwise.
+pub fn update_results_map(app: &AppHandle, data: Value) {
+    if app.get_webview_window(RESULTS_MAP).is_none() {
+        return;
+    }
+    state(app)
+        .ui
+        .lock()
+        .unwrap()
+        .window_data
+        .insert(RESULTS_MAP.into(), data.clone());
+    emit_to(app, RESULTS_MAP, "results-map-init-data", data);
 }
 
 /// Close a pop-out from the main window (its Pop back in button).

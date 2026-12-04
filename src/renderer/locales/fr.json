@@ -141,7 +141,8 @@
       "intercoder": "Accord inter-codeurs",
       "memo": "Mémo",
       "softwareUpdate": "Mise à jour du logiciel",
-      "magnoliaUpdate": "Mise à jour de Magnolia"
+      "magnoliaUpdate": "Mise à jour de Magnolia",
+      "resultsMap": "Carte des résultats"
     },
     "update": {
       "checkFailed": "Impossible de rechercher des mises à jour",
@@ -2298,6 +2299,18 @@
       "preview": "Carte de {{name}}",
       "insideName": "Dans {{place}}",
       "withinName": "À moins de {{km}} km de {{place}}"
+    },
+    "showMap": "Afficher la carte",
+    "showMapTitle": "Afficher sur une carte la provenance des documents de ces résultats",
+    "resultsMap": {
+      "title": "Carte des résultats",
+      "with_one": "{{count}} résultat avec localisation",
+      "with_many": "{{count}} résultats avec localisation",
+      "with_other": "{{count}} résultats avec localisation",
+      "without_one": "{{count}} résultat sans localisation",
+      "without_many": "{{count}} résultats sans localisation",
+      "without_other": "{{count}} résultats sans localisation",
+      "mapLabel": "Carte de la provenance des documents des résultats"
     }
   }
 }

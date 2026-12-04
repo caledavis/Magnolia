@@ -141,7 +141,8 @@
       "intercoder": "Kodlayıcılar arası uyum",
       "memo": "Memo",
       "softwareUpdate": "Yazılım güncellemesi",
-      "magnoliaUpdate": "Magnolia güncellemesi"
+      "magnoliaUpdate": "Magnolia güncellemesi",
+      "resultsMap": "Sonuç haritası"
     },
     "update": {
       "checkFailed": "Güncellemeler denetlenemedi",
@@ -2209,6 +2210,16 @@
       "preview": "Harita: {{name}}",
       "insideName": "İçinde: {{place}}",
       "withinName": "En fazla {{km}} km uzakta: {{place}}"
+    },
+    "showMap": "Haritayı göster",
+    "showMapTitle": "Bu sonuçlardaki belgelerin nereden geldiğini haritada göster",
+    "resultsMap": {
+      "title": "Sonuç haritası",
+      "with_one": "Konumu olan {{count}} sonuç",
+      "with_other": "Konumu olan {{count}} sonuç",
+      "without_one": "Konumu olmayan {{count}} sonuç",
+      "without_other": "Konumu olmayan {{count}} sonuç",
+      "mapLabel": "Sonuçlardaki belgelerin nereden geldiğini gösteren harita"
     }
   }
 }

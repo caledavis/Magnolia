@@ -14,23 +14,7 @@ import type { FeatureCollection } from 'geojson'
 import { useTranslation } from 'react-i18next'
 import type { GeoLocation } from '../../models/types'
 import { bandGeoJson, bboxOf, circleGeoJson, grownBbox, locationGeoJson, polygonsOf } from '../../utils/geo'
-import { isDarkTheme, mapStyle } from './map-style'
-
-type MapLibre = typeof import('maplibre-gl')
-let loading: Promise<MapLibre> | null = null
-function loadMapLibre(): Promise<MapLibre> {
-  if (!loading) {
-    loading = Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]).then(([m]) => {
-      const ml = ((m as { default?: MapLibre }).default ?? m) as MapLibre
-      // MapLibre looks for its worker beside its own module, which isn't
-      // where the bundle puts it (nor an http URL in the app): say where.
-      // As pdf.js's worker is found (utils/pdfjs.ts).
-      ml.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
-      return ml
-    })
-  }
-  return loading
-}
+import { isDarkTheme, loadMapLibre, mapStyle, type MapLibre } from './map-style'
 
 /** The data's credit on a preview: names, not words to translate. */
 const CREDIT = '© OpenStreetMap, OpenFreeMap'

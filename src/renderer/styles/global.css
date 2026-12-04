@@ -2425,3 +2425,29 @@ textarea {
 .ai-row-details { animation: ai-row-open 0.28s ease; }
 @keyframes ai-row-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ai-row-details { animation: none; } }
+
+/* The Results Map's list of a dot's documents (a MapLibre popup), in the
+ * app's colours rather than MapLibre's white. */
+.maplibregl-popup-content:has(.results-map-popup) {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  padding: 8px 24px 8px 10px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.maplibregl-popup:has(.results-map-popup) .maplibregl-popup-tip {
+  border-top-color: var(--bg-primary);
+  border-bottom-color: var(--bg-primary);
+}
+.maplibregl-popup-content:has(.results-map-popup) .maplibregl-popup-close-button {
+  color: var(--text-secondary);
+}
+.results-map-popup {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.results-map-popup-place {
+  font-weight: 600;
+  margin-bottom: 4px;
+}

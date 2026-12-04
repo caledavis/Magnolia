@@ -141,7 +141,8 @@
       "intercoder": "Koduotojų sutapimas",
       "memo": "Pastaba",
       "softwareUpdate": "Programos naujinimas",
-      "magnoliaUpdate": "Magnolia naujinimas"
+      "magnoliaUpdate": "Magnolia naujinimas",
+      "resultsMap": "Rezultatų žemėlapis"
     },
     "update": {
       "checkFailed": "Nepavyko patikrinti naujinimų",
@@ -2387,6 +2388,20 @@
       "preview": "Žemėlapis: {{name}}",
       "insideName": "Vietos {{place}} ribose",
       "withinName": "Iki {{km}} km nuo vietos {{place}}"
+    },
+    "showMap": "Rodyti žemėlapį",
+    "showMapTitle": "Parodyti žemėlapyje, iš kur kilę šių rezultatų dokumentai",
+    "resultsMap": {
+      "title": "Rezultatų žemėlapis",
+      "with_one": "{{count}} rezultatas su vieta",
+      "with_few": "{{count}} rezultatai su vieta",
+      "with_many": "{{count}} rezultato su vieta",
+      "with_other": "{{count}} rezultatų su vieta",
+      "without_one": "{{count}} rezultatas be vietos",
+      "without_few": "{{count}} rezultatai be vietos",
+      "without_many": "{{count}} rezultato be vietos",
+      "without_other": "{{count}} rezultatų be vietos",
+      "mapLabel": "Žemėlapis, iš kur kilę rezultatų dokumentai"
     }
   }
 }

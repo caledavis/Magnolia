@@ -141,7 +141,8 @@
       "intercoder": "הסכמה בין מקודדים",
       "memo": "תזכיר",
       "softwareUpdate": "עדכון תוכנה",
-      "magnoliaUpdate": "עדכון Magnolia"
+      "magnoliaUpdate": "עדכון Magnolia",
+      "resultsMap": "מפת תוצאות"
     },
     "update": {
       "checkFailed": "בדיקת העדכונים נכשלה",
@@ -2298,6 +2299,18 @@
       "preview": "מפה של {{name}}",
       "insideName": "בתוך {{place}}",
       "withinName": "עד {{km}} ק״מ מ־{{place}}"
+    },
+    "showMap": "הצגת מפה",
+    "showMapTitle": "הצגה על מפה של המקומות שמהם מגיעים המסמכים בתוצאות אלה",
+    "resultsMap": {
+      "title": "מפת תוצאות",
+      "with_one": "תוצאה אחת עם מיקום",
+      "with_two": "שתי תוצאות עם מיקום",
+      "with_other": "{{count}} תוצאות עם מיקום",
+      "without_one": "תוצאה אחת ללא מיקום",
+      "without_two": "שתי תוצאות ללא מיקום",
+      "without_other": "{{count}} תוצאות ללא מיקום",
+      "mapLabel": "מפה של המקומות שמהם מגיעים המסמכים בתוצאות"
     }
   }
 }

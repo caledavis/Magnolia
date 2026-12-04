@@ -141,7 +141,8 @@
       "intercoder": "コーダー間一致",
       "memo": "メモ",
       "softwareUpdate": "ソフトウェア・アップデート",
-      "magnoliaUpdate": "Magnolia のアップデート"
+      "magnoliaUpdate": "Magnolia のアップデート",
+      "resultsMap": "結果の地図"
     },
     "update": {
       "checkFailed": "アップデートを確認できませんでした",
@@ -2120,6 +2121,14 @@
       "preview": "{{name}} の地図",
       "insideName": "{{place}} の内側",
       "withinName": "{{place}} から {{km}} km 以内"
+    },
+    "showMap": "地図を表示",
+    "showMapTitle": "これらの結果のドキュメントがどこから来たかを地図に表示します",
+    "resultsMap": {
+      "title": "結果の地図",
+      "with_other": "場所のある結果：{{count}} 件",
+      "without_other": "場所のない結果：{{count}} 件",
+      "mapLabel": "結果のドキュメントの場所を示す地図"
     }
   }
 }

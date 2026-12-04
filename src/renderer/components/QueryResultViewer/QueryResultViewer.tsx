@@ -16,6 +16,7 @@ import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { useResultsMapStore } from '../../app/results-map'
 
 interface Props {
   onSaveQuery?: () => void
@@ -322,6 +323,17 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 title={t('results.selectDocsTitle')}
               >
                 {t('results.selectDocs')}
+              </button>
+            )}
+            {results.length > 0 && (
+              <button
+                className="secondary"
+                style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
+                onClick={() => useResultsMapStore.getState().show()}
+                disabled={isLoading}
+                title={t('geo.showMapTitle')}
+              >
+                {t('geo.showMap')}
               </button>
             )}
             {results.length > 0 && (

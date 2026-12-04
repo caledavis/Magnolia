@@ -179,3 +179,20 @@ export function isDarkTheme(): boolean {
   const theme = document.documentElement.getAttribute('data-theme')
   return theme === 'magnolia-dark' || theme === 'high-contrast'
 }
+
+export type MapLibre = typeof import('maplibre-gl')
+let loading: Promise<MapLibre> | null = null
+/** MapLibre, loaded the first time a map is shown. */
+export function loadMapLibre(): Promise<MapLibre> {
+  if (!loading) {
+    loading = Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]).then(([m]) => {
+      const ml = ((m as { default?: MapLibre }).default ?? m) as MapLibre
+      // MapLibre looks for its worker beside its own module, which isn't
+      // where the bundle puts it (nor an http URL in the app): say where.
+      // As pdf.js's worker is found (utils/pdfjs.ts).
+      ml.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
+      return ml
+    })
+  }
+  return loading
+}

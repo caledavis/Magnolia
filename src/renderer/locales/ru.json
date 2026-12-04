@@ -141,7 +141,8 @@
       "intercoder": "Согласованность кодировщиков",
       "memo": "Заметка",
       "softwareUpdate": "Обновление программы",
-      "magnoliaUpdate": "Обновление Magnolia"
+      "magnoliaUpdate": "Обновление Magnolia",
+      "resultsMap": "Карта результатов"
     },
     "update": {
       "checkFailed": "Не удалось проверить обновления",
@@ -2387,6 +2388,20 @@
       "preview": "Карта: {{name}}",
       "insideName": "Внутри: {{place}}",
       "withinName": "Не дальше {{km}} км от: {{place}}"
+    },
+    "showMap": "Показать карту",
+    "showMapTitle": "Показать на карте, откуда документы в этих результатах",
+    "resultsMap": {
+      "title": "Карта результатов",
+      "with_one": "{{count}} результат с местом",
+      "with_few": "{{count}} результата с местом",
+      "with_many": "{{count}} результатов с местом",
+      "with_other": "{{count}} результата с местом",
+      "without_one": "{{count}} результат без места",
+      "without_few": "{{count}} результата без места",
+      "without_many": "{{count}} результатов без места",
+      "without_other": "{{count}} результата без места",
+      "mapLabel": "Карта: откуда документы в результатах"
     }
   }
 }

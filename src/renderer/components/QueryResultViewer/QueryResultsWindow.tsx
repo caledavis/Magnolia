@@ -348,6 +348,17 @@ export function QueryResultsWindow() {
             </button>
           )}
           {data.results.length > 0 && (
+            <button
+              className="secondary"
+              style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
+              onClick={() => window.api.sendQueryResultsAction('show-map')}
+              disabled={data.isLoading}
+              title={t('geo.showMapTitle')}
+            >
+              {t('geo.showMap')}
+            </button>
+          )}
+          {data.results.length > 0 && (
             <div style={{ marginInlineEnd: 4 }}>
               <button
                 ref={codeAllBtnRef}

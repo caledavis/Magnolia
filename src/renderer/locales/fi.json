@@ -141,7 +141,8 @@
       "intercoder": "Koodaajien yhtäpitävyys",
       "memo": "Muistio",
       "softwareUpdate": "Ohjelmistopäivitys",
-      "magnoliaUpdate": "Magnolian päivitys"
+      "magnoliaUpdate": "Magnolian päivitys",
+      "resultsMap": "Tuloskartta"
     },
     "update": {
       "checkFailed": "Päivitysten tarkistaminen epäonnistui",
@@ -2209,6 +2210,16 @@
       "preview": "Kartta: {{name}}",
       "insideName": "Alueella {{place}}",
       "withinName": "Enintään {{km}} km:n päässä paikasta {{place}}"
+    },
+    "showMap": "Näytä kartta",
+    "showMapTitle": "Näytä kartalla, mistä näiden tulosten dokumentit ovat peräisin",
+    "resultsMap": {
+      "title": "Tuloskartta",
+      "with_one": "{{count}} tulos, jolla on sijainti",
+      "with_other": "{{count}} tulosta, joilla on sijainti",
+      "without_one": "{{count}} tulos ilman sijaintia",
+      "without_other": "{{count}} tulosta ilman sijaintia",
+      "mapLabel": "Kartta siitä, mistä tulosten dokumentit ovat peräisin"
     }
   }
 }

@@ -1,6 +1,7 @@
 import type { DConn, DNode } from '../utils/document-graph'
 import type { Preferences } from '../stores/preferences-store'
 import type { IntercoderWindowData } from '../components/Analysis/intercoder/IntercoderResults'
+import type { ResultsMapData } from '../components/Geo/results-map-data'
 import type {
   AnalysisMessages,
   ArgsMessage,
@@ -882,6 +883,13 @@ export interface MagnoliaAPI {
   sendIntercoderResultsAction: <A extends keyof IntercoderResultsMessages>(action: A, ...args: IntercoderResultsMessages[A]) => void
   onIntercoderResultsAction: (callback: (message: PayloadMessage<IntercoderResultsMessages>) => void) => () => void
   onIntercoderResultsClosed: (callback: () => void) => () => void
+  // Results Map window: where the query results' documents come from.
+  openResultsMapWindow: (data: ResultsMapData) => void
+  /** Refreshes the Results Map window, if it's open. */
+  updateResultsMapWindow: (data: ResultsMapData) => void
+  getResultsMapData: () => Promise<ResultsMapData | null>
+  onResultsMapData: (callback: (data: ResultsMapData) => void) => () => void
+  onResultsMapClosed: (callback: () => void) => () => void
   // Query results window (pop-out)
   openQueryResultsWindow: (data: QueryResultsInitData) => void
   /** Whether Query Results was popped out when the main window last closed. */

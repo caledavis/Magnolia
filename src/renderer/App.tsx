@@ -91,6 +91,7 @@ import { t } from './i18n'
 import { emptySaveAllowed, noteBulkReset, noteStateMatchesFile } from './stores/empty-save-guard'
 import { memosWindowData, sendCodebookData } from './app/other-windows'
 import { describeQuery } from './app/query-description'
+import { useResultsMapUpdates } from './app/results-map'
 import { useCodebookMessages, useLogbookMessages, useMemoWindowMessages, useQueryBuilderMessages, useQueryResultsWindowMessages, useQueryResultsWindowUpdates, useAnalysisMessages } from './app/window-messages'
 import { useProjectShortcuts } from './app/keyboard-shortcuts'
 import { collectProject, projectHasContent } from './app/project-file'
@@ -2023,6 +2024,7 @@ function App() {
   }, [queryStore.savedQueries])
 
   useQueryResultsWindowUpdates(queryResultsPoppedOut)
+  useResultsMapUpdates()
 
 
   useLogbookMessages()

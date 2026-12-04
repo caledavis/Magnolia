@@ -141,7 +141,8 @@
       "intercoder": "Acuerdo entre codificadores",
       "memo": "Memo",
       "softwareUpdate": "Actualización de software",
-      "magnoliaUpdate": "Actualización de Magnolia"
+      "magnoliaUpdate": "Actualización de Magnolia",
+      "resultsMap": "Mapa de resultados"
     },
     "update": {
       "checkFailed": "No se pudo buscar actualizaciones",
@@ -2298,6 +2299,18 @@
       "preview": "Mapa de {{name}}",
       "insideName": "Dentro de {{place}}",
       "withinName": "A menos de {{km}} km de {{place}}"
+    },
+    "showMap": "Mostrar mapa",
+    "showMapTitle": "Muestra en un mapa de dónde proceden los documentos de estos resultados",
+    "resultsMap": {
+      "title": "Mapa de resultados",
+      "with_one": "{{count}} resultado con ubicación",
+      "with_many": "{{count}} resultados con ubicación",
+      "with_other": "{{count}} resultados con ubicación",
+      "without_one": "{{count}} resultado sin ubicación",
+      "without_many": "{{count}} resultados sin ubicación",
+      "without_other": "{{count}} resultados sin ubicación",
+      "mapLabel": "Mapa de la procedencia de los documentos de los resultados"
     }
   }
 }

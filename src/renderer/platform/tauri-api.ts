@@ -665,6 +665,13 @@ const api: MagnoliaAPI = {
   onIntercoderResultsAction: (callback) => on('intercoder-results-action', callback),
   onIntercoderResultsClosed: (callback) => on('intercoder-results-window-closed', () => callback()),
 
+  // Results Map window: where the query results' documents come from
+  openResultsMapWindow: (data) => void invoke('open_child_window', { kind: 'results-map', data }),
+  updateResultsMapWindow: (data) => void invoke('update_results_map_window', { data }),
+  getResultsMapData: () => invoke('get_window_data'),
+  onResultsMapData: (callback) => on('results-map-init-data', callback),
+  onResultsMapClosed: (callback) => on('results-map-window-closed', () => callback()),
+
   // Query results window (pop-out)
   openQueryResultsWindow: (data) => void invoke('open_child_window', { kind: 'query-results', data }),
   wasQueryResultsPoppedOut: () => invoke('query_results_popped_out'),

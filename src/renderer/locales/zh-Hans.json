@@ -141,7 +141,8 @@
       "intercoder": "编码者间一致性",
       "memo": "备忘录",
       "softwareUpdate": "软件更新",
-      "magnoliaUpdate": "Magnolia 更新"
+      "magnoliaUpdate": "Magnolia 更新",
+      "resultsMap": "结果地图"
     },
     "update": {
       "checkFailed": "无法检查更新",
@@ -2120,6 +2121,14 @@
       "preview": "{{name}} 的地图",
       "insideName": "位于 {{place}} 内",
       "withinName": "距 {{place}} {{km}} 公里内"
+    },
+    "showMap": "显示地图",
+    "showMapTitle": "在地图上显示这些结果中的文档来自哪里",
+    "resultsMap": {
+      "title": "结果地图",
+      "with_other": "有位置的结果：{{count}} 个",
+      "without_other": "无位置的结果：{{count}} 个",
+      "mapLabel": "结果中文档来源地的地图"
     }
   }
 }

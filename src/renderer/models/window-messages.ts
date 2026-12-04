@@ -121,6 +121,8 @@ export interface QueryResultsMessages {
   'code-all-existing-code': [code: { guid: string }]
   /** Select every document (and survey respondent) the results came from. */
   'select-documents': []
+  /** Open the Results Map window. */
+  'show-map': []
   'run-saved-query': [query: { guid: string }]
   'delete-saved-query': [query: { guid: string }]
   'rename-saved-query': [query: { guid: string; name: string }]

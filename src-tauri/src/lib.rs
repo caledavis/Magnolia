@@ -185,6 +185,7 @@ pub fn run() {
             commands::update_query_results_window,
             commands::query_results_popped_out,
             commands::update_intercoder_results_window,
+            commands::update_results_map_window,
             commands::close_child_window,
             commands::update_memos_window,
             commands::get_window_data,

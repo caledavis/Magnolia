@@ -141,7 +141,8 @@
       "intercoder": "Узгодженість кодувальників",
       "memo": "Нотатка",
       "softwareUpdate": "Оновлення програми",
-      "magnoliaUpdate": "Оновлення Magnolia"
+      "magnoliaUpdate": "Оновлення Magnolia",
+      "resultsMap": "Мапа результатів"
     },
     "update": {
       "checkFailed": "Не вдалося перевірити оновлення",
@@ -2387,6 +2388,20 @@
       "preview": "Мапа: {{name}}",
       "insideName": "Усередині: {{place}}",
       "withinName": "Не далі {{km}} км від: {{place}}"
+    },
+    "showMap": "Показати мапу",
+    "showMapTitle": "Показати на мапі, звідки документи в цих результатах",
+    "resultsMap": {
+      "title": "Мапа результатів",
+      "with_one": "{{count}} результат із місцем",
+      "with_few": "{{count}} результати з місцем",
+      "with_many": "{{count}} результатів із місцем",
+      "with_other": "{{count}} результату з місцем",
+      "without_one": "{{count}} результат без місця",
+      "without_few": "{{count}} результати без місця",
+      "without_many": "{{count}} результатів без місця",
+      "without_other": "{{count}} результату без місця",
+      "mapLabel": "Мапа: звідки документи в результатах"
     }
   }
 }

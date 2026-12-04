@@ -24,6 +24,7 @@ import { generateGuid } from '../utils/guid'
 import { useTranslation } from 'react-i18next'
 import { memosWindowData, sendCodebookData, checkoutLockedByNow, deleteMemoEverywhere, openMemoEditor } from './other-windows'
 import { describeQuery, withinQueries } from './query-description'
+import { useResultsMapStore } from './results-map'
 import { wordCondition, sentenceCondition } from '../components/Analysis/word-counts'
 import { useSurveyViewStore } from '../stores/survey-view-store'
 import { showMemoLocation } from '../utils/show-memo'
@@ -400,6 +401,9 @@ export function useQueryResultsWindowMessages(handlers: QueryResultsWindowHandle
         case 'code-all-existing-code':
           // As from the pane: every result gets the code.
           codeAllResults(payload.guid)
+          break
+        case 'show-map':
+          useResultsMapStore.getState().show()
           break
         case 'select-documents': {
           // Mirror handleSelectDocuments from QueryResultViewer:
