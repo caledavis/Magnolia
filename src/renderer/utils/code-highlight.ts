@@ -52,11 +52,12 @@ export function multiColorUnderline(colors: string[]): React.CSSProperties {
   }
 }
 
-/** A highlight's fill, as if drawn with a highlighter: a touch more ink
- *  along the bottom of each line. `alpha` is its strength through the
+/** A highlight's fill, as if drawn with a highlighter: barely any ink at
+ *  the top of each line, a touch more along the bottom. `alpha` is its
+ *  strength through the
  *  middle; text documents and PDFs share this, so they look alike. */
 export function highlightFill(colors: string[], alpha: number): string {
-  return `linear-gradient(to bottom, ${blendColors(colors, alpha - 0.015)}, ${blendColors(colors, alpha)} 45%, ${blendColors(colors, alpha + 0.07)})`
+  return `linear-gradient(to bottom, ${blendColors(colors, 0.01)}, ${blendColors(colors, alpha)} 45%, ${blendColors(colors, alpha + 0.07)})`
 }
 
 /** How round a highlight's ends are, as if drawn with a highlighter. */
