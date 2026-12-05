@@ -473,6 +473,7 @@
     "tags.removeNameFrom.question": "Remove {{name}} from this question",
     "tags.editTagsEllipsis": "Edit Tags...",
     "tags.editTags": "Edit Tags",
+    "tags.dragSelection": "{{count}} selected",
     "codes.filterPlaceholder": "Filter codes...",
     "codes.noMatch": "No codes match \"{{query}}\".",
     "codes.filter": "Filter codes",

@@ -556,7 +556,8 @@
       "question": "Αφαίρεση του «{{name}}» από αυτή την ερώτηση"
     },
     "editTagsEllipsis": "Επεξεργασία ετικετών…",
-    "editTags": "Επεξεργασία ετικετών"
+    "editTags": "Επεξεργασία ετικετών",
+    "dragSelection": "{{count}} επιλεγμένα"
   },
   "codes": {
     "filterPlaceholder": "Φιλτράρισμα κωδικών…",

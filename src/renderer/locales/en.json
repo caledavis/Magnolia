@@ -556,7 +556,8 @@
       "question": "Remove {{name}} from this question"
     },
     "editTagsEllipsis": "Edit Tags...",
-    "editTags": "Edit Tags"
+    "editTags": "Edit Tags",
+    "dragSelection": "{{count}} selected"
   },
   "codes": {
     "filterPlaceholder": "Filter codes...",

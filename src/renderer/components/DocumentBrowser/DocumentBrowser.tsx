@@ -1282,7 +1282,7 @@ function TagItem({
   tag,
   depth,
   isSelected,
-  selectedTagGuids,
+  onDragStart,
   onClick,
   onDoubleClick,
   onContextMenu
@@ -1290,51 +1290,19 @@ function TagItem({
   tag: import('../../models/types').QDASet
   depth: number
   isSelected?: boolean
-  selectedTagGuids?: Set<string>
+  /** Dragging it (with the rest of the selection, if it's in it). */
+  onDragStart: (e: React.DragEvent) => void
   onClick?: (e: React.MouseEvent) => void
   onDoubleClick?: (e: React.MouseEvent) => void
   onContextMenu: (e: React.MouseEvent) => void
 }) {
-  const { t } = useTranslation()
   return (
     <div
       role="treeitem"
       aria-level={depth > 1 ? 2 : 1}
       aria-selected={!!isSelected}
       draggable
-      onDragStart={(e) => {
-        // If this tag is selected and there are other selected tags, drag them all
-        const guids = isSelected && selectedTagGuids && selectedTagGuids.size > 1
-          ? Array.from(selectedTagGuids)
-          : [tag.guid]
-        e.dataTransfer.setData('application/x-magnolia-tag', JSON.stringify(guids))
-        // Relationship-map JSON payload.
-        const tags = useTagStore.getState().tags
-        const nameByGuid = new Map(tags.map((t) => [t.guid, t.value || t.name]))
-        if (guids.length === 1) {
-          e.dataTransfer.setData('application/json', JSON.stringify({
-            kind: 'tag',
-            entityGuid: tag.guid,
-            label: tag.value || tag.name
-          }))
-        } else {
-          e.dataTransfer.setData('application/json', JSON.stringify({
-            kind: 'multi',
-            items: guids.map((g) => ({ kind: 'tag', entityGuid: g, label: nameByGuid.get(g) ?? t('common.tag') }))
-          }))
-        }
-        e.dataTransfer.effectAllowed = 'copy'
-
-        // Custom drag ghost for multi-drag
-        if (guids.length > 1) {
-          const ghost = document.createElement('div')
-          ghost.textContent = `${guids.length} tags`
-          ghost.style.cssText = 'position:fixed;left:-9999px;top:0;padding:4px 10px;border-radius:4px;background:var(--accent,#4a9eff);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;'
-          document.body.appendChild(ghost)
-          e.dataTransfer.setDragImage(ghost, 0, 0)
-          requestAnimationFrame(() => document.body.removeChild(ghost))
-        }
-      }}
+      onDragStart={onDragStart}
       style={{
         padding: '3px 8px',
         paddingInlineStart: 8 + depth * 16,
@@ -1370,10 +1338,16 @@ function TagItem({
   )
 }
 
+/** A category's key in the Tags pane's selection (tags are by guid). */
+const CAT_KEY = 'cat:'
+
 function TagCategoryItem({
   category,
   tags,
   selectedTagGuids,
+  isSelected,
+  onCategoryClick,
+  onDragStart,
   onTagClick,
   onTagDoubleClick,
   onContextMenu,
@@ -1383,6 +1357,10 @@ function TagCategoryItem({
   category: import('../../models/types').TagCategory
   tags: import('../../models/types').QDASet[]
   selectedTagGuids: Set<string>
+  isSelected: boolean
+  onCategoryClick: (e: React.MouseEvent) => void
+  /** Dragging a row (`key`: a tag's guid, or CAT_KEY + this category's). */
+  onDragStart: (e: React.DragEvent, key: string) => void
   onTagClick: (tagGuid: string, e: React.MouseEvent) => void
   onTagDoubleClick?: (tagGuid: string, e: React.MouseEvent) => void
   onContextMenu: (e: React.MouseEvent, tagGuid: string) => void
@@ -1402,29 +1380,9 @@ function TagCategoryItem({
         role="treeitem"
         aria-level={1}
         aria-expanded={effectiveExpanded}
-        data-tree-enter="click"
+        aria-selected={isSelected}
         draggable
-        onDragStart={(e) => {
-          // Drag all tags in this category
-          e.dataTransfer.setData('application/x-magnolia-tag', JSON.stringify(tags.map((t) => t.guid)))
-          // Category-aware payload: drop targets that understand grouping
-          // (e.g. Results in Documents) read this to nest the tags under
-          // their parent category in the results grid. Targets that don't
-          // understand it just see the bundled tag guids above and behave
-          // as before.
-          e.dataTransfer.setData('application/x-magnolia-category', JSON.stringify({
-            categoryGuid: category.guid,
-            name: category.name,
-            tagGuids: tags.map((t) => t.guid)
-          }))
-          // Relationship-map JSON payload — whole category as a single node.
-          e.dataTransfer.setData('application/json', JSON.stringify({
-            kind: 'tag-category',
-            entityGuid: category.guid,
-            label: category.name
-          }))
-          e.dataTransfer.effectAllowed = 'copy'
-        }}
+        onDragStart={(e) => onDragStart(e, CAT_KEY + category.guid)}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -1435,11 +1393,26 @@ function TagCategoryItem({
           fontSize: 'var(--font-size-sm)',
           fontWeight: 600,
           color: 'var(--text-secondary)',
-          opacity: dimmed ? 0.45 : 1
+          opacity: dimmed ? 0.45 : 1,
+          // Shift-click range select would otherwise also extend a text
+          // selection across the rows.
+          userSelect: 'none',
+          borderRadius: 'var(--radius-sm)',
+          background: isSelected ? 'var(--selection-bg)' : undefined
         }}
-        onClick={() => setExpanded(!expanded)}
+        // A click selects it (as a code with subcodes); the chevron, or a
+        // double-click, opens and closes it.
+        onClick={onCategoryClick}
+        onDoubleClick={() => setExpanded(!expanded)}
       >
-        <Icon icon={effectiveExpanded ? faChevronDown : faChevronRight} style={{ fontSize: 9, width: 12, textAlign: 'center', opacity: 0.6 }} />
+        <span
+          data-tree-toggle
+          onClick={(e) => { e.stopPropagation(); setExpanded(!expanded) }}
+          onDoubleClick={(e) => e.stopPropagation()}
+          style={{ display: 'inline-flex', cursor: 'pointer' }}
+        >
+          <Icon icon={effectiveExpanded ? faChevronDown : faChevronRight} style={{ fontSize: 9, width: 12, textAlign: 'center', opacity: 0.6 }} />
+        </span>
         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {category.name}
         </span>
@@ -1450,7 +1423,7 @@ function TagCategoryItem({
           tag={tag}
           depth={2}
           isSelected={selectedTagGuids.has(tag.guid)}
-          selectedTagGuids={selectedTagGuids}
+          onDragStart={(e) => onDragStart(e, tag.guid)}
           onClick={(e) => onTagClick(tag.guid, e)}
           onDoubleClick={onTagDoubleClick ? (e) => onTagDoubleClick(tag.guid, e) : undefined}
           onContextMenu={(e) => onContextMenu(e, tag.guid)}
@@ -2436,7 +2409,9 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
       return next
     })
   }, [])
-  const [selectedTagGuids, setSelectedTagGuids] = useState<Set<string>>(new Set())
+  // The Tags pane's selection: tags by guid, categories as `cat:<guid>`.
+  const [tagPaneSelection, setTagPaneSelection] = useState<Set<string>>(new Set())
+  const selectedTagGuids = useMemo(() => new Set([...tagPaneSelection].filter((k) => !k.startsWith(CAT_KEY))), [tagPaneSelection])
   const [tagSearchOpen, setTagSearchOpen] = useState(false)
   const [tagSearchQuery, setTagSearchQuery] = useState('')
   const closeTagSearch = useCallback(() => {
@@ -2487,20 +2462,25 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
     return uncategorised.filter((t) => (t.value || t.name).toLowerCase().includes(trimmedTagSearch))
   }, [tags, trimmedTagSearch])
 
-  // Flat ordered list of all tag GUIDs in display order (for shift-click
-  // range) — built from the filtered view so a search doesn't let range-
-  // select reach tags the user can't currently see.
+  // Flat ordered list of the pane's rows in display order (for shift-click
+  // range): each category, then its tags — built from the filtered view so
+  // a search doesn't let range-select reach rows the user can't see.
   const flatTagGuids = useMemo(() => {
     const result: string[] = []
     for (const cat of categories) {
-      for (const t of filteredCategoryTags.get(cat.guid)?.visibleTags ?? []) {
+      const visible = filteredCategoryTags.get(cat.guid)?.visibleTags ?? []
+      if (trimmedTagSearch && visible.length === 0) continue
+      result.push(CAT_KEY + cat.guid)
+      for (const t of visible) {
         result.push(t.guid)
       }
     }
     for (const t of visibleUncategorisedTags) result.push(t.guid)
     return result
-  }, [categories, filteredCategoryTags, visibleUncategorisedTags])
+  }, [categories, filteredCategoryTags, visibleUncategorisedTags, trimmedTagSearch])
 
+  /** A click on a tag or category (`tagGuid` is a tag's guid, or a
+   *  category's key: CAT_KEY + its guid). */
   const handleTagClick = useCallback((tagGuid: string, e: React.MouseEvent) => {
     // A shift-click with no usable anchor (nothing clicked yet, or the
     // anchor has since been filtered out / deleted) falls through to a
@@ -2514,15 +2494,15 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
         const lo = Math.min(from, to)
         const hi = Math.max(from, to)
         const range = flatTagGuids.slice(lo, hi + 1)
-        setSelectedTagGuids((prev) => {
+        setTagPaneSelection((prev) => {
           const next = new Set(prev)
           for (const g of range) next.add(g)
           return next
         })
       }
-    } else if (e.metaKey || e.ctrlKey) {
+    } else if (e.metaKey || e.ctrlKey || e.altKey) {
       // Toggle tag in selection
-      setSelectedTagGuids((prev) => {
+      setTagPaneSelection((prev) => {
         const next = new Set(prev)
         if (next.has(tagGuid)) next.delete(tagGuid)
         else next.add(tagGuid)
@@ -2531,13 +2511,60 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
       lastClickedTagRef.current = tagGuid
     } else {
       // Single select
-      setSelectedTagGuids((prev) => {
+      setTagPaneSelection((prev) => {
         if (prev.size === 1 && prev.has(tagGuid)) return new Set()
         return new Set([tagGuid])
       })
       lastClickedTagRef.current = tagGuid
     }
   }, [flatTagGuids])
+
+  /** Dragging a tag or category row: the whole selection if the row is in
+   *  it, else just the row. Categories go as categories (Group by makes a
+   *  band of each; the Relationship Map a node), with every tag they hold
+   *  for targets that take tags. */
+  const handleTagPaneDragStart = useCallback((e: React.DragEvent, key: string) => {
+    const keys = tagPaneSelection.has(key) && tagPaneSelection.size > 1
+      ? flatTagGuids.filter((k) => tagPaneSelection.has(k))
+      : [key]
+    const catGuids = keys.filter((k) => k.startsWith(CAT_KEY)).map((k) => k.slice(CAT_KEY.length))
+    const cats = catGuids.map((g) => categories.find((c) => c.guid === g)).filter((c): c is TagCategory => !!c)
+    const tagsOfCat = (g: string) => tags.filter((t) => t.categoryGuid === g)
+    // Tags chosen on their own, not as part of a category also chosen.
+    const looseTags = keys.filter((k) => !k.startsWith(CAT_KEY)).filter((g) => {
+      const tag = tags.find((t) => t.guid === g)
+      return tag && !(tag.categoryGuid && catGuids.includes(tag.categoryGuid))
+    })
+    const allTagGuids = [...cats.flatMap((c) => tagsOfCat(c.guid).map((t) => t.guid)), ...looseTags]
+    e.dataTransfer.setData('application/x-magnolia-tag', JSON.stringify(allTagGuids))
+    if (cats.length > 0) {
+      // Category-aware payload: drop targets that understand grouping
+      // (e.g. Results in Documents) nest each category's tags under it;
+      // the loose tags come along as themselves. Targets that don't
+      // understand it see the bundled tag guids above.
+      e.dataTransfer.setData('application/x-magnolia-category', JSON.stringify([
+        ...cats.map((c) => ({ categoryGuid: c.guid, name: c.name, tagGuids: tagsOfCat(c.guid).map((t) => t.guid) })),
+        ...looseTags.map((g) => ({ tagGuid: g }))
+      ]))
+    }
+    // Relationship-map JSON payload: a category is one node.
+    const nameOfTag = (g: string) => { const tag = tags.find((t) => t.guid === g); return tag ? tag.value || tag.name : t('common.tag') }
+    const items = [
+      ...cats.map((c) => ({ kind: 'tag-category', entityGuid: c.guid, label: c.name })),
+      ...looseTags.map((g) => ({ kind: 'tag', entityGuid: g, label: nameOfTag(g) }))
+    ]
+    e.dataTransfer.setData('application/json', JSON.stringify(items.length === 1 ? items[0] : { kind: 'multi', items }))
+    e.dataTransfer.effectAllowed = 'copy'
+    // A drag image saying how many, for more than one.
+    if (keys.length > 1) {
+      const ghost = document.createElement('div')
+      ghost.textContent = t('tags.dragSelection', { count: keys.length })
+      ghost.style.cssText = 'position:fixed;left:-9999px;top:0;padding:4px 10px;border-radius:4px;background:var(--accent,#4a9eff);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;'
+      document.body.appendChild(ghost)
+      e.dataTransfer.setDragImage(ghost, 0, 0)
+      requestAnimationFrame(() => document.body.removeChild(ghost))
+    }
+  }, [tagPaneSelection, flatTagGuids, categories, tags, t])
 
   const handleTagSelectDocs = useCallback((tagGuid: string) => {
     const tag = tags.find((t) => t.guid === tagGuid)
@@ -2549,7 +2576,11 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
 
   const handleSelectAllActiveTags = useCallback(() => {
     const allMembers = new Set<string>()
-    for (const tGuid of selectedTagGuids) {
+    const chosen = new Set(selectedTagGuids)
+    for (const k of tagPaneSelection) {
+      if (k.startsWith(CAT_KEY)) for (const tag of tags) if (tag.categoryGuid === k.slice(CAT_KEY.length)) chosen.add(tag.guid)
+    }
+    for (const tGuid of chosen) {
       const tag = tags.find((t) => t.guid === tGuid)
       if (tag) {
         for (const g of tag.memberSourceGuids) allMembers.add(g)
@@ -2559,7 +2590,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
       selectDocuments(allMembers)
     }
     setTagContextMenu(null)
-  }, [selectedTagGuids, tags, selectDocuments])
+  }, [selectedTagGuids, tagPaneSelection, tags, selectDocuments])
 
   const handleBetweenFilter = useCallback((tagGuid: string, value2: string, mode: 'between' | 'not-between') => {
     const tag = tags.find((t) => t.guid === tagGuid)
@@ -3061,6 +3092,9 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
                           category={cat}
                           tags={catTags}
                           selectedTagGuids={selectedTagGuids}
+                          isSelected={tagPaneSelection.has(CAT_KEY + cat.guid)}
+                          onCategoryClick={(e) => handleTagClick(CAT_KEY + cat.guid, e)}
+                          onDragStart={handleTagPaneDragStart}
                           onTagClick={handleTagClick}
                           onTagDoubleClick={(tagGuid) => handleTagSelectDocs(tagGuid)}
                           onContextMenu={(e, tagGuid) => {
@@ -3080,7 +3114,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
                         tag={tag}
                         depth={1}
                         isSelected={selectedTagGuids.has(tag.guid)}
-                        selectedTagGuids={selectedTagGuids}
+                        onDragStart={(e) => handleTagPaneDragStart(e, tag.guid)}
                         onClick={(e) => handleTagClick(tag.guid, e)}
                         onDoubleClick={() => handleTagSelectDocs(tag.guid)}
                         onContextMenu={(e) => {
@@ -3117,12 +3151,12 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             >
               {t('tags.selectDocs')}
             </div>
-            {selectedTagGuids.size > 1 && (
+            {tagPaneSelection.size > 1 && (
               <div
                 className="context-menu-item"
                 onClick={handleSelectAllActiveTags}
               >
-                {t('tags.selectAllActive', { count: selectedTagGuids.size })}
+                {t('tags.selectAllActive', { count: tagPaneSelection.size })}
               </div>
             )}
             {isDateOrNumber && catTags.length > 0 && (
@@ -3188,7 +3222,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
               style={{ color: 'var(--menu-fg-danger)' }}
               onClick={() => {
                 deleteTag(tagContextMenu.tagGuid)
-                setSelectedTagGuids((prev) => {
+                setTagPaneSelection((prev) => {
                   const next = new Set(prev)
                   next.delete(tagContextMenu.tagGuid)
                   return next

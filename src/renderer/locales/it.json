@@ -567,7 +567,8 @@
       "question": "Rimuovi {{name}} da questa domanda"
     },
     "editTagsEllipsis": "Modifica etichette…",
-    "editTags": "Modifica etichette"
+    "editTags": "Modifica etichette",
+    "dragSelection": "{{count}} selezionati"
   },
   "codes": {
     "filterPlaceholder": "Filtra codici…",

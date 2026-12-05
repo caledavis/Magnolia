@@ -556,7 +556,8 @@
       "question": "{{name}} को इस प्रश्न से हटाएँ"
     },
     "editTagsEllipsis": "टैग संपादित करें…",
-    "editTags": "टैग संपादित करें"
+    "editTags": "टैग संपादित करें",
+    "dragSelection": "{{count}} चुने गए"
   },
   "codes": {
     "filterPlaceholder": "कोड फ़िल्टर करें…",

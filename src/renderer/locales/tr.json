@@ -556,7 +556,8 @@
       "question": "Bu sorudan kaldır: {{name}}"
     },
     "editTagsEllipsis": "Etiketleri düzenle…",
-    "editTags": "Etiketleri düzenle"
+    "editTags": "Etiketleri düzenle",
+    "dragSelection": "{{count}} seçili"
   },
   "codes": {
     "filterPlaceholder": "Kodları süz…",

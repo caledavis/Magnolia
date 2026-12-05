@@ -545,7 +545,8 @@
       "question": "从此问题移除“{{name}}”"
     },
     "editTagsEllipsis": "编辑标签…",
-    "editTags": "编辑标签"
+    "editTags": "编辑标签",
+    "dragSelection": "已选 {{count}} 项"
   },
   "codes": {
     "filterPlaceholder": "筛选代码…",

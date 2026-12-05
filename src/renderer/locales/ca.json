@@ -567,7 +567,8 @@
       "question": "Treu {{name}} d’aquesta pregunta"
     },
     "editTagsEllipsis": "Edita les etiquetes…",
-    "editTags": "Edita les etiquetes"
+    "editTags": "Edita les etiquetes",
+    "dragSelection": "{{count}} seleccionats"
   },
   "codes": {
     "filterPlaceholder": "Filtra els codis…",

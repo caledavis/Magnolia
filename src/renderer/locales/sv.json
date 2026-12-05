@@ -556,7 +556,8 @@
       "question": "Ta bort {{name}} från den här frågan"
     },
     "editTagsEllipsis": "Redigera taggar…",
-    "editTags": "Redigera taggar"
+    "editTags": "Redigera taggar",
+    "dragSelection": "{{count}} valda"
   },
   "codes": {
     "filterPlaceholder": "Filtrera koder…",

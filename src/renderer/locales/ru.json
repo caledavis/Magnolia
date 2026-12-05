@@ -578,7 +578,8 @@
       "question": "Убрать «{{name}}» с этого вопроса"
     },
     "editTagsEllipsis": "Изменить метки…",
-    "editTags": "Изменить метки"
+    "editTags": "Изменить метки",
+    "dragSelection": "Выбрано: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "Фильтр кодов…",

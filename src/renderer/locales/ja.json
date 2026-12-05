@@ -545,7 +545,8 @@
       "question": "この質問から「{{name}}」を外す"
     },
     "editTagsEllipsis": "タグを編集…",
-    "editTags": "タグを編集"
+    "editTags": "タグを編集",
+    "dragSelection": "{{count}} 件を選択"
   },
   "codes": {
     "filterPlaceholder": "コードを絞り込む…",

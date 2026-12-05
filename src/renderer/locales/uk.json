@@ -578,7 +578,8 @@
       "question": "Зняти «{{name}}» з цього питання"
     },
     "editTagsEllipsis": "Змінити мітки…",
-    "editTags": "Змінити мітки"
+    "editTags": "Змінити мітки",
+    "dragSelection": "Вибрано: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "Фільтр кодів…",

@@ -556,7 +556,8 @@
       "question": "Poista {{name}} tästä kysymyksestä"
     },
     "editTagsEllipsis": "Muokkaa tunnisteita…",
-    "editTags": "Muokkaa tunnisteita"
+    "editTags": "Muokkaa tunnisteita",
+    "dragSelection": "{{count}} valittu"
   },
   "codes": {
     "filterPlaceholder": "Suodata koodeja…",

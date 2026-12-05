@@ -556,7 +556,8 @@
       "question": "Fjern {{name}} fra dette spørsmålet"
     },
     "editTagsEllipsis": "Rediger etiketter …",
-    "editTags": "Rediger etiketter"
+    "editTags": "Rediger etiketter",
+    "dragSelection": "{{count}} valgt"
   },
   "codes": {
     "filterPlaceholder": "Filtrer koder …",

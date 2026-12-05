@@ -213,10 +213,19 @@ let runToken = 0
 
 /** Resolve after the next frame has been painted, so the loading bar is
  *  on screen before the run starts (needed when a run falls back to the
- *  main thread, which would otherwise block it from painting). */
+ *  main thread, which would otherwise block it from painting). A window
+ *  that can't be seen (wholly behind another, as the main window can be
+ *  behind a popped-out analysis whose number was clicked) paints no
+ *  frames, so after PAINT_WAIT_MS it runs anyway. */
+const PAINT_WAIT_MS = 100
 function afterNextPaint(): Promise<void> {
   if (typeof requestAnimationFrame === 'undefined') return Promise.resolve()
-  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+  return new Promise((resolve) => {
+    let done = false
+    const go = (): void => { if (!done) { done = true; resolve() } }
+    requestAnimationFrame(() => setTimeout(go, 0))
+    setTimeout(go, PAINT_WAIT_MS)
+  })
 }
 
 /** Show the loading bar, let it paint, then run `query` in the background

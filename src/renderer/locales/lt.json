@@ -578,7 +578,8 @@
       "question": "Pašalinti „{{name}}“ iš šio klausimo"
     },
     "editTagsEllipsis": "Keisti žymas…",
-    "editTags": "Keisti žymas"
+    "editTags": "Keisti žymas",
+    "dragSelection": "Pasirinkta: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "Filtruoti kodus…",

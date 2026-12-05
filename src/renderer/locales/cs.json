@@ -578,7 +578,8 @@
       "question": "Odebrat {{name}} z této otázky"
     },
     "editTagsEllipsis": "Upravit štítky…",
-    "editTags": "Upravit štítky"
+    "editTags": "Upravit štítky",
+    "dragSelection": "Vybráno: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "Filtrovat kódy…",

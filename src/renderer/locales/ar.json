@@ -600,7 +600,8 @@
       "question": "إزالة {{name}} من هذا السؤال"
     },
     "editTagsEllipsis": "تحرير الوسوم…",
-    "editTags": "تحرير الوسوم"
+    "editTags": "تحرير الوسوم",
+    "dragSelection": "المحدد: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "تصفية الرموز…",

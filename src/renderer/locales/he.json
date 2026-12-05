@@ -567,7 +567,8 @@
       "question": "הסרת {{name}} מהשאלה הזו"
     },
     "editTagsEllipsis": "עריכת תגיות…",
-    "editTags": "עריכת תגיות"
+    "editTags": "עריכת תגיות",
+    "dragSelection": "נבחרו: {{count}}"
   },
   "codes": {
     "filterPlaceholder": "סינון קודים…",

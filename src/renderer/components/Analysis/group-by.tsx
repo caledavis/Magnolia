@@ -123,11 +123,18 @@ export function parseGroupByDrop(e: React.DragEvent): GroupByEntry[] {
     }
     return [{ kind: 'folder', folderGuid, name }]
   }
+  // The Tags pane's categories: one, or a list of them (several selected),
+  // with any tags chosen on their own beside them.
   const catJson = e.dataTransfer.getData('application/x-magnolia-category')
   if (catJson) {
     try {
-      const parsed = JSON.parse(catJson) as { categoryGuid: string; name?: string }
-      if (parsed.categoryGuid) return [{ kind: 'category', categoryGuid: parsed.categoryGuid, name: parsed.name }]
+      const parsed = JSON.parse(catJson) as unknown
+      const items = (Array.isArray(parsed) ? parsed : [parsed]) as { categoryGuid?: string; name?: string; tagGuid?: string }[]
+      const entries: GroupByEntry[] = items.flatMap((it): GroupByEntry[] =>
+        it.categoryGuid ? [{ kind: 'category', categoryGuid: it.categoryGuid, name: it.name }]
+          : it.tagGuid ? [{ kind: 'tag', tagGuid: it.tagGuid }]
+            : [])
+      if (entries.length > 0) return entries
     } catch { /* fall through */ }
   }
   const tagJson = e.dataTransfer.getData('application/x-magnolia-tag')

@@ -2567,8 +2567,9 @@ textarea {
 }
 .queries-map-key {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   font-size: 11px;
 }
 .queries-map-key-item {
@@ -2576,6 +2577,7 @@ textarea {
   align-items: center;
   gap: 5px;
   min-width: 0;
+  max-width: 100%;
 }
 .queries-map-key-name {
   font-weight: 600;
