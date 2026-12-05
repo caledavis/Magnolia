@@ -1558,8 +1558,8 @@
     "mapWithout_other": "{{count}} dokumenter uden placering",
     "mapDot_one": "{{place}}: {{count}} dokument",
     "mapDot_other": "{{place}}: {{count}} dokumenter",
-    "mapShow": "Vis",
-    "mapGroupTitle": "Vis kun dokumenterne i {{group}}"
+    "mapGroupTitle": "Vis kun dokumenterne i {{group}}",
+    "mapGroups": "Grupper"
   },
   "codeFreq": {
     "howCalculated": "Hvordan beregnes disse procenter?",

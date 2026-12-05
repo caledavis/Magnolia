@@ -1558,8 +1558,8 @@
     "mapWithout_other": "{{count}} documents without a location",
     "mapDot_one": "{{place}}: {{count}} document",
     "mapDot_other": "{{place}}: {{count}} documents",
-    "mapShow": "Show",
-    "mapGroupTitle": "Show only the documents in {{group}}"
+    "mapGroupTitle": "Show only the documents in {{group}}",
+    "mapGroups": "Groups"
   },
   "codeFreq": {
     "howCalculated": "How are these percentages calculated?",

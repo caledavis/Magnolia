@@ -1498,8 +1498,8 @@
     "mapWith_other": "場所のある文書 {{count}} 件",
     "mapWithout_other": "場所のない文書 {{count}} 件",
     "mapDot_other": "{{place}}：文書 {{count}} 件",
-    "mapShow": "表示",
-    "mapGroupTitle": "{{group}} の文書だけを表示"
+    "mapGroupTitle": "{{group}} の文書だけを表示",
+    "mapGroups": "グループ"
   },
   "codeFreq": {
     "howCalculated": "このパーセントはどう計算されますか？",

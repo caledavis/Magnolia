@@ -1798,8 +1798,8 @@
     "mapDot_few": "{{place}}: {{count}} مستندات",
     "mapDot_many": "{{place}}: {{count}} مستندًا",
     "mapDot_other": "{{place}}: {{count}} مستند",
-    "mapShow": "عرض",
-    "mapGroupTitle": "عرض مستندات {{group}} فقط"
+    "mapGroupTitle": "عرض مستندات {{group}} فقط",
+    "mapGroups": "المجموعات"
   },
   "codeFreq": {
     "howCalculated": "كيف تُحسب هذه النسب المئوية؟",

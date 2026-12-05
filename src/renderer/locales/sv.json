@@ -1558,8 +1558,8 @@
     "mapWithout_other": "{{count}} dokument utan plats",
     "mapDot_one": "{{place}}: {{count}} dokument",
     "mapDot_other": "{{place}}: {{count}} dokument",
-    "mapShow": "Visa",
-    "mapGroupTitle": "Visa bara dokumenten i {{group}}"
+    "mapGroupTitle": "Visa bara dokumenten i {{group}}",
+    "mapGroups": "Grupper"
   },
   "codeFreq": {
     "howCalculated": "Hur beräknas procentsatserna?",

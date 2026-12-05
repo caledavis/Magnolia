@@ -1678,8 +1678,8 @@
     "mapDot_few": "{{place}}: {{count}} dokumentai",
     "mapDot_many": "{{place}}: {{count}} dokumento",
     "mapDot_other": "{{place}}: {{count}} dokumentų",
-    "mapShow": "Rodyti",
-    "mapGroupTitle": "Rodyti tik grupės {{group}} dokumentus"
+    "mapGroupTitle": "Rodyti tik grupės {{group}} dokumentus",
+    "mapGroups": "Grupės"
   },
   "codeFreq": {
     "howCalculated": "Kaip apskaičiuojami šie procentai?",

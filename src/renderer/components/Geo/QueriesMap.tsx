@@ -218,47 +218,53 @@ export function QueriesMap({ series, sources, groups, onDocumentClick, height = 
           </span>
         ))}
       </div>
-      {/* Group by's groups: the documents in those ticked, or all. */}
-      {groups.length > 0 && (
-        <div className="queries-map-groups" role="group" aria-label={t('resultsInDocs.mapShow')}>
-          <span className="queries-map-groups-label">{t('resultsInDocs.mapShow')}</span>
-          {groups.map((g, i) => {
-            const n = locatedIn(g, series, sources)
-            const name = g.band ? `${g.band}: ${g.label}` : g.label
-            const on = shown.some((x) => x.id === g.id)
-            return (
-              <span key={g.id} style={{ display: 'contents' }}>
-                {g.band && g.band !== groups[i - 1]?.band && <span className="queries-map-groups-band">{g.band}</span>}
-                <label
-                  title={t('resultsInDocs.mapGroupTitle', { group: name })}
-                  className={`queries-map-check${n === 0 ? ' empty' : ''}`}
-                >
-                  <input type="checkbox" checked={on} onChange={() => toggle(g.id)} aria-label={`${name} (${n})`} />
-                  {g.label} <span className="queries-map-check-count">{n}</span>
-                </label>
-              </span>
-            )
-          })}
-        </div>
-      )}
       <div role="status" style={{ fontSize: 11, color: 'var(--text-muted)', margin: '8px 0 10px' }}>
         {t('resultsInDocs.mapWith', { count: data.withLocation })} · {t('resultsInDocs.mapWithout', { count: data.withoutLocation })}
       </div>
-      {offline ? (
-        <div
-          role="status"
-          style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 12, border: '1px solid var(--border-color)', borderRadius: 6, color: 'var(--text-muted)', fontSize: 12, background: 'var(--bg-secondary)' }}
-        >
-          {t('geo.offline')}
-        </div>
-      ) : (
-        <div
-          ref={box}
-          role="application"
-          aria-label={t('resultsInDocs.mapLabel')}
-          style={{ height, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}
-        />
-      )}
+      {/* The map, and beside it (as the Document Selector's Selected
+          Documents) Group by's groups to tick. */}
+      <div style={{ display: 'flex', gap: 10 }}>
+        {offline ? (
+          <div
+            role="status"
+            style={{ flex: 1, minWidth: 0, height, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 12, border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', color: 'var(--text-muted)', fontSize: 12, background: 'var(--bg-secondary)' }}
+          >
+            {t('geo.offline')}
+          </div>
+        ) : (
+          <div
+            ref={box}
+            role="application"
+            aria-label={t('resultsInDocs.mapLabel')}
+            style={{ flex: 1, minWidth: 0, height, borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}
+          />
+        )}
+        {groups.length > 0 && (
+          <div className="queries-map-groups" style={{ height }}>
+            <div className="queries-map-groups-head">{t('resultsInDocs.mapGroups')}</div>
+            <div className="queries-map-groups-list" role="group" aria-label={t('resultsInDocs.mapGroups')}>
+              {groups.map((g, i) => {
+                const n = locatedIn(g, series, sources)
+                const name = g.band ? `${g.band}: ${g.label}` : g.label
+                const on = shown.some((x) => x.id === g.id)
+                return (
+                  <div key={g.id}>
+                    {g.band && g.band !== groups[i - 1]?.band && <div className="queries-map-groups-band">{g.band}</div>}
+                    <label
+                      title={t('resultsInDocs.mapGroupTitle', { group: name })}
+                      className={`queries-map-check${g.band ? ' in-band' : ''}${n === 0 ? ' empty' : ''}`}
+                    >
+                      <input type="checkbox" checked={on} onChange={() => toggle(g.id)} aria-label={`${name} (${n})`} />
+                      <span className="queries-map-check-name">{g.label}</span>
+                      <span className="queries-map-check-count">{n}</span>
+                    </label>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

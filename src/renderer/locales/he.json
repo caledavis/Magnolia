@@ -1618,8 +1618,8 @@
     "mapDot_one": "{{place}}: {{count}} מסמך",
     "mapDot_two": "{{place}}: {{count}} מסמכים",
     "mapDot_other": "{{place}}: {{count}} מסמכים",
-    "mapShow": "הצגה",
-    "mapGroupTitle": "הצגת המסמכים שב־{{group}} בלבד"
+    "mapGroupTitle": "הצגת המסמכים שב־{{group}} בלבד",
+    "mapGroups": "קבוצות"
   },
   "codeFreq": {
     "howCalculated": "איך מחושבים האחוזים האלה?",

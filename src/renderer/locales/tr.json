@@ -1558,8 +1558,8 @@
     "mapWithout_other": "Konumu olmayan {{count}} belge",
     "mapDot_one": "{{place}}: {{count}} belge",
     "mapDot_other": "{{place}}: {{count}} belge",
-    "mapShow": "Göster",
-    "mapGroupTitle": "Yalnızca {{group}} içindeki belgeleri göster"
+    "mapGroupTitle": "Yalnızca {{group}} içindeki belgeleri göster",
+    "mapGroups": "Gruplar"
   },
   "codeFreq": {
     "howCalculated": "Bu yüzdeler nasıl hesaplanıyor?",

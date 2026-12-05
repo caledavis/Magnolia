@@ -1678,8 +1678,8 @@
     "mapDot_few": "{{place}}: {{count}} документа",
     "mapDot_many": "{{place}}: {{count}} документов",
     "mapDot_other": "{{place}}: {{count}} документа",
-    "mapShow": "Показать",
-    "mapGroupTitle": "Показать только документы группы {{group}}"
+    "mapGroupTitle": "Показать только документы группы {{group}}",
+    "mapGroups": "Группы"
   },
   "codeFreq": {
     "howCalculated": "Как считаются эти проценты?",

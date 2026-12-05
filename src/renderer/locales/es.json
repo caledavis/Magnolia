@@ -1618,8 +1618,8 @@
     "mapDot_one": "{{place}}: {{count}} documento",
     "mapDot_many": "{{place}}: {{count}} documentos",
     "mapDot_other": "{{place}}: {{count}} documentos",
-    "mapShow": "Mostrar",
-    "mapGroupTitle": "Mostrar solo los documentos de {{group}}"
+    "mapGroupTitle": "Mostrar solo los documentos de {{group}}",
+    "mapGroups": "Grupos"
   },
   "codeFreq": {
     "howCalculated": "¿Cómo se calculan estos porcentajes?",

@@ -1678,8 +1678,8 @@
     "mapDot_few": "{{place}}: {{count}} dokumenty",
     "mapDot_many": "{{place}}: {{count}} dokumentu",
     "mapDot_other": "{{place}}: {{count}} dokumentů",
-    "mapShow": "Zobrazit",
-    "mapGroupTitle": "Zobrazit jen dokumenty ve skupině {{group}}"
+    "mapGroupTitle": "Zobrazit jen dokumenty ve skupině {{group}}",
+    "mapGroups": "Skupiny"
   },
   "codeFreq": {
     "howCalculated": "Jak se tato procenta počítají?",

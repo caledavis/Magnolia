@@ -1498,8 +1498,8 @@
     "mapWith_other": "{{count}} 个文档有位置",
     "mapWithout_other": "{{count}} 个文档没有位置",
     "mapDot_other": "{{place}}：{{count}} 个文档",
-    "mapShow": "显示",
-    "mapGroupTitle": "只显示 {{group}} 中的文档"
+    "mapGroupTitle": "只显示 {{group}} 中的文档",
+    "mapGroups": "分组"
   },
   "codeFreq": {
     "howCalculated": "这些百分比是如何计算的？",

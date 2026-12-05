@@ -1558,8 +1558,8 @@
     "mapWithout_other": "{{count}} asiakirjaa ilman sijaintia",
     "mapDot_one": "{{place}}: {{count}} asiakirja",
     "mapDot_other": "{{place}}: {{count}} asiakirjaa",
-    "mapShow": "Näytä",
-    "mapGroupTitle": "Näytä vain ryhmän {{group}} asiakirjat"
+    "mapGroupTitle": "Näytä vain ryhmän {{group}} asiakirjat",
+    "mapGroups": "Ryhmät"
   },
   "codeFreq": {
     "howCalculated": "Miten nämä prosentit lasketaan?",

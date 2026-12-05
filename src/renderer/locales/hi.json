@@ -1558,8 +1558,8 @@
     "mapWithout_other": "बिना स्थान के {{count}} दस्तावेज़",
     "mapDot_one": "{{place}}: {{count}} दस्तावेज़",
     "mapDot_other": "{{place}}: {{count}} दस्तावेज़",
-    "mapShow": "दिखाएँ",
-    "mapGroupTitle": "केवल {{group}} के दस्तावेज़ दिखाएँ"
+    "mapGroupTitle": "केवल {{group}} के दस्तावेज़ दिखाएँ",
+    "mapGroups": "समूह"
   },
   "codeFreq": {
     "howCalculated": "ये प्रतिशत कैसे निकाले जाते हैं?",

@@ -1558,8 +1558,8 @@
     "mapWithout_other": "{{count}} έγγραφα χωρίς τοποθεσία",
     "mapDot_one": "{{place}}: {{count}} έγγραφο",
     "mapDot_other": "{{place}}: {{count}} έγγραφα",
-    "mapShow": "Εμφάνιση",
-    "mapGroupTitle": "Εμφάνιση μόνο των εγγράφων της ομάδας {{group}}"
+    "mapGroupTitle": "Εμφάνιση μόνο των εγγράφων της ομάδας {{group}}",
+    "mapGroups": "Ομάδες"
   },
   "codeFreq": {
     "howCalculated": "Πώς υπολογίζονται αυτά τα ποσοστά;",
