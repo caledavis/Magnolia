@@ -14,7 +14,7 @@ import type { FeatureCollection } from 'geojson'
 import { useTranslation } from 'react-i18next'
 import type { GeoLocation } from '../../models/types'
 import { bandGeoJson, bboxOf, circleGeoJson, grownBbox, locationGeoJson, polygonsOf } from '../../utils/geo'
-import { isDarkTheme, loadMapLibre, mapStyle, type MapLibre } from './map-style'
+import { loadMapLibre, mapStyle, mapTheme, type MapLibre } from './map-style'
 
 /** The data's credit on a preview: names, not words to translate. */
 const CREDIT = '© OpenStreetMap, OpenFreeMap'
@@ -91,7 +91,7 @@ export function GeoMap({ location, radiusKm, onPick, onOffline, height, label }:
       let ml: MapLibre, style
       try {
         ml = await loadMapLibre()
-        style = await mapStyle(isDarkTheme())
+        style = await mapStyle(mapTheme())
       } catch {
         failed()
         return
@@ -127,11 +127,11 @@ export function GeoMap({ location, radiusKm, onPick, onOffline, height, label }:
       map.on('error', (e) => console.warn('map:', e.error?.message ?? e))
       if (interactive) map.getCanvas().style.cursor = 'crosshair'
       // Restyle with the theme.
-      let dark = isDarkTheme()
+      let theme = mapTheme()
       observer = new MutationObserver(() => {
-        if (isDarkTheme() === dark) return
-        dark = isDarkTheme()
-        mapStyle(dark).then((s) => {
+        if (mapTheme() === theme) return
+        theme = mapTheme()
+        mapStyle(theme).then((s) => {
           setReady(false)
           map.setStyle(s)
         }).catch(() => {})

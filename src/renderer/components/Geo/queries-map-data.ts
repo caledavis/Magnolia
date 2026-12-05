@@ -132,3 +132,18 @@ export function placeFill(colours: string[]): string {
   const step = 360 / colours.length
   return `conic-gradient(${colours.map((c, i) => `${c} ${i * step}deg ${(i + 1) * step}deg`).join(', ')})`
 }
+
+/** The queries' colours on the High Contrast theme's black map: Okabe and
+ *  Ito's colour-blind-safe palette (the usual standard for categorical
+ *  colours), its black left out. Against black: yellow 15.6:1, sky blue
+ *  9.1:1, vermilion 5.3:1, bluish green 7.6:1, reddish purple 7.0:1,
+ *  orange 9.6:1, blue 4.1:1; every one past the 3:1 a shape needs. Ordered
+ *  so the first few are furthest apart. */
+export const CONTRAST_QUERY_COLOURS: readonly string[] = [
+  '#f0e442', '#56b4e9', '#d55e00', '#009e73', '#cc79a7', '#e69f00', '#0072b2'
+]
+
+/** The series in the High Contrast map's colours, one each in turn. */
+export function inContrastColours(series: QueriesMapSeries[]): QueriesMapSeries[] {
+  return series.map((q, i) => ({ ...q, colour: CONTRAST_QUERY_COLOURS[i % CONTRAST_QUERY_COLOURS.length] }))
+}

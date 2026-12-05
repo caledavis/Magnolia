@@ -32,6 +32,19 @@ const FIXTURE = perf ? LARGE : join(HERE, 'fixture', 'sample.qdpx')
 const BIN = process.env.MAGNOLIA_BIN || join(ROOT, 'target', 'debug', process.platform === 'win32' ? 'magnolia.exe' : 'magnolia')
 const PORT = 5173
 const SPEC_TIMEOUT_S = Number(process.env.E2E_TIMEOUT || 600)
+/** Specs that take longer than the rest: their own limit, in seconds
+ *  (E2E_TIMEOUT, when set, still applies to every spec). analysis-tools
+ *  clicks every number in every tool, each a query. */
+const LONG_SPECS = { 'analysis-tools': 1800 }
+const timeoutOf = (name) => (process.env.E2E_TIMEOUT ? SPEC_TIMEOUT_S : LONG_SPECS[name.replace(/\.after$/, '')] ?? SPEC_TIMEOUT_S)
+
+// Keep a Mac awake while the specs run: asleep, the app stops and a spec
+// times out. caffeinate goes when this process does.
+if (process.platform === 'darwin') {
+  try {
+    spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' }).on('error', () => {})
+  } catch { /* none: run as before */ }
+}
 
 const args = process.argv.slice(2)
 const makeLarge = args.includes('--make-large')
@@ -80,10 +93,11 @@ function runInApp(name, script, project, dataDir) {
         else if (/panicked/i.test(l)) lines.push('ERROR ' + l.trim())
       }
     })
+    const limit = timeoutOf(name)
     const timer = setTimeout(() => {
-      lines.push(`ERROR timed out after ${SPEC_TIMEOUT_S}s`)
+      lines.push(`ERROR timed out after ${limit}s`)
       child.kill()
-    }, SPEC_TIMEOUT_S * 1000)
+    }, limit * 1000)
     child.on('exit', () => {
       clearTimeout(timer)
       resolveRun(lines)

@@ -106,3 +106,13 @@ describe("Results in Documents' Map view", () => {
     expect(locatedIn(groups[1], series, sources)).toBe(1)
   })
 })
+
+describe('inContrastColours', () => {
+  it('gives each query the next High Contrast colour, in turn', async () => {
+    const { inContrastColours, CONTRAST_QUERY_COLOURS } = await import('../../src/renderer/components/Geo/queries-map-data')
+    const series = Array.from({ length: CONTRAST_QUERY_COLOURS.length + 1 }, (_, i) => ({ id: `q${i}`, label: `Q${i}`, colour: '#123456', documents: [] }))
+    const out = inContrastColours(series)
+    expect(out.map((q) => q.colour)).toEqual([...CONTRAST_QUERY_COLOURS, CONTRAST_QUERY_COLOURS[0]])
+    expect(out[0].id).toBe('q0')
+  })
+})

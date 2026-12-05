@@ -15,9 +15,9 @@ import type { Map as MlMap, Marker, Popup } from 'maplibre-gl'
 import type { GeoLocation } from '../../models/types'
 import { useTranslation } from 'react-i18next'
 import { t as translate } from '../../i18n'
-import { isDarkTheme, loadMapLibre, mapStyle, type MapLibre } from './map-style'
+import { loadMapLibre, mapStyle, mapTheme, type MapLibre } from './map-style'
 import { zoomToPlace } from './map-zoom'
-import { buildQueriesMapData, locatedIn, placeFill, type QueriesMapGroup, type QueriesMapPlace, type QueriesMapSeries } from './queries-map-data'
+import { buildQueriesMapData, inContrastColours, locatedIn, placeFill, type QueriesMapGroup, type QueriesMapPlace, type QueriesMapSeries } from './queries-map-data'
 
 interface Props {
   series: QueriesMapSeries[]
@@ -40,8 +40,17 @@ function boundsOf(places: QueriesMapPlace[]): [[number, number], [number, number
   return [[w, s], [e, n]]
 }
 
-export function QueriesMap({ series, sources, groups, onDocumentClick, height = 460 }: Props) {
+export function QueriesMap({ series: given, sources, groups, onDocumentClick, height = 460 }: Props) {
   const { t } = useTranslation()
+  // On the High Contrast map, the queries take colours of its own (the
+  // presets' darker ones are lost against the black), in the key too.
+  const [theme, setTheme] = useState(mapTheme)
+  useEffect(() => {
+    const observer = new MutationObserver(() => setTheme(mapTheme()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => observer.disconnect()
+  }, [])
+  const series = useMemo(() => (theme === 'contrast' ? inContrastColours(given) : given), [theme, given])
   // The groups unticked: every group is shown to begin with, and a new one
   // (Group by changed) is too. All ticked shows every document (those in
   // no group as well).
@@ -74,7 +83,7 @@ export function QueriesMap({ series, sources, groups, onDocumentClick, height = 
       let ml: MapLibre, style
       try {
         ml = await loadMapLibre()
-        style = await mapStyle(isDarkTheme())
+        style = await mapStyle(mapTheme())
       } catch {
         if (!cancelled) setOffline(true)
         return
@@ -94,11 +103,11 @@ export function QueriesMap({ series, sources, groups, onDocumentClick, height = 
       map.on('error', (e) => console.warn('map:', e.error?.message ?? e))
       // Restyle with the theme (the dots are elements of their own, and
       // stay).
-      let dark = isDarkTheme()
+      let theme = mapTheme()
       observer = new MutationObserver(() => {
-        if (isDarkTheme() === dark) return
-        dark = isDarkTheme()
-        mapStyle(dark).then((s) => map.setStyle(s)).catch(() => {})
+        if (mapTheme() === theme) return
+        theme = mapTheme()
+        mapStyle(theme).then((s) => map.setStyle(s)).catch(() => {})
       })
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     })()

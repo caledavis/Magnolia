@@ -15,7 +15,9 @@ then runs each spec in a test copy of Magnolia on a fresh copy of the sample
 project, with settings of its own. A test copy never touches your projects or
 settings, doesn't hand over to a Magnolia you have open, and on macOS works
 behind your windows without taking the focus. `E2E_VERBOSE=1` prints every
-check; `E2E_TIMEOUT` sets a spec's time limit in seconds (600).
+check; `E2E_TIMEOUT` sets every spec's time limit in seconds (600, or 1800
+for analysis-tools; see `LONG_SPECS` in run.mjs). On macOS the runner keeps the
+computer from sleeping until it's done.
 
 - `run.mjs` — the runner.
 - `harness.js` — runs in the app ahead of each spec: the toolkit (`t.check`,

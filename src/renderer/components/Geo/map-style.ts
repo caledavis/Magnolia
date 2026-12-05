@@ -6,6 +6,13 @@
  * neighbourhood names. A map that's about where documents are, not how to
  * get around.
  *
+ * The High Contrast theme has a map of its own, after Stamen's Toner (the
+ * best-known high-contrast map) turned round to the theme's black: black
+ * land, place names in bold white, white borders, roads in shades of grey
+ * (lighter the bigger), water edged and named in cyan; no land cover,
+ * paths, railways or road names. Every line at least 3:1 against the black and every label
+ * at least 4.5:1 (WCAG 1.4.11 and 1.4.3).
+ *
  * Tiles: OpenFreeMap (OpenMapTiles schema, OpenStreetMap data). Fonts: the
  * OpenMapTiles font server, which hosts Metropolis. Both free, both open.
  */
@@ -155,29 +162,137 @@ function restyle(style: StyleSpecification, dark: boolean): StyleSpecification {
   return style
 }
 
-const cache = new Map<boolean, Promise<StyleSpecification>>()
+/** The High Contrast theme's colours (its own: --text-primary white,
+ *  --quote-icon-color cyan). Contrast against the black: white 21:1,
+ *  cyan 16.7:1, #d9d9d9 14.6:1, #cccccc 13.1:1, #a6a6a6 8.4:1, #8c8c8c
+ *  6.4:1. Borders
+ *  white and roads grey, so the borders and names stand out. */
+const HC = {
+  land: '#000000',
+  water: '#04161c',
+  coast: '#00ffff',
+  border: '#ffffff',
+  state: '#cccccc',
+  road: '#a6a6a6',
+  street: '#8c8c8c',
+  motorway: '#d9d9d9',
+  label: '#ffffff',
+  halo: '#000000'
+}
 
-/** The map style for a light or dark theme, fetched once per session. A
- *  failed fetch (no internet) isn't kept, so the next map tries again. */
-export function mapStyle(dark: boolean): Promise<StyleSpecification> {
-  let p = cache.get(dark)
+/** The dark style, restyled, recoloured for High Contrast (see above). */
+function contrast(style: StyleSpecification): StyleSpecification {
+  const out: Layer[] = []
+  for (const layer of style.layers as Layer[]) {
+    const src = layer['source-layer'] || ''
+    const id = (layer.id || '').toLowerCase()
+    const paint = (layer.paint = layer.paint || {})
+    if (layer.type === 'background') {
+      paint['background-color'] = HC.land
+    } else if (layer.type === 'fill') {
+      // Water, and its edge in cyan (the line, not the fill, against the
+      // black). No land cover, parks, airports or piers: low-contrast
+      // patches that say nothing about where documents are.
+      if (src !== 'water') continue
+      paint['fill-color'] = HC.water
+      delete paint['fill-outline-color']
+      out.push(layer)
+      out.push({
+        id: 'hc-coastline', type: 'line', source: (layer as { source?: string }).source, 'source-layer': 'water',
+        ...(layer.filter ? { filter: layer.filter } : {}),
+        paint: { 'line-color': HC.coast, 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.6, 8, 1.2, 14, 1.8] }
+      } as unknown as Layer)
+      continue
+    } else if (layer.type === 'line') {
+      if (src === 'waterway') {
+        paint['line-color'] = HC.coast
+        paint['line-opacity'] = 1
+      } else if (src === 'boundary') {
+        // Land borders only (sea borders would be a second coast), sharp:
+        // countries solid white, states dashed.
+        layer.filter = ['all', layer.filter ?? true, ['!=', ['get', 'maritime'], 1]]
+        const state = id.includes('state')
+        paint['line-color'] = state ? HC.state : HC.border
+        paint['line-opacity'] = 1
+        delete paint['line-blur']
+        paint['line-width'] = state
+          ? ['interpolate', ['linear'], ['zoom'], 3, 0.8, 10, 1.2, 16, 2]
+          : ['interpolate', ['linear'], ['zoom'], 0, 1, 6, 1.5, 12, 2.5]
+        if (state) paint['line-dasharray'] = [3, 2]
+        else delete paint['line-dasharray']
+      } else if (src === 'transportation') {
+        // Motorways from zoom 6, main roads from 9 (the 'subtle' layer to
+        // 11, then the full one), streets from 12; thin, without casings.
+        // Not the motorways' own low-zoom copy, paths or railways.
+        if (id.includes('casing')) continue
+        const motorway = id.includes('motorway')
+        const major = id.includes('major')
+        const street = id === 'highway_minor'
+        if (!motorway && !major && !street) continue
+        if (motorway && id.includes('subtle')) continue
+        layer.minzoom = Math.max(layer.minzoom ?? 0, motorway ? 6 : major ? 9 : 12)
+        paint['line-color'] = motorway ? HC.motorway : major ? HC.road : HC.street
+        paint['line-opacity'] = 1
+        paint['line-width'] = street
+          ? ['interpolate', ['linear'], ['zoom'], 12, 0.5, 14, 1, 18, 4]
+          : ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.2, 14, 2.5, 18, 6]
+      } else {
+        continue
+      }
+    } else if (layer.type === 'symbol') {
+      // No road names, shields or one-way arrows.
+      if (src === 'transportation' || src === 'transportation_name') continue
+      paint['text-color'] = src === 'water_name' || src === 'waterway' ? HC.coast : HC.label
+      paint['text-halo-color'] = HC.halo
+      paint['text-halo-width'] = 2
+      paint['text-halo-blur'] = 0
+      delete paint['text-opacity']
+      if (src === 'place') {
+        const f = layer.layout?.['text-font']
+        if (Array.isArray(f)) layer.layout!['text-font'] = (f as string[]).map((x) => x.replace('Regular', 'Bold').replace('Medium Italic', 'Bold Italic'))
+      }
+    } else {
+      continue
+    }
+    out.push(layer)
+  }
+  style.layers = out as LayerSpecification[]
+  return style
+}
+
+/** A theme's map: light, dark or High Contrast. */
+export type MapTheme = 'light' | 'dark' | 'contrast'
+
+const cache = new Map<MapTheme, Promise<StyleSpecification>>()
+
+/** The map style for a theme, fetched once per session. A failed fetch (no
+ *  internet) isn't kept, so the next map tries again. */
+export function mapStyle(theme: MapTheme): Promise<StyleSpecification> {
+  let p = cache.get(theme)
   if (!p) {
+    const dark = theme !== 'light'
     p = fetch(dark ? STYLE_URL.dark : STYLE_URL.light)
       .then((r) => {
         if (!r.ok) throw new Error(`map style: ${r.status}`)
         return r.json() as Promise<StyleSpecification>
       })
       .then((s) => restyle(s, dark))
-    p.catch(() => cache.delete(dark))
-    cache.set(dark, p)
+      .then((s) => (theme === 'contrast' ? contrast(s) : s))
+    p.catch(() => cache.delete(theme))
+    cache.set(theme, p)
   }
   return p.then((s) => structuredClone(s))
 }
 
+/** The map for the app's theme. */
+export function mapTheme(): MapTheme {
+  const theme = document.documentElement.getAttribute('data-theme')
+  return theme === 'high-contrast' ? 'contrast' : theme === 'magnolia-dark' ? 'dark' : 'light'
+}
+
 /** Whether the app is in a dark theme (Magnolia Dark, High Contrast). */
 export function isDarkTheme(): boolean {
-  const theme = document.documentElement.getAttribute('data-theme')
-  return theme === 'magnolia-dark' || theme === 'high-contrast'
+  return mapTheme() !== 'light'
 }
 
 export type MapLibre = typeof import('maplibre-gl')

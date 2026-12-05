@@ -16,7 +16,7 @@ export async function snapshotResultsMap(data: ResultsMapData, width: number, he
   let map: import('maplibre-gl').Map | null = null
   try {
     const ml = await loadMapLibre()
-    const style = await mapStyle(false)
+    const style = await mapStyle('light')
     host = document.createElement('div')
     // Offscreen, at the picture's size.
     Object.assign(host.style, { position: 'fixed', left: '-10000px', top: '0', width: `${width}px`, height: `${height}px` })

@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { t as translate } from '../../i18n'
 import type { Map as MlMap, GeoJSONSource, Popup } from 'maplibre-gl'
 import type { ResultsMapData } from './results-map-data'
-import { isDarkTheme, loadMapLibre, mapStyle } from './map-style'
+import { isDarkTheme, loadMapLibre, mapStyle, mapTheme } from './map-style'
 import { addPlaces, fitPlaces, placesGeoJson } from './results-map-layers'
 import { zoomToPlace } from './map-zoom'
 
@@ -46,7 +46,7 @@ export function ResultsMapWindow() {
       let ml, style
       try {
         ml = await loadMapLibre()
-        style = await mapStyle(isDarkTheme())
+        style = await mapStyle(mapTheme())
       } catch {
         if (!cancelled) setOffline(true)
         return
@@ -110,11 +110,11 @@ export function ResultsMapWindow() {
       map.on('mouseenter', 'places', () => { map.getCanvas().style.cursor = 'pointer' })
       map.on('mouseleave', 'places', () => { map.getCanvas().style.cursor = '' })
       // Restyle with the theme.
-      let dark = isDarkTheme()
+      let theme = mapTheme()
       observer = new MutationObserver(() => {
-        if (isDarkTheme() === dark) return
-        dark = isDarkTheme()
-        mapStyle(dark).then((s) => { setReady(false); map.setStyle(s) }).catch(() => {})
+        if (mapTheme() === theme) return
+        theme = mapTheme()
+        mapStyle(theme).then((s) => { setReady(false); map.setStyle(s) }).catch(() => {})
       })
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     })()
