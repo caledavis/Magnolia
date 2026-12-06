@@ -69,7 +69,7 @@ The `Map` view shows the documents each query finds on a map, at their [location
 
 <figure>
      <img src="./images/ResultsInDocumentsMap.png" alt="The results in Map view.">
-     <figcaption>The Map view, with three saved queries.</figcaption>
+     <figcaption>The Map view, with two saved queries: interviewees who think Queensland will win State of Origin, and those who think New South Wales will.</figcaption>
 </figure>
 
 Each place is marked with a dot in the colours of the queries that find something there. Where more than one query finds documents at the same place, the dot is split between their colours. A number beside a dot shows how many documents are at that place.
@@ -81,8 +81,8 @@ Each place is marked with a dot in the colours of the queries that find somethin
 2. Click a document's name to run that query in that document. The results appear in the Query Results pane.
 
 <figure>
-     <img src="./images/ResultsInDocumentsMapPopup.png" alt="The documents at Sydney.">
-     <figcaption>The documents two queries find in Sydney.</figcaption>
+     <img src="./images/ResultsInDocumentsMapPopup.png" alt="The documents at Indooroopilly, Brisbane.">
+     <figcaption>The documents each query finds in Indooroopilly, Brisbane: three interviewees back Queensland, and one backs New South Wales.</figcaption>
 </figure>
 
 Drag the map to move around it, and scroll or use the `+` and `−` buttons to zoom in and out.
