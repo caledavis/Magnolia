@@ -191,8 +191,10 @@ xcrun stapler validate target/aarch64-apple-darwin/release/bundle/macos/Magnolia
 **Build a release on GitHub; no Windows PC is needed.** The **Release
 (Windows)** workflow (`.github/workflows/release-windows.yml`) builds on
 GitHub's Windows machines, installs the result silently on a clean one and
-checks Magnolia starts and keeps running, and only then uploads the
-installer and its `.sig` to the draft release. Start it with
+checks Magnolia starts and keeps running, does the same with the MSI as an
+IT team would (`msiexec /qn DISABLEUPDATES=1`, checking it lands in Program
+Files and writes the update policy), and only then uploads the installers
+and their `.sig`s to the draft release. Start it with
 `npm run release:win` once the draft exists and your commit is pushed: like
 `release:linux`, it runs the workflow for GitHub's `main`, follows it in the
 terminal, stops with the run's link if anything fails, and refuses to start
@@ -213,8 +215,10 @@ collects there, without uploading.
 ```powershell
 npm run build
 ```
-Produces `target\release\bundle\nsis\Magnolia_X.Y.Z_x64-setup.exe` (+ `.sig`
-with the signing key set).
+Produces `target\release\bundle\nsis\Magnolia_X.Y.Z_x64-setup.exe` and
+`target\release\bundle\msi\Magnolia_X.Y.Z_x64_en-US.msi` (+ `.sig`s with
+the signing key set). Tauri downloads WiX, which builds the MSI, the first
+time.
 
 **Notes:**
 - Windows builds are **unsigned** (no Windows code-signing certificate is set
@@ -223,6 +227,13 @@ with the signing key set).
 - Tauri has no "portable" single-exe target, so the old
   `Magnolia-win-portable-x64.exe` download is gone; the installer installs
   per-user without admin rights.
+- The **MSI** is for institutions: it installs for every user into Program
+  Files (admin rights needed), silently with `/qn`, and its
+  `DISABLEUPDATES=1` property turns updates off
+  (`src-tauri/windows/policy.wxs`; the manual's "For IT administrators"
+  page). Its upgrade code is pinned in `tauri.conf.json`: never change it,
+  or a new MSI installs beside the old one instead of upgrading it. MSI
+  versions are numbers only, so pre-releases (`2.5.0-beta.1`) build no MSI.
 - The window has no native title bar, so Magnolia draws its own
   **minimise / maximise / close** buttons in the toolbar.
 
@@ -399,6 +410,7 @@ The steps in detail:
 | `Magnolia-mac-arm64.app.tar.gz` / `-x64…` (+ `.sig`) | macOS | Tauri update payloads |
 | `Magnolia-mac-arm64.zip` / `-x64.zip` | macOS | Update payloads for Magnolia 1.x |
 | `Magnolia-win-x64.exe` (+ `.sig`) | Windows | Installer, and the update payload for both updaters |
+| `Magnolia-win-x64.msi` (+ `.sig`) | Windows | Installer for managed machines, and the update payload for MSI installs |
 | `Magnolia-linux-x86_64.AppImage` (+ `.sig`) | Linux | Portable app, and the update payload for AppImages |
 | `Magnolia-linux-amd64.deb` / `Magnolia-linux-x86_64.rpm` (+ `.sig`) | Linux | Packages, and the update payloads for deb and rpm installs |
 | `latest.json` | all | Tauri update manifest |

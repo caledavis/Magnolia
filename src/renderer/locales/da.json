@@ -150,6 +150,8 @@
       "installFailed": "Opdateringen kunne ikke installeres",
       "installFailedMessage": "Magnolia {{version}} åbner igen, når du lukker denne meddelelse, og tilbyder opdateringen igen. Fejlen var: {{error}}",
       "notificationTitle": "En opdatering af Magnolia er tilgængelig",
+      "managedTitle": "Opdateringer styres af din organisation",
+      "managedMessage": "Magnolia søger ikke efter opdateringer på denne computer. Hvis du har brug for en nyere version, så spørg din IT-afdeling.",
       "notificationBody": "Version {{version}} er tilgængelig."
     },
     "print": {
@@ -1377,6 +1379,7 @@
     },
     "softwareUpdates": "Softwareopdateringer",
     "updatesText": "Magnolia søger automatisk efter opdateringer i baggrunden. Hvis det ikke virker på din computer (for eksempel på en administreret eller begrænset maskine), kan du til enhver tid søge efter en ny version her.",
+    "updatesManaged": "Din organisation styrer opdateringer af Magnolia på denne computer, så Magnolia søger ikke selv efter dem. Hvis du har brug for en nyere version, så spørg din IT-afdeling.",
     "currentVersion": "Nuværende version",
     "newVersion": "En ny version er tilgængelig",
     "newVersionNumbered": "En ny version ({{version}}) er tilgængelig",

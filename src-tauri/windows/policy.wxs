@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The MSI's DISABLEUPDATES property, for institutions that deploy Magnolia
+  themselves:
+
+    msiexec /i Magnolia-win-x64.msi /qn DISABLEUPDATES=1
+
+  writes DisableUpdates = 1 (a DWORD) to HKLM\SOFTWARE\Policies\Magnolia,
+  where Magnolia looks for IT's settings (src-tauri/src/policy.rs), so it
+  never checks for updates. The value is permanent: upgrading with a newer
+  MSI, or uninstalling, leaves it as it is, so it needn't be passed again.
+  To turn updates back on, delete the value (Group Policy, Intune or
+  reg delete). Group Policy and Intune can also set it without the MSI.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <Property Id="DISABLEUPDATES" Secure="yes" />
+    <DirectoryRef Id="TARGETDIR">
+      <Component Id="MagnoliaUpdatePolicy" Guid="4E545873-67A4-49DB-A587-501C65310E0F" Permanent="yes">
+        <Condition><![CDATA[DISABLEUPDATES = "1"]]></Condition>
+        <RegistryKey Root="HKLM" Key="SOFTWARE\Policies\Magnolia">
+          <RegistryValue Name="DisableUpdates" Type="integer" Value="1" KeyPath="yes" />
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

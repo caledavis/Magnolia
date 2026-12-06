@@ -150,6 +150,8 @@
       "installFailed": "No se pudo instalar la actualización",
       "installFailedMessage": "Magnolia {{version}} se volverá a abrir cuando cierres este mensaje y te ofrecerá de nuevo la actualización. El error fue: {{error}}",
       "notificationTitle": "Hay una actualización de Magnolia",
+      "managedTitle": "Tu organización gestiona las actualizaciones",
+      "managedMessage": "Magnolia no busca actualizaciones en este ordenador. Si necesitas una versión más reciente, pídesela a tu equipo de informática.",
       "notificationBody": "La versión {{version}} está disponible."
     },
     "print": {
@@ -1422,6 +1424,7 @@
     },
     "softwareUpdates": "Actualizaciones de software",
     "updatesText": "Magnolia busca actualizaciones automáticamente en segundo plano. Si eso no funciona en tu ordenador (por ejemplo, en un equipo gestionado o restringido), puedes buscar una versión nueva aquí cuando quieras.",
+    "updatesManaged": "Tu organización gestiona las actualizaciones de Magnolia en este ordenador, así que Magnolia no las busca. Si necesitas una versión más reciente, pídesela a tu equipo de informática.",
     "currentVersion": "Versión actual",
     "newVersion": "Hay una versión nueva",
     "newVersionNumbered": "Hay una versión nueva ({{version}})",

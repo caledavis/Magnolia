@@ -150,6 +150,8 @@
       "installFailed": "Impossibile installare l’aggiornamento",
       "installFailedMessage": "Magnolia {{version}} si riaprirà quando chiuderai questo messaggio e proporrà di nuovo l’aggiornamento. L’errore è stato: {{error}}",
       "notificationTitle": "Aggiornamento di Magnolia disponibile",
+      "managedTitle": "Gli aggiornamenti sono gestiti dalla tua organizzazione",
+      "managedMessage": "Magnolia non verifica gli aggiornamenti su questo computer. Se ti serve una versione più recente, chiedi al tuo reparto IT.",
       "notificationBody": "È disponibile la versione {{version}}."
     },
     "print": {
@@ -1422,6 +1424,7 @@
     },
     "softwareUpdates": "Aggiornamenti software",
     "updatesText": "Magnolia verifica automaticamente gli aggiornamenti in background. Se sul tuo computer non funziona (ad esempio su un computer gestito o con restrizioni), puoi verificare qui in qualsiasi momento se c’è una nuova versione.",
+    "updatesManaged": "La tua organizzazione gestisce gli aggiornamenti di Magnolia su questo computer, quindi Magnolia non li verifica. Se ti serve una versione più recente, chiedi al tuo reparto IT.",
     "currentVersion": "Versione attuale",
     "newVersion": "È disponibile una nuova versione",
     "newVersionNumbered": "È disponibile una nuova versione ({{version}})",

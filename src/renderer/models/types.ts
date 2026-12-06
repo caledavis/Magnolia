@@ -609,6 +609,8 @@ export interface UpdateBadgeState {
   available: boolean
   latestVersion: string | null
   currentVersion: string
+  /** IT has turned updates off on this computer (src-tauri/src/policy.rs). */
+  managed?: boolean
 }
 
 /** A document whose binary content (PDF/image/audio/video) is declared in
@@ -1259,7 +1261,7 @@ declare global {
 
 /** Where a check for updates has got to. */
 export interface UpdateStatus {
-  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled'
+  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled' | 'managed'
   version?: string
   message?: string
 }

@@ -72,13 +72,13 @@ async function startServer() {
 }
 
 /** Run one script in the app on `project`; resolves to its report lines. */
-function runInApp(name, script, project, dataDir) {
+function runInApp(name, script, project, dataDir, env = {}) {
   return new Promise((resolveRun) => {
     const scriptPath = join(dirname(project), `${name}.js`)
     writeFileSync(scriptPath, script)
     const child = spawn(BIN, [project], {
       // Exports (PDF, CSV…) go to this folder without a save dialog.
-      env: { ...process.env, MAGNOLIA_AUTOMATION: scriptPath, MAGNOLIA_AUTOMATION_DATA: dataDir, MAGNOLIA_AUTOMATION_EXPORTS: dirname(project) },
+      env: { ...process.env, ...env, MAGNOLIA_AUTOMATION: scriptPath, MAGNOLIA_AUTOMATION_DATA: dataDir, MAGNOLIA_AUTOMATION_EXPORTS: dirname(project) },
       stdio: ['ignore', 'ignore', 'pipe']
     })
     const lines = []
@@ -199,11 +199,12 @@ async function main() {
     for (const name of specs) {
       const ws = workspace(FIXTURE)
       const prepare = join(specDir, `${name}.prepare.mjs`)
-      if (existsSync(prepare)) await (await import(pathToFileURL(prepare).href)).default(ws.project, { qdpxTool })
+      // A prepare may also return { env } for the app (both runs).
+      const prepared = existsSync(prepare) ? await (await import(pathToFileURL(prepare).href)).default(ws.project, { qdpxTool }) : undefined
       // A spec that won't parse fails on its own, so the rest still run.
       const run = async (label, file, scriptName) => {
         try {
-          return report(label, await runInApp(scriptName, readSpec(file, scriptName), ws.project, ws.data))
+          return report(label, await runInApp(scriptName, readSpec(file, scriptName), ws.project, ws.data, prepared?.env))
         } catch (e) {
           return report(label, [`ERROR ${e.message}`])
         }

@@ -34,9 +34,14 @@
 //! allowed only for such an override; signatures are still checked against
 //! the built-in key, so it can't make the app install an unsigned update.
 //!
+//! When IT has turned updates off (`policy::updates_disabled`), none of
+//! this runs: no check at startup or from the menus, and the badge says
+//! `managed` so Preferences can say who looks after updates.
+//!
 //! Publishing is described in RELEASING.md.
 
 use crate::i18n::{t, t_with};
+use crate::policy;
 use crate::storage;
 use crate::windows::{self, MAIN, UPDATE};
 use serde_json::{Value, json};
@@ -137,12 +142,24 @@ pub fn badge_state(app: &AppHandle) -> Value {
         .lock()
         .unwrap()
         .clone()
-        .unwrap_or_else(|| json!({ "available": false, "latestVersion": null, "currentVersion": current_version(app) }))
+        .unwrap_or_else(|| {
+            json!({
+                "available": false,
+                "latestVersion": null,
+                "currentVersion": current_version(app),
+                "managed": policy::updates_disabled(),
+            })
+        })
 }
 
 fn set_badge(app: &AppHandle, latest: Option<&str>) {
     let available = latest.is_some_and(|v| storage::skipped_version().as_deref() != Some(v));
-    let state = json!({ "available": available, "latestVersion": latest, "currentVersion": current_version(app) });
+    let state = json!({
+        "available": available,
+        "latestVersion": latest,
+        "currentVersion": current_version(app),
+        "managed": policy::updates_disabled(),
+    });
     *BADGE.lock().unwrap() = Some(state.clone());
     windows::emit_to(app, MAIN, "update:badge", state);
 }
@@ -247,7 +264,7 @@ pub fn on_window_destroyed(app: &AppHandle) {
 /// "Check for Updates…" at launch so the window can be seen without a
 /// project open.
 pub fn preview_at_launch(app: &AppHandle) {
-    if fake_mode().is_some() {
+    if fake_mode().is_some() && !policy::updates_disabled() {
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
             pause(1500).await;
@@ -257,7 +274,7 @@ pub fn preview_at_launch(app: &AppHandle) {
 }
 
 pub fn schedule_startup_check(app: &AppHandle) {
-    if STARTUP_SCHEDULED.swap(true, Ordering::SeqCst) {
+    if policy::updates_disabled() || STARTUP_SCHEDULED.swap(true, Ordering::SeqCst) {
         return;
     }
     let app = app.clone();
@@ -268,6 +285,15 @@ pub fn schedule_startup_check(app: &AppHandle) {
 }
 
 pub fn check_manually(app: &AppHandle, source: Source) {
+    // The menus have no Check for Updates then, but Preferences and the
+    // read-only project's alert can still ask.
+    if policy::updates_disabled() {
+        match source {
+            Source::Preferences => send_status(app, "managed", None, None),
+            _ => show(app, error_view(&t("update.managedTitle"), &t("update.managedMessage"))),
+        }
+        return;
+    }
     if cfg!(debug_assertions) && fake_mode().is_none() {
         match source {
             Source::Preferences => send_status(app, "dev-disabled", None, None),

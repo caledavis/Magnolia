@@ -104,6 +104,14 @@ function collect(platform) {
     const nsis = join(root, 'target', 'release', 'bundle', 'nsis')
     copy(findOne(nsis, /-setup\.exe$/), 'Magnolia-win-x64.exe')
     copy(findOne(nsis, /-setup\.exe\.sig$/), 'Magnolia-win-x64.exe.sig')
+    // The MSI, for institutions that deploy Magnolia to managed machines
+    // (manual: "For IT administrators"). MSI versions can't carry a text
+    // pre-release tag, so test builds have none.
+    if (!isPrerelease()) {
+      const msi = join(root, 'target', 'release', 'bundle', 'msi')
+      copy(findOne(msi, /\.msi$/), 'Magnolia-win-x64.msi')
+      copy(findOne(msi, /\.msi\.sig$/), 'Magnolia-win-x64.msi.sig')
+    }
   } else if (platform === 'linux') {
     const bundle = join(root, 'target', 'release', 'bundle')
     copy(findOne(join(bundle, 'appimage'), /\.AppImage$/), 'Magnolia-linux-x86_64.AppImage')
@@ -156,6 +164,12 @@ function manifests(version, dir, notesFile, baseUrl) {
   add('darwin-aarch64', 'Magnolia-mac-arm64.app.tar.gz')
   add('darwin-x86_64', 'Magnolia-mac-x64.app.tar.gz')
   add('windows-x86_64', 'Magnolia-win-x64.exe')
+  // An MSI install looks for its own entry first. Without one it would fall
+  // back to the NSIS installer and put a second, per-user copy beside it.
+  if (has('Magnolia-win-x64.msi') && !has('Magnolia-win-x64.msi.sig')) {
+    throw new Error(`Magnolia-win-x64.msi has no .sig beside it in ${dir}, so its installs couldn't update.`)
+  }
+  add('windows-x86_64-msi', 'Magnolia-win-x64.msi')
   add('linux-x86_64', 'Magnolia-linux-x86_64.AppImage')
   // A deb or rpm install looks for its own entry first and otherwise falls
   // back to linux-x86_64, the AppImage, which it can't install. So a package
@@ -196,7 +210,8 @@ const version = () => JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8
 /**
  * A test build such as 2.1.0-beta.1. RPM won't accept a hyphen in a version
  * and Tauri can't give the .rpm a version of its own, so these builds have
- * no .rpm: Fedora testers use the AppImage.
+ * no .rpm: Fedora testers use the AppImage. MSI versions are numbers only,
+ * so they have no .msi either.
  */
 const isPrerelease = () => version().includes('-')
 const isWin = process.platform === 'win32'
@@ -329,7 +344,7 @@ function release(platform, upload) {
     }
     for (const target of ['mac-arm64', 'mac-x64']) { console.log(`Collecting ${target}:`); collect(target) }
   } else {
-    const bundles = platform === 'linux' && isPrerelease() ? ['--', '--bundles', 'appimage,deb'] : []
+    const bundles = !isPrerelease() ? [] : platform === 'linux' ? ['--', '--bundles', 'appimage,deb'] : ['--', '--bundles', 'nsis']
     run('npm', ['run', 'tauri', 'build', ...bundles], env)
     console.log(`Collecting ${platform}:`)
     collect(platform)
@@ -394,7 +409,7 @@ function finish(notesFile) {
   console.log(`Downloading the ${tag} assets…`)
   // Just what the manifests are made from: not, say, the gigabyte of the
   // AppImage's libraries' source code.
-  const payloads = ['*.dmg', '*.zip', '*.app.tar.gz', '*.exe', '*.AppImage', '*.deb', '*.rpm'].flatMap((p) => [p, `${p}.sig`])
+  const payloads = ['*.dmg', '*.zip', '*.app.tar.gz', '*.exe', '*.msi', '*.AppImage', '*.deb', '*.rpm'].flatMap((p) => [p, `${p}.sig`])
   run('gh', ['release', 'download', tag, '-D', dir, '--clobber', '--repo', REPO, ...payloads.flatMap((p) => ['-p', p])])
   // The notes shown in the update window: the file given, or else the
   // draft's own description on GitHub.

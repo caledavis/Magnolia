@@ -456,7 +456,7 @@ function PaperSizeSettings({
 }
 
 type UpdateStatus = {
-  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled'
+  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled' | 'managed'
   version?: string
   message?: string
 }
@@ -470,7 +470,8 @@ function UpdateStatusLine({ status }: { status: UpdateStatus }) {
     'up-to-date':  { color: 'var(--success)',      text: status.version ? t('prefs.status.upToDateVersion', { version: status.version }) : t('prefs.status.upToDate') },
     available:     { color: 'var(--accent)',       text: status.version ? t('prefs.status.availableVersion', { version: status.version }) : t('prefs.status.available') },
     error:         { color: 'var(--danger)',       text: t('prefs.status.error', { message: status.message ?? t('prefs.status.unknownError') }) },
-    'dev-disabled':{ color: 'var(--text-muted)',   text: t('prefs.status.devDisabled') }
+    'dev-disabled':{ color: 'var(--text-muted)',   text: t('prefs.status.devDisabled') },
+    managed:       { color: 'var(--text-muted)',   text: t('prefs.updatesManaged') }
   }
   const { color, text } = map[status.state]
   return <div style={{ fontSize: 11.5, color, marginTop: 12, lineHeight: 1.5 }}>{text}</div>
@@ -481,9 +482,10 @@ function UpdatesSettings() {
   const [version, setVersion] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const [status, setStatus] = useState<UpdateStatus | null>(null)
-  const [badge, setBadge] = useState<{ available: boolean; latestVersion: string | null }>({
+  const [badge, setBadge] = useState<{ available: boolean; latestVersion: string | null; managed: boolean }>({
     available: false,
-    latestVersion: null
+    latestVersion: null,
+    managed: false
   })
   const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -494,10 +496,10 @@ function UpdatesSettings() {
     })
     // Initial nudge-badge state + live updates (same source as the toolbar dot).
     void window.api.getUpdateBadge().then((s) => {
-      if (!cancelled) setBadge({ available: !!s?.available, latestVersion: s?.latestVersion ?? null })
+      if (!cancelled) setBadge({ available: !!s?.available, latestVersion: s?.latestVersion ?? null, managed: !!s?.managed })
     })
     const offBadge = window.api.onUpdateBadge((s) =>
-      setBadge({ available: !!s?.available, latestVersion: s?.latestVersion ?? null })
+      setBadge({ available: !!s?.available, latestVersion: s?.latestVersion ?? null, managed: !!s?.managed })
     )
     // The main process reports the outcome inline (up-to-date / available /
     // error / dev-disabled) rather than via a native dialog.
@@ -527,8 +529,10 @@ function UpdatesSettings() {
   return (
     <div style={{ marginBottom: 24 }}>
       <h3 style={{ fontSize: 13, fontWeight: 600, marginBottom: 10, color: 'var(--text-secondary)' }}>{t('prefs.softwareUpdates')}</h3>
-      <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }}>
-        {t('prefs.updatesText')}
+      {/* IT has turned updates off on this computer: Magnolia never checks,
+          so there's nothing to check or download here. */}
+      <p style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 14, lineHeight: 1.5 }} data-testid="updates-text">
+        {badge.managed ? t('prefs.updatesManaged') : t('prefs.updatesText')}
       </p>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
@@ -542,7 +546,7 @@ function UpdatesSettings() {
           it also catches a silently-failed auto-update; the Download link is
           the reliable path for builds that can't self-update (portable exe).
           platform/tauri-api.ts hands target=_blank links to the browser. */}
-      {badge.available && (
+      {badge.available && !badge.managed && (
         <div
           style={{
             marginBottom: 16,
@@ -578,14 +582,16 @@ function UpdatesSettings() {
         </div>
       )}
 
-      <button
-        className="secondary"
-        disabled={checking}
-        onClick={check}
-        style={{ fontSize: 12, padding: '6px 16px' }}
-      >
-        {checking ? t('prefs.checking') : t('prefs.checkForUpdates')}
-      </button>
+      {!badge.managed && (
+        <button
+          className="secondary"
+          disabled={checking}
+          onClick={check}
+          style={{ fontSize: 12, padding: '6px 16px' }}
+        >
+          {checking ? t('prefs.checking') : t('prefs.checkForUpdates')}
+        </button>
+      )}
 
       {checking
         ? <UpdateStatusLine status={{ state: 'checking' }} />

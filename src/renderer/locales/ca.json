@@ -150,6 +150,8 @@
       "installFailed": "No s’ha pogut instal·lar l’actualització",
       "installFailedMessage": "El Magnolia {{version}} es tornarà a obrir quan tanqueu aquest missatge i us tornarà a oferir l’actualització. L’error ha estat: {{error}}",
       "notificationTitle": "Hi ha una actualització del Magnolia",
+      "managedTitle": "La vostra organització gestiona les actualitzacions",
+      "managedMessage": "El Magnolia no cerca actualitzacions en aquest ordinador. Si necessiteu una versió més recent, demaneu-la al vostre equip informàtic.",
       "notificationBody": "La versió {{version}} està disponible."
     },
     "print": {
@@ -1422,6 +1424,7 @@
     },
     "softwareUpdates": "Actualitzacions de programari",
     "updatesText": "El Magnolia cerca actualitzacions automàticament en segon pla. Si això no funciona a l’ordinador (per exemple, en una màquina gestionada o restringida), podeu cercar una versió nova aquí en qualsevol moment.",
+    "updatesManaged": "La vostra organització gestiona les actualitzacions del Magnolia en aquest ordinador, de manera que el Magnolia no les cerca. Si necessiteu una versió més recent, demaneu-la al vostre equip informàtic.",
     "currentVersion": "Versió actual",
     "newVersion": "Hi ha una versió nova",
     "newVersionNumbered": "Hi ha una versió nova ({{version}})",

@@ -39,6 +39,7 @@
       "app",
       "dmg",
       "nsis",
+      "msi",
       "appimage",
       "deb",
       "rpm"
@@ -106,6 +107,11 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser"
+      },
+      "wix": {
+        "upgradeCode": "de6950fa-40f2-51e2-8a4e-52a33a5e1adf",
+        "fragmentPaths": ["windows/policy.wxs"],
+        "componentRefs": ["MagnoliaUpdatePolicy"]
       }
     },
     "linux": {

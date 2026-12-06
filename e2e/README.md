@@ -27,6 +27,8 @@ computer from sleeping until it's done.
   `foo.after.js`, run next on the same project after it's reopened, and a
   `foo.prepare.mjs`, which changes the project file before the app opens it
   (for a file Magnolia wouldn't write itself; see `newer-format.prepare.mjs`).
+  A prepare can also return `{ env }`, environment variables the app is
+  started with (see `managed-updates.prepare.mjs`).
 - `specs/accessibility.js` runs axe-core (a dev dependency, never shipped) over
   the main views; `__E2E_ROOT__` in a spec is the repository's folder, for
   `/@fs/` URLs to files outside the app.

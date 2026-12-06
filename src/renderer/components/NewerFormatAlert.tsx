@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProjectStore } from '../stores/project-store'
 import { AlertDialog } from './AlertDialog'
@@ -16,6 +16,17 @@ export function NewerFormatAlert(): ReactElement | null {
   const savedBy = useProjectStore((s) => s.newerFormat)
   const shown = useProjectStore((s) => s.newerFormatNotice)
   const dismiss = useProjectStore((s) => s.dismissNewerFormatNotice)
+  // With updates managed by IT there's nothing to check: just OK.
+  const [managed, setManaged] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    void window.api.getUpdateBadge().then((s) => {
+      if (!cancelled) setManaged(!!s?.managed)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
   if (!savedBy || !shown) return null
   return (
     <AlertDialog
@@ -23,7 +34,7 @@ export function NewerFormatAlert(): ReactElement | null {
       onClose={dismiss}
       actions={
         <>
-          <button className="secondary" onClick={() => window.api.checkForUpdates()}>{t('prefs.checkForUpdates')}</button>
+          {!managed && <button className="secondary" onClick={() => window.api.checkForUpdates()}>{t('prefs.checkForUpdates')}</button>}
           <button className="secondary" onClick={dismiss}>{t('common.ok')}</button>
         </>
       }

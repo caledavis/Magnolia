@@ -150,6 +150,8 @@
       "installFailed": "Päivityksen asentaminen epäonnistui",
       "installFailedMessage": "Magnolia {{version}} avautuu uudelleen, kun suljet tämän viestin, ja tarjoaa päivitystä uudelleen. Virhe: {{error}}",
       "notificationTitle": "Magnolian päivitys saatavilla",
+      "managedTitle": "Organisaatiosi hallinnoi päivityksiä",
+      "managedMessage": "Magnolia ei tarkista päivityksiä tällä tietokoneella. Jos tarvitset uudemman version, ota yhteyttä IT-tukeesi.",
       "notificationBody": "Versio {{version}} on saatavilla."
     },
     "print": {
@@ -1377,6 +1379,7 @@
     },
     "softwareUpdates": "Ohjelmistopäivitykset",
     "updatesText": "Magnolia tarkistaa päivitykset automaattisesti taustalla. Jos se ei toimi tietokoneellasi (esimerkiksi hallinnoidulla tai rajoitetulla koneella), voit tarkistaa uuden version täältä milloin tahansa.",
+    "updatesManaged": "Organisaatiosi hallinnoi Magnolian päivityksiä tällä tietokoneella, joten Magnolia ei tarkista niitä itse. Jos tarvitset uudemman version, ota yhteyttä IT-tukeesi.",
     "currentVersion": "Nykyinen versio",
     "newVersion": "Uusi versio on saatavilla",
     "newVersionNumbered": "Uusi versio ({{version}}) on saatavilla",
