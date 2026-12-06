@@ -25,6 +25,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Opening a file with things Magnolia can’t keep names them.** Under each kind the warning now lists what they’re in or on (the variables, memos or documents), so they can be found before saving.
 
 ### Fixed
+- **An analysis tool's Document Selector that selects nothing counts nothing.** When the boxes wired to Result matched no documents, Codes in Documents, Code Frequencies and the other tools counted every document instead; they now show none, as a query does.
 - **A number clicked with the main window hidden.** Clicking a number in a popped-out analysis while the main window was wholly behind other windows started its query but never finished it, until the main window was shown. It now runs straight away.
 - **Edit Query shows the query you just ran.** Once a Query Builder tab had been opened with Edit Query, pressing it again after another Find or query brought back that tab as it was, showing the earlier query, or nothing. It now loads the current query; a tab with changes you haven't run or saved is kept, and a new one opens.
 - **Query Results' buttons in a narrow pane or window.** They no longer squeeze their labels onto two or three lines: when they don't fit beside the query's name, they move onto a row of their own beneath it. A note above the results (such as a document no longer in the project) has space under it too.

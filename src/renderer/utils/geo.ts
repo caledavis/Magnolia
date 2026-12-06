@@ -183,7 +183,8 @@ export function withinKm(loc: GeoLocation, place: GeoLocation, km: number): bool
 function grow([w, s, e, n]: BBox, km: number): BBox {
   const dLat = km / 111.2
   const dLon = km / (111.2 * Math.max(0.01, Math.cos(rad(Math.max(Math.abs(s), Math.abs(n))))))
-  return [w - dLon, s - dLat, e + dLon, n + dLat]
+  // MapLibre refuses a latitude past a pole.
+  return [w - dLon, Math.max(-90, s - dLat), e + dLon, Math.min(90, n + dLat)]
 }
 
 /** A location's bounds widened by `km`: what a Within box's map shows. */
@@ -192,6 +193,13 @@ export function grownBbox(loc: GeoLocation, km: number): BBox {
 }
 
 /* ── Nominatim answers ─────────────────────────────────────────────── */
+
+/** Every `step`th point of a ring, for fewer points; a small ring (an
+ *  island beside a big one) keeps at least four, so it stays a shape. */
+function everyNth(r: Ring, step: number): Ring {
+  const s = Math.max(1, Math.min(step, Math.floor(r.length / 4)))
+  return s === 1 ? r : r.filter((_, i) => i % s === 0)
+}
 
 /** Coordinates to 5 decimals (about a metre): plenty, and much smaller. */
 const r5 = (v: number): number => Math.round(v * 1e5) / 1e5
@@ -205,7 +213,7 @@ function thin(outline: GeoOutline): GeoOutline {
   const total = polys.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0)
   const step = Math.max(1, Math.ceil(total / MAX_OUTLINE_POINTS))
   const ring = (r: Ring): Ring => {
-    const kept = step === 1 || r.length <= 8 ? r : r.filter((_, i) => i % step === 0)
+    const kept = everyNth(r, step)
     const out = kept.map(([x, y]) => [r5(x), r5(y)])
     const [fx, fy] = out[0], [lx, ly] = out[out.length - 1]
     if (fx !== lx || fy !== ly) out.push([fx, fy])
@@ -299,7 +307,7 @@ export function bandGeoJson(region: GeoLocation, km: number, cells = 120): Featu
     outline: {
       type: 'MultiPolygon',
       coordinates: polys.map((p) => p.map((r) => {
-        const kept = step === 1 || r.length <= 8 ? r : r.filter((_, i) => i % step === 0)
+        const kept = everyNth(r, step)
         return [...kept, kept[0]]
       }))
     }

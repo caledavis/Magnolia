@@ -237,3 +237,39 @@ fn entry_name(path: &Path, suffix: &str) -> String {
     let z = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
     (0..z.len()).map(|i| z.name_for_index(i).unwrap().unwrap().to_string()).find(|n| n.ends_with(suffix)).unwrap()
 }
+
+/// A file another program wrote, with its variables on Cases.
+fn foreign_with_cases(case_source_ref: bool) -> String {
+    let src = "AAAAAAAA-0000-0000-0000-000000000001";
+    let v = |g: &str, n: &str, t: &str| format!(r#"<Variable guid="{g}" name="{n}" typeOfVariable="{t}"/>"#);
+    let val = |g: &str, el: &str, x: &str| format!(r#"<VariableValue><VariableRef targetGUID="{g}"/><{el}>{x}</{el}></VariableValue>"#);
+    let (la, lo, age) = ("BBBBBBBB-0000-0000-0000-000000000001", "BBBBBBBB-0000-0000-0000-000000000002", "BBBBBBBB-0000-0000-0000-000000000003");
+    let source_ref = if case_source_ref { format!(r#"<SourceRef targetGUID="{src}"/>"#) } else { String::new() };
+    format!(
+        r#"<?xml version="1.0" encoding="utf-8"?><Project name="Foreign" origin="Other" xmlns="urn:QDA-XML:project:1.0"><Variables>{}{}{}</Variables><Cases><Case guid="CCCCCCCC-0000-0000-0000-000000000001" name="Ana">{}{}{}{source_ref}</Case></Cases><Sources><TextSource guid="{src}" name="Ana"><PlainTextContent>Hello.</PlainTextContent></TextSource></Sources></Project>"#,
+        v(la, "Latitude", "Float"), v(lo, "Longitude", "Float"), v(age, "Age", "Integer"),
+        val(la, "FloatValue", "53.8"), val(lo, "FloatValue", "-1.55"), val(age, "IntegerValue", "30")
+    )
+}
+
+fn write_qdpx_with(path: &Path, qde: &str) {
+    let mut w = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+    w.start_file("project.qde", zip::write::SimpleFileOptions::default()).unwrap();
+    w.write_all(qde.as_bytes()).unwrap();
+    w.finish().unwrap();
+}
+
+#[test]
+fn latitude_and_longitude_kept_on_cases_are_kept() {
+    // Only Cases use them (no document has a value): they aren't a
+    // document's location, so they stay as the program wrote them.
+    let dir = temp();
+    for case_source_ref in [true, false] {
+        let out = p(&dir, &format!("cases-{case_source_ref}.qdpx"));
+        write_qdpx_with(&out, &foreign_with_cases(case_source_ref));
+        let back = read_qdpx(&out, None).unwrap();
+        let all = serde_json::to_string(&back).unwrap();
+        assert!(all.contains("Latitude") && all.contains("Longitude") && all.contains("Age"), "case_source_ref {case_source_ref}: {all}");
+        assert!(all.contains("53.8"), "case_source_ref {case_source_ref}: the value is lost");
+    }
+}

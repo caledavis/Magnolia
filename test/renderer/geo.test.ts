@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GeoLocation } from '../../src/renderer/models/types'
-import { bandGeoJson, distanceKm, distanceToKm, locationFromNominatim, overlapsRegion, pointInRegion, withinKm } from '../../src/renderer/utils/geo'
+import { bandGeoJson, distanceKm, distanceToKm, grownBbox, locationFromNominatim, overlapsRegion, pointInRegion, withinKm } from '../../src/renderer/utils/geo'
 import { resolveDocGraph, type DNode, type DocGraphData } from '../../src/renderer/utils/document-graph'
 
 const box = (name: string, w: number, s: number, e: number, n: number): GeoLocation => ({
@@ -118,6 +118,32 @@ describe('Nominatim places', () => {
     const kept = (r.outline as { coordinates: number[][][] }).coordinates[0].length
     expect(kept).toBeLessThanOrEqual(4001)
     expect(kept).toBeGreaterThan(1000)
+  })
+})
+
+describe('near the poles', () => {
+  it("a distance around Antarctica stays on the map (MapLibre refuses a latitude past 90)", () => {
+    const antarctica: GeoLocation = { kind: 'region', name: 'Antarctica', lat: -80, lon: 0, outline: { type: 'Polygon', coordinates: [[[-180, -60], [180, -60], [180, -90], [-180, -90], [-180, -60]]] } }
+    const [, s, , n] = grownBbox(antarctica, 25)
+    expect(s).toBeGreaterThanOrEqual(-90)
+    const svalbard: GeoLocation = { kind: 'point', name: 'Svalbard', lat: 78.2, lon: 15.6 }
+    expect(grownBbox(svalbard, 1500)[3]).toBeLessThanOrEqual(90)
+    expect(n).toBeLessThanOrEqual(90)
+  })
+})
+
+describe('thinning an archipelago', () => {
+  it('keeps every island, however many points the rest have', () => {
+    const island = (x: number, points: number): number[][] => {
+      const r = Array.from({ length: points }, (_, i) => [x + Math.cos((i / points) * 2 * Math.PI) * 0.1, Math.sin((i / points) * 2 * Math.PI) * 0.1])
+      return [...r, r[0]]
+    }
+    // A big island makes the step large; small ones of 9 to ~30 points must survive it.
+    const coordinates = [[island(0, 40000)], ...[9, 12, 20, 30].map((p, i) => [island(i + 1, p)])]
+    const r = locationFromNominatim({ lat: '0', lon: '0', geojson: { type: 'MultiPolygon', coordinates } })!
+    const polys = (r.outline as { coordinates: number[][][][] }).coordinates
+    expect(polys.length).toBe(5)
+    for (const p of polys) expect(p[0].length).toBeGreaterThanOrEqual(4)
   })
 })
 

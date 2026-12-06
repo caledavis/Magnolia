@@ -144,3 +144,13 @@ describe('filteredSourcesOf', () => {
     expect(filteredSourcesOf(data, emptyDocumentFilter()).length).toBe(sources.length)
   })
 })
+
+describe('a tool filter that selects nothing', () => {
+  it('counts no documents, not all of them', () => {
+    // A Location (or any) box wired to Result that matches nothing.
+    const nodes = [{ id: 'r', kind: 'result' }, { id: 'd', kind: 'docs', docGuids: [] }] as unknown as DNode[]
+    const conns = [{ id: 'c', from: 'd', to: 'r' }] as unknown as DConn[]
+    const f: DocumentFilterState = { ...emptyDocumentFilter(), sourceGuids: [], graph: { nodes, conns } }
+    expect(filteredSourcesOf(data, f)).toEqual([])
+  })
+})

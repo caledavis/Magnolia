@@ -90,6 +90,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   // A document the Results Map asked to show.
   const reveal = useQueryResultsReveal((s) => s.target)
+  const clearReveal = useCallback(() => useQueryResultsReveal.setState({ target: null }), [])
   // The header stacks its buttons under the title when they don't fit.
   const headerRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -506,6 +507,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
             <QueryResultsBody
               reveal={reveal}
+              onRevealed={clearReveal}
               results={results}
               isActive={isActive}
               expandedKeys={expandedKeys}

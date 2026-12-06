@@ -375,7 +375,9 @@ export function filteredSourcesOf(
       respondentTagMembers: data.respondentTagMembers ?? {},
       questionTagMembers: data.questionTagMembers ?? {}
     })
-    if (resolved.length > 0) return resolved
+    // Resolved even when it selects nothing (as queries are: noDocs); only
+    // a graph with no Result box falls back to the flat filter.
+    if (resolved.length > 0 || graph.nodes.some((n) => n.kind === 'result')) return resolved
   }
   return resolveFilteredSources(data, docFilter.sourceGuids ?? [], docFilter.tagGuids ?? [], docFilter.tagExcludeGuids, docFilter.typeInclude, docFilter.typeExclude)
 }

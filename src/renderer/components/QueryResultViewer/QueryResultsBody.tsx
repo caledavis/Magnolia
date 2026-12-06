@@ -489,6 +489,8 @@ interface QueryResultsBodyProps {
   /** Scroll to this document's results (opening its group) and flash its
    *  header: the Results Map asked for it. A new `seq` asks again. */
   reveal?: { guid: string; seq: number } | null
+  /** The reveal has been done (or given up), so a later mount doesn't repeat it. */
+  onRevealed?: () => void
 }
 
 export function QueryResultsBody({
@@ -507,7 +509,8 @@ export function QueryResultsBody({
   pdfPageOffsetsForGuid,
   surveyForGuid,
   missingDocuments,
-  reveal
+  reveal,
+  onRevealed
 }: QueryResultsBodyProps) {
   const { t } = useTranslation()
   const groups = useMemo(() => groupByDocument(results), [results])
@@ -527,8 +530,8 @@ export function QueryResultsBody({
   // Bring a document's results into view. Its group may not be drawn yet
   // (results come a batch at a time), so look for it each frame, a while.
   const scope = useId()
-  const revealLatest = useRef({ collapsedGroups, toggleGroup })
-  revealLatest.current = { collapsedGroups, toggleGroup }
+  const revealLatest = useRef({ collapsedGroups, toggleGroup, onRevealed })
+  revealLatest.current = { collapsedGroups, toggleGroup, onRevealed }
   useEffect(() => {
     if (!reveal) return
     const { collapsedGroups: collapsed, toggleGroup: toggle } = revealLatest.current
@@ -550,9 +553,11 @@ export function QueryResultsBody({
           void head.offsetWidth
           head.classList.add('query-results-group-flash')
         }
+        revealLatest.current.onRevealed?.()
         return
       }
       if (++tries < 120) frame = requestAnimationFrame(look)
+      else revealLatest.current.onRevealed?.()
     }
     frame = requestAnimationFrame(look)
     return () => cancelAnimationFrame(frame)

@@ -1785,15 +1785,9 @@ export function DocumentSelector({
                         {mode === 'within' && (
                           <label style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3, fontSize: 9, color: 'var(--text-secondary)' }}>
                             {t('geo.node.distance')}
-                            <input
-                              type="number"
-                              min={0.1}
-                              step="any"
-                              value={node.geoRadiusKm ?? DEFAULT_RADIUS_KM}
-                              onChange={(e) => {
-                                const v = parseFloat(e.target.value)
-                                if (Number.isFinite(v) && v > 0) update({ geoRadiusKm: v })
-                              }}
+                            <DistanceInput
+                              km={node.geoRadiusKm ?? DEFAULT_RADIUS_KM}
+                              onChange={(v) => update({ geoRadiusKm: v })}
                               style={{ ...fieldStyle, width: 60 }}
                             />
                             {t('geo.node.km')}
@@ -2173,5 +2167,27 @@ export function DocumentSelector({
         )
       })()}
     </div>
+  )
+}
+
+/** The Within box's distance: typed freely (cleared, or "0." on the way to
+ *  "0.5"); each number above zero is used as it's typed, and leaving the
+ *  field puts back the one in use. */
+function DistanceInput({ km, onChange, style }: { km: number; onChange: (v: number) => void; style: React.CSSProperties }): React.ReactElement {
+  const [text, setText] = useState<string | null>(null)
+  return (
+    <input
+      type="number"
+      min={0.1}
+      step="any"
+      value={text ?? km}
+      onChange={(e) => {
+        setText(e.target.value)
+        const v = parseFloat(e.target.value)
+        if (Number.isFinite(v) && v > 0) onChange(v)
+      }}
+      onBlur={() => setText(null)}
+      style={style}
+    />
   )
 }

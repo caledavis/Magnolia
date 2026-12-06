@@ -29,6 +29,8 @@ export function zoomTo(map: MlMap, center: [number, number], zoom: number, done?
   }
   const end = (): void => { stop(); done?.() }
   const step = (now: number): void => {
+    // Its map was closed (or switched away from): stop, and do nothing more.
+    if (!canvas.isConnected) { stop(); return }
     const t = Math.min(1, (now - start) / DURATION)
     // Ease in and out.
     const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2

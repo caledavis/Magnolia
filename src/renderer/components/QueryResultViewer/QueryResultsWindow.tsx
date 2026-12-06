@@ -27,6 +27,7 @@ export function QueryResultsWindow() {
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
   // A document the Results Map asked to show (through the main window).
   const [reveal, setReveal] = useState<{ guid: string; seq: number } | null>(null)
+  const clearReveal = useCallback(() => setReveal(null), [])
   // The header stacks its buttons under the title when they don't fit.
   const headerRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -570,6 +571,7 @@ export function QueryResultsWindow() {
             <div className="panel-content" aria-busy={!!data.isLoading} style={data.isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
               <QueryResultsBody
                 reveal={reveal}
+                onRevealed={clearReveal}
                 results={data.results}
                 isActive={data.isActive}
                 expandedKeys={expandedKeys}

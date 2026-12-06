@@ -396,13 +396,26 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     let all_variables: Vec<Value> = take(&mut project, "_refiVariables")
         .and_then(|v| v.as_array().cloned())
         .unwrap_or_default();
+    // Only documents' values count: if no document has one, or a Case
+    // (a survey's respondent, or NVivo's case) uses them, they're left as
+    // the other program wrote them.
     let named = geo::LocationVariables::named(&all_variables).filter(|named| {
         let guids = named.guids();
-        sources.iter().all(|s| {
+        let uses = |values: &[Value]| values.iter().any(|v| guids.contains(&normalize_guid(get_str(v, "variableGuid"))));
+        let in_cases = project
+            .get("_refiCases")
+            .and_then(Value::as_array)
+            .is_some_and(|cases| cases.iter().any(|c| uses(get_arr(c, "values"))));
+        let mut any = false;
+        let every = sources.iter().all(|s| {
             let values = get_arr(s, "_refiVariableValues");
-            let has = values.iter().any(|v| guids.contains(&normalize_guid(get_str(v, "variableGuid"))));
-            !has || (get_str(s, "sourceType") != Some("survey") && named.location_from(values).is_some())
-        })
+            if !uses(values) {
+                return true;
+            }
+            any = true;
+            get_str(s, "sourceType") != Some("survey") && named.location_from(values).is_some()
+        });
+        any && every && !in_cases
     });
     let mut own = super::tag_variables::own_variable_guids(&project);
     for g in [geo::LOCATION_GUID, geo::LATITUDE_GUID, geo::LONGITUDE_GUID] {
