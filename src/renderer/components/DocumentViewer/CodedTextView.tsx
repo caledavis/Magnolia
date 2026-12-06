@@ -1839,6 +1839,9 @@ function CodedTextViewImpl({
         paddingTop: 4,
         cursor: 'text',
         position: 'relative',
+        // Both: the Mac's WebKit reads only the prefixed one, and the
+        // app's body turns it off (global.css).
+        WebkitUserSelect: 'text',
         userSelect: 'text'
       }}
     >

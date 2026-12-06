@@ -557,6 +557,28 @@ body,
   font-feature-settings: var(--body-font-features);
 }
 
+/* As in a native app, the interface's own text (code names, buttons,
+ * pane rows, headings) can't be selected; the text people read, copy or
+ * code can: fields, editors, documents (CodedTextView turns it back on
+ * inline), PDF text, read-only Markdown (memos, logbook entries, code
+ * descriptions) and anything marked .selectable-text. Rows that are
+ * dragged (query results, quotes) stay unselectable and copy from their
+ * menus instead. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+pre,
+[contenteditable]:not([contenteditable='false']),
+.markdown-content,
+.textLayer,
+.selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 ::selection {
   background: var(--selection-bg);
 }

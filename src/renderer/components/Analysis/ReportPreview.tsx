@@ -152,6 +152,7 @@ export function ReportPreview({ title, items }: { title: string; items: ReportIt
             background: '#fff',
             color: '#222',
             boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
+            WebkitUserSelect: 'text',
             userSelect: 'text'
           } as React.CSSProperties}
         >
