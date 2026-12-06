@@ -24,6 +24,24 @@ Querying data allows you to see all selections coded with particular codes.
 
 4. You can save the query to be run later by clicking `Save Query` in the Query Results pane. Magnolia will suggest a name for the query, but you are free to change it.
 
+## Finding text in a document
+
+The `Find` popup searches the document you have open for a word or phrase.
+
+**To find text:**
+
+1. Press `Cmd+F` on a Mac, or `Ctrl+F` on Windows and Linux.
+
+2. Type a word or phrase, and press `Enter`.
+
+3. Every place it occurs is shown in the Query Results pane.
+
+| Option | What it does |
+| --- | --- |
+| `Whole word` | Finds the word only on its own, not inside a longer word |
+| `Case sensitive` | Finds the word only with the same capital letters |
+| `Find sentences containing` | Shows the whole sentence each time the word or phrase occurs, rather than just the word or phrase |
+
 ## The Document Selector
 The Query tool contains the [Document Selector](/guide/documentselector). It can be used to target your query to specific documents. 
 

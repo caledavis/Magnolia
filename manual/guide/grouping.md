@@ -2,6 +2,14 @@
 
 The `Grouped by` function is common to several analysis tools. It allows you to conveniently group your results.
 
+**To group your results:**
+
+1. Drag a tag or a tag category from the Tags pane, or a folder from the Document Browser, into `Grouped by`.
+
+2. Your results are shown with a column (or band) for each group.
+
+You can drag several at once. In the Tags pane, click a tag category to select it, then hold down `Cmd` on a Mac (or `Ctrl` on Windows and Linux) and click others, tags included. Hold down `Shift` to select everything between two clicks. Drag them all into `Grouped by`, and each tag category gets a group of its own. To open or close a tag category, click its arrow, or double-click it.
+
 ## Default state
 By default, your results are not grouped unless you specify otherwise. This means that you will see the results for each individual document.
 

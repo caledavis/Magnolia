@@ -53,6 +53,7 @@ Some analyses have options that change how they appear in the report:
 | `Visual` | Shows each cell as a coloured square, as in the analysis's own Visual view |
 | `Bar chart` | Adds the bar chart (Word Frequencies only) |
 | `Word cloud` | Adds the word cloud (Word Frequencies only) |
+| `Include Map` | Adds a map of where the query's results come from (saved queries only; see [Locations](/guide/locations#seeing-query-results-on-a-map)) |
 
 ::: info
 Analyses in a report are always worked out afresh when you export. If you have coded more since you added an analysis to your report, the exported report includes your latest coding.

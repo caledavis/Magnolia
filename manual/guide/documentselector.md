@@ -15,6 +15,7 @@ You can select which documents your query or analysis applies to by:
 - Tags
 - Document types (video, audio, image, document, survey)
 - Folder
+- [Location](#locations)
 
 ::: tip
 You cannot simply drag documents directly from the Document Browser onto the Document Selector canvas. Instead, they must be dropped into a pre-existing Document node box on the canvas.
@@ -41,6 +42,46 @@ Dates are listed newest first.
 
 ::: tip
 If a date is not a real date, such as 31/02/2025, its boxes turn red.
+:::
+
+## Locations
+A `Location` node selects documents by their [location](/guide/locations). It offers four ways of choosing:
+
+| Choice | Selects |
+| --- | --- |
+| Inside | Documents whose location is inside a place, such as a city, region or country. A document whose location is itself a region is selected if any part of it lies inside. |
+| Within a distance of | Documents whose location is inside a place, or within a number of kilometres of its edge. For a single point, such as an address, the distance is measured from the point. |
+| Has a location | Every document with a location. |
+| Has no location | Every document without one. Surveys are never included, as they cannot have a location. |
+
+**To select documents inside a place:**
+
+1. Add a `Location` node;
+
+2. Type a place in its search box and press `Enter`, or click the magnifying glass; and,
+
+3. Click the place you want. A small map shows the place, so you can check that it is the right one.
+
+<figure>
+     <img src="./images/DocumentSelectorLocation.png" alt="Selecting documents inside Queensland.">
+     <figcaption>Selecting documents inside Queensland.</figcaption>
+</figure>
+
+**To select documents within a distance of a place:**
+
+1. Choose `Within a distance of` in the node's menu;
+
+2. Search for the place and click it; and,
+
+3. Type the distance in kilometres in the `Distance` box. The map shades in red the area within that distance outside the place's edge.
+
+<figure>
+     <img src="./images/DocumentSelectorLocationWithin.png" alt="Selecting documents within 30 km of Brisbane.">
+     <figcaption>Selecting documents within 30 km of Brisbane.</figcaption>
+</figure>
+
+::: tip
+Searching for a place needs an internet connection, but a `Location` node you have already set up keeps working without one.
 :::
 
 ## Operators
