@@ -127,6 +127,7 @@ export default defineConfig({
           page('Supported document types and formats', '/guide/supportedformats'), // DONE
           page('Importing documents', '/guide/importing'),  // DONE
           page('Notes', '/guide/notes'),
+          page('Locations', '/guide/locations'),
           page('Surveys', '/guide/surveys'),
           page('Transcription', '/guide/transcription'),
 //          page('Tags', '/guide/tags'),

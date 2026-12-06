@@ -44,6 +44,7 @@ You can change how the results are displayed using the buttons above the table. 
 | `Table` | Shows the results as numbers. This is the default. |
 | `Visual` | Shows each cell as a coloured square, sized and shaded by its count. |
 | `Sankey` | Shows the table as a Sankey diagram, with query results flowing into documents. |
+| `Map` | Shows where the documents each query finds come from, on a map. See [Map view](#map-view). |
 | `Counts` | Shows how many results each query finds in each cell. This is the default. |
 | `Binary` | Shows `1` if the query finds anything in that document and `0` if it does not. You can use it with `Table`, `Visual` or `Sankey`. |
 
@@ -61,6 +62,55 @@ You can change how the results are displayed using the buttons above the table. 
      <img src="./images/ResultsInDocumentsSankey.png" alt="The results in Sankey view.">
      <figcaption>The Sankey view.</figcaption>
 </figure>
+
+## Map view
+
+The `Map` view shows the documents each query finds on a map, at their [locations](/guide/locations). Think of it as asking "where do these results come from?". Each query has its own colour, shown in the key above the map, along with how many of its documents are on the map. The line below the key tells you how many of the table's documents have a location, and how many do not.
+
+<figure>
+     <img src="./images/ResultsInDocumentsMap.png" alt="The results in Map view.">
+     <figcaption>The Map view, with three saved queries.</figcaption>
+</figure>
+
+Each place is marked with a dot in the colours of the queries that find something there. Where more than one query finds documents at the same place, the dot is split between their colours. A number beside a dot shows how many documents are at that place.
+
+**To see the documents at a place:**
+
+1. Click its dot. The map zooms in, and a list opens showing each query's documents at that place, with the number of results in brackets; and,
+
+2. Click a document's name to run that query in that document. The results appear in the Query Results pane.
+
+<figure>
+     <img src="./images/ResultsInDocumentsMapPopup.png" alt="The documents at Sydney.">
+     <figcaption>The documents two queries find in Sydney.</figcaption>
+</figure>
+
+Drag the map to move around it, and scroll or use the `+` and `−` buttons to zoom in and out.
+
+### Groups on the map
+
+When you use [Grouped by](/guide/grouping), the groups appear in a `Groups` pane beside the map, each with how many of its documents are on the map. Each document's groups are also listed beside it when you click a dot.
+
+**To show only some groups:**
+
+1. Untick the groups you do not want to see. Their documents are removed from the map, and the key's counts change to match; and,
+
+2. Tick them again to bring them back.
+
+Every group is ticked to begin with. The map stays where it is as you tick and untick groups, so you can compare them at the same place.
+
+<figure>
+     <img src="./images/ResultsInDocumentsMapGroups.png" alt="The Map view with the Groups pane.">
+     <figcaption>The Map view grouped by the Student type tag category.</figcaption>
+</figure>
+
+::: info
+Only documents with a location appear on the map. You can give a document a location with [Edit Location](/guide/locations). Like `Edit Location`, the map needs an internet connection.
+:::
+
+::: tip
+In the High Contrast theme, the map is black, with white borders and place names, and the queries use brighter colours that are easy to tell apart.
+:::
 
 ## Exploring the results
 
