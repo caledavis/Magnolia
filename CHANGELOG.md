@@ -4,6 +4,8 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.4.0]
+
 ### Added
 - **A high-contrast map.** In the High Contrast theme, every map (Results in Documents, the Results Map, Edit Location) has a map of its own, after the black-and-white Toner style: black land, white borders and bold white place names, water edged in cyan, and roads in greys (streets only close in). Results in Documents' query dots take bright colour-blind-safe colours there (Okabe and Ito's palette).
 - **Select tag categories.** In the Tags pane, a click now selects a category (its arrow, or a double-click, opens and closes it), and Shift and Cmd/Ctrl-click select several categories and tags together. Drag them all at once, for example into Group by, where each category gets its own band.

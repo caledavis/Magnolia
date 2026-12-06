@@ -1,6 +1,6 @@
 [package]
 name = "magnolia"
-version = "2.3.1"
+version = "2.4.0"
 description = "Open-source qualitative data analysis software"
 authors = ["Cale Davis <cale@caledavis.eu>"]
 license = "EUPL-1.2"
