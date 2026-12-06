@@ -402,7 +402,9 @@
     "clear": "Cancella",
     "discardChanges": "Scarta modifiche",
     "createdOn": "Creato il {{date}}",
-    "exportFailed": "Impossibile esportare il file.\n\n{{detail}}"
+    "exportFailed": "Impossibile esportare il file.\n\n{{detail}}",
+    "yes": "Sì",
+    "no": "No"
   },
   "panel": {
     "popIn": "Reinserisci",
@@ -1866,7 +1868,10 @@
     "connectTo": "Collega a",
     "disconnectFrom": "Scollega da {{name}}",
     "linkedTo": "Collegato a {{names}}.",
-    "boxKeysHint": "Le frecce lo spostano, Invio lo apre, Canc lo elimina. Maiusc+F10 lo collega a un altro riquadro o lo scollega."
+    "boxKeysHint": "Le frecce lo spostano, Invio lo apre, Canc lo elimina. Maiusc+F10 lo collega a un altro riquadro o lo scollega.",
+    "connectSubcodesTo": "Collegare i sottocodici a {{name}}?",
+    "connectParentsToSubcodes": "Collegare i codici padre ai loro sottocodici?",
+    "tidyLayout": "Riordina il layout"
   },
   "memoPlace": {
     "deletedDocuments": "Documenti eliminati",

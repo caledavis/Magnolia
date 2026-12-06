@@ -1,5 +1,8 @@
 import {
   ELEMENT_COLORS,
+  ELEMENT_DIMS,
+  IMAGE_PREVIEW_H,
+  isImageDocument,
   type MapElement as MapElementType,
   type MapElementKind
 } from './types'
@@ -7,6 +10,7 @@ import { TOOL_REGISTRY } from '../../../utils/tool-registry'
 import { stripFormatting } from '../../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../../utils/format-registry'
 import { PdfRegionThumbnail } from '../../DocumentViewer/PdfRegionThumbnail'
+import { renderWholeImageThumbnail } from '../../../utils/image-thumbnail'
 import { PdfFilePathsContext } from './PdfFilePathsContext'
 import { useContext } from 'react'
 import {
@@ -16,9 +20,6 @@ import {
   faTag,
   faTags,
   faMagnifyingGlass,
-  faHeadphones,
-  faVideo,
-  faImage,
   MEMO_RANGED_ICON,
   QUOTE_ICON,
   faCircleNodes,
@@ -26,10 +27,12 @@ import {
   SURVEY_QUESTION_ICON,
   SURVEY_ICON
 } from '../../Icon'
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import type { IconComponent } from '../../Icon'
 import { useTranslation } from 'react-i18next'
 import { t } from '../../../i18n'
+import { PALETTE_ICON_CLASS, useIconTint, iconTintKindForSourceType } from '../../../utils/icon-tint'
+import { iconForSource, resolvedSourceType } from '../../../utils/source-icon'
 
 /** An element's kind badge (map.kind.<kind>), e.g. DOC, CODE. */
 export const kindBadge = (kind: MapElementKind): string => t(`map.kind.${kind}`)
@@ -55,9 +58,6 @@ const KIND_ICONS: Record<MapElementKind, IconComponent | null> = {
 }
 
 function getElementColor(element: MapElementType): string {
-  if (element.kind === 'analysis' && element.analysisToolType) {
-    return TOOL_REGISTRY[element.analysisToolType]?.color || ELEMENT_COLORS.analysis
-  }
   // Memos and quotes match the theme-aware icon colours defined in
   // global.css, so the map edge matches the icon colour users see in
   // the Quote / Memo panes and document viewers.
@@ -73,20 +73,46 @@ function getElementIcon(element: MapElementType): IconComponent | null {
     // of falling through to the relationship-map icon.
     return TOOL_REGISTRY[element.analysisToolType]?.icon || faCircleNodes
   }
-  // Document kind branches on sourceType so the map node mirrors the
-  // Document Browser's per-type glyph: clipboard-pen for surveys,
-  // headphones for audio, camera-on-stand for video, image for image.
-  // Anything unrecognised (or sourceType absent) falls through to the
-  // generic faFile.
+  // The Documents pane's icon for the document's type.
   if (element.kind === 'document') {
-    switch (element.sourceType) {
-      case 'survey': return SURVEY_ICON
-      case 'audio':  return faHeadphones
-      case 'video':  return faVideo
-      case 'image':  return faImage
-    }
+    return iconForSource({ name: element.label, sourceType: element.sourceType })
   }
   return KIND_ICONS[element.kind]
+}
+
+/** An image document's picture, fitted into a fixed-height box so every
+ *  image node is the same size. */
+function ImagePreview({ filePath, height }: { filePath?: string; height: number }) {
+  const { t } = useTranslation()
+  const [url, setUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!filePath) return
+    let live = true
+    setUrl(null)
+    setFailed(false)
+    renderWholeImageThumbnail(filePath).then((u) => { if (live) setUrl(u) }, () => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [filePath])
+  return (
+    <div
+      style={{
+        height,
+        borderRadius: 3,
+        overflow: 'hidden',
+        background: 'var(--bg-tertiary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 10,
+        color: 'var(--text-muted)'
+      }}
+    >
+      {url
+        ? <img src={url} alt="" draggable={false} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
+        : !filePath || failed ? null : t('viewer.rendering')}
+    </div>
+  )
 }
 
 interface Props {
@@ -118,7 +144,6 @@ const CHIP_KINDS: Set<MapElementKind> = new Set([
   'query',
   'tag',
   'tag-category',
-  'analysis',
   'folder',
   'survey-respondent',
   'survey-question'
@@ -130,11 +155,14 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
   const pdfFilePaths = useContext(PdfFilePathsContext)
   const color = getElementColor(element)
   const icon = getElementIcon(element)
-  const isChip = CHIP_KINDS.has(element.kind)
+  const isImageDoc = isImageDocument(element)
+  const isChip = CHIP_KINDS.has(element.kind) && !isImageDoc
   const isMemo = element.kind === 'memo'
   const isQuote = element.kind === 'quote'
   const isResult = element.kind === 'query-result'
   const isSurveyCell = element.kind === 'survey-cell'
+  const isAnalysis = element.kind === 'analysis'
+  const tint = useIconTint()
 
   // Report actual rendered height to parent so connection ports are accurate
   useEffect(() => {
@@ -209,7 +237,9 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
           left: element.x,
           top: element.y,
           width: element.width,
-          minHeight: element.height,
+          // One line, ellipsised: a chip is always its kind's height (old
+          // maps estimated documents taller, as if their names wrapped).
+          minHeight: ELEMENT_DIMS[element.kind].h,
           background: 'var(--bg-primary, #fff)',
           border: `1px solid ${selected ? '#3b82f6' : 'var(--border-color, #e0e0e0)'}`,
           borderRadius: 999,
@@ -242,7 +272,22 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
             cursor: 'grab'
           }}
         >
-          {icon ? (
+          {icon && (element.kind === 'document' || element.kind === 'folder') ? (
+            // As the Documents pane draws it: the icon palette, tinted
+            // for the document's type.
+            <Icon
+              icon={icon}
+              className={PALETTE_ICON_CLASS}
+              style={{
+                fontSize: 11,
+                opacity: 0.75,
+                color: 'var(--text-muted)',
+                ...tint(element.kind === 'folder'
+                  ? 'folder'
+                  : iconTintKindForSourceType(resolvedSourceType({ name: element.label, sourceType: element.sourceType })))
+              }}
+            />
+          ) : icon ? (
             <Icon
               icon={icon}
               style={{ fontSize: 11, color }}
@@ -284,12 +329,17 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
     )
   }
 
-  // ─── Edge-accent card (memo, quote, query-result) ─────────────
+  // ─── Edge-accent card (memo, quote, query-result, analysis) ───
   // Left 3px colored bar; top row (title/source) is the move handle, the
   // snippet area draws a connection wire.
+  // An analysis's title is its tool ("Code Frequencies"); its own name
+  // goes underneath.
+  const toolLabel = isAnalysis && element.analysisToolType ? TOOL_REGISTRY[element.analysisToolType]?.label : undefined
   const title = isMemo
     ? element.label || t('map.untitledMemo')
-    : element.label /* source name for quote/result */
+    : isAnalysis
+      ? toolLabel || element.label
+      : element.label /* source name for quote/result */
 
   return (
     <div
@@ -363,7 +413,13 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
             gap: 4
           }}
         >
-          {icon && <Icon icon={icon} style={{ fontSize: 10, color }} />}
+          {icon && (isAnalysis
+            // The tool's icon as the Saved Analyses pane and the ribbon
+            // draw it: the icon palette, not a colour per tool.
+            ? <Icon icon={icon} className={PALETTE_ICON_CLASS} style={{ fontSize: 10, color: 'var(--text-secondary)' }} />
+            : isImageDoc
+              ? <Icon icon={icon} className={PALETTE_ICON_CLASS} style={{ fontSize: 10, color: 'var(--text-muted)', ...tint('image') }} />
+              : <Icon icon={icon} style={{ fontSize: 10, color }} />)}
           {kindBadge(element.kind)}
         </span>
       </div>
@@ -397,6 +453,21 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
             maxW={element.width - 16}
             maxH={Math.max(60, element.height - 30)}
           />
+        ) : isImageDoc ? (
+          <ImagePreview filePath={element.entityGuid ? pdfFilePaths[element.entityGuid] : undefined} height={IMAGE_PREVIEW_H} />
+        ) : isAnalysis ? (
+          // The saved analysis's name: "Coverage by student type".
+          <div
+            style={{
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden'
+            }}
+            title={element.label}
+          >
+            {toolLabel ? element.label : ''}
+          </div>
         ) : isMemo ? (
           <div
             style={{

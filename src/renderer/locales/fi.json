@@ -399,7 +399,9 @@
     "clear": "Tyhjennä",
     "discardChanges": "Hylkää muutokset",
     "createdOn": "Luotu {{date}}",
-    "exportFailed": "Tiedostoa ei voitu viedä.\n\n{{detail}}"
+    "exportFailed": "Tiedostoa ei voitu viedä.\n\n{{detail}}",
+    "yes": "Kyllä",
+    "no": "Ei"
   },
   "panel": {
     "popIn": "Palauta",
@@ -1784,7 +1786,7 @@
       "query": "HAKU",
       "query-result": "TULOS",
       "memo": "MUISTIO",
-      "analysis": "ANAL",
+      "analysis": "ANALYYSI",
       "tag": "TUNN",
       "tag-category": "LUOKKA",
       "quote": "LAINAUS",
@@ -1797,7 +1799,10 @@
     "connectTo": "Yhdistä kohteeseen",
     "disconnectFrom": "Irrota kohteesta {{name}}",
     "linkedTo": "Yhdistetty: {{names}}.",
-    "boxKeysHint": "Nuolinäppäimet siirtävät sitä, Enter avaa sen, Delete poistaa sen. Vaihto+F10 yhdistää sen toiseen ruutuun tai irrottaa sen."
+    "boxKeysHint": "Nuolinäppäimet siirtävät sitä, Enter avaa sen, Delete poistaa sen. Vaihto+F10 yhdistää sen toiseen ruutuun tai irrottaa sen.",
+    "connectSubcodesTo": "Yhdistetäänkö alakoodit koodiin {{name}}?",
+    "connectParentsToSubcodes": "Yhdistetäänkö yläkoodit alakoodeihinsa?",
+    "tidyLayout": "Siisti asettelu"
   },
   "memoPlace": {
     "deletedDocuments": "Poistetut dokumentit",

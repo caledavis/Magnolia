@@ -399,7 +399,9 @@
     "clear": "Löschen",
     "discardChanges": "Änderungen verwerfen",
     "createdOn": "Erstellt am {{date}}",
-    "exportFailed": "Die Datei konnte nicht exportiert werden.\n\n{{detail}}"
+    "exportFailed": "Die Datei konnte nicht exportiert werden.\n\n{{detail}}",
+    "yes": "Ja",
+    "no": "Nein"
   },
   "panel": {
     "popIn": "Andocken",
@@ -1784,7 +1786,7 @@
       "query": "ABFR",
       "query-result": "ERGEBNIS",
       "memo": "MEMO",
-      "analysis": "ANA",
+      "analysis": "ANALYSE",
       "tag": "TAG",
       "tag-category": "KATEGORIE",
       "quote": "ZITAT",
@@ -1797,7 +1799,10 @@
     "connectTo": "Verbinden mit",
     "disconnectFrom": "Trennen von {{name}}",
     "linkedTo": "Verbunden mit {{names}}.",
-    "boxKeysHint": "Die Pfeiltasten verschieben es, Eingabe öffnet es, Entf löscht es. Umschalt+F10 verbindet es mit einem anderen Kasten oder trennt es."
+    "boxKeysHint": "Die Pfeiltasten verschieben es, Eingabe öffnet es, Entf löscht es. Umschalt+F10 verbindet es mit einem anderen Kasten oder trennt es.",
+    "connectSubcodesTo": "Subcodes mit {{name}} verbinden?",
+    "connectParentsToSubcodes": "Übergeordnete Codes mit ihren Subcodes verbinden?",
+    "tidyLayout": "Layout aufräumen"
   },
   "memoPlace": {
     "deletedDocuments": "Gelöschte Dokumente",

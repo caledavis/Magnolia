@@ -402,7 +402,9 @@
     "clear": "ניקוי",
     "discardChanges": "השלכת השינויים",
     "createdOn": "נוצר {{date}}",
-    "exportFailed": "לא ניתן לייצא את הקובץ.\n\n{{detail}}"
+    "exportFailed": "לא ניתן לייצא את הקובץ.\n\n{{detail}}",
+    "yes": "כן",
+    "no": "לא"
   },
   "panel": {
     "popIn": "החזרה פנימה",
@@ -1866,7 +1868,10 @@
     "connectTo": "חיבור אל",
     "disconnectFrom": "ניתוק מ-{{name}}",
     "linkedTo": "מקושר אל {{names}}.",
-    "boxKeysHint": "החצים מזיזים אותו, Enter פותח אותו, Delete מוחק אותו. Shift+F10 מחבר אותו לתיבה אחרת או מנתק אותו."
+    "boxKeysHint": "החצים מזיזים אותו, Enter פותח אותו, Delete מוחק אותו. Shift+F10 מחבר אותו לתיבה אחרת או מנתק אותו.",
+    "connectSubcodesTo": "לחבר את קודי המשנה אל {{name}}?",
+    "connectParentsToSubcodes": "לחבר את קודי האב לקודי המשנה שלהם?",
+    "tidyLayout": "סידור הפריסה"
   },
   "memoPlace": {
     "deletedDocuments": "מסמכים שנמחקו",

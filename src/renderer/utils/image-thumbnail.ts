@@ -19,6 +19,7 @@ interface ThumbnailOptions {
 const imageCache = new Map<string, Promise<HTMLImageElement>>()
 const thumbCache = new Map<string, string>()
 const inFlight = new Map<string, Promise<string>>()
+const wholeCache = new Map<string, Promise<string>>()
 
 async function loadImage(filePath: string): Promise<HTMLImageElement> {
   let promise = imageCache.get(filePath)
@@ -96,4 +97,29 @@ export function clearImageThumbnailCaches(): void {
   imageCache.clear()
   thumbCache.clear()
   inFlight.clear()
+  wholeCache.clear()
+}
+
+/** The whole image, scaled to fit `maxPx` on its longer side (never
+ *  enlarged), as a data: URL — a preview that stays small however large
+ *  the photo. */
+export function renderWholeImageThumbnail(filePath: string, maxPx = 480): Promise<string> {
+  const key = `${filePath}::whole::${maxPx}`
+  let promise = wholeCache.get(key)
+  if (!promise) {
+    promise = (async () => {
+      const img = await loadImage(filePath)
+      const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Failed to create canvas 2D context')
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      return canvas.toDataURL('image/jpeg', 0.85)
+    })()
+    promise.catch(() => wholeCache.delete(key))
+    wholeCache.set(key, promise)
+  }
+  return promise
 }

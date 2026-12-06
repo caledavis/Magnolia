@@ -411,7 +411,9 @@
     "clear": "مسح",
     "discardChanges": "تجاهل التغييرات",
     "createdOn": "أُنشئ في {{date}}",
-    "exportFailed": "تعذّر تصدير الملف.\n\n{{detail}}"
+    "exportFailed": "تعذّر تصدير الملف.\n\n{{detail}}",
+    "yes": "نعم",
+    "no": "لا"
   },
   "panel": {
     "popIn": "إعادة إلى النافذة",
@@ -2073,7 +2075,10 @@
     "connectTo": "ربط بـ",
     "disconnectFrom": "فصل عن {{name}}",
     "linkedTo": "مرتبط بـ {{names}}.",
-    "boxKeysHint": "تحرّكه الأسهم، ويفتحه Enter، ويحذفه Delete. يربطه Shift+F10 بمربع آخر أو يفصله."
+    "boxKeysHint": "تحرّكه الأسهم، ويفتحه Enter، ويحذفه Delete. يربطه Shift+F10 بمربع آخر أو يفصله.",
+    "connectSubcodesTo": "ربط الرموز الفرعية بـ {{name}}؟",
+    "connectParentsToSubcodes": "ربط الرموز الأصلية برموزها الفرعية؟",
+    "tidyLayout": "ترتيب المخطط"
   },
   "memoPlace": {
     "deletedDocuments": "المستندات المحذوفة",

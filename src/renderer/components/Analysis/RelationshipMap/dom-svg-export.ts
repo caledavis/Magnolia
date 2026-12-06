@@ -249,6 +249,50 @@ function emitTextNode(
   }
 }
 
+/** An SVG layer's content without what's hidden on screen: the dashed
+ *  line drawn while connecting two boxes stays in the layer between
+ *  drags, hidden, and some viewers would draw it. */
+function visibleInnerHtml(svgEl: SVGSVGElement): string {
+  const copy = svgEl.cloneNode(true) as SVGSVGElement
+  const live = [...svgEl.querySelectorAll('*')]
+  const copies = [...copy.querySelectorAll('*')]
+  live.forEach((el, i) => {
+    const cs = window.getComputedStyle(el)
+    if (cs.display === 'none' || cs.visibility === 'hidden') copies[i].remove()
+  })
+  return copy.innerHTML
+}
+
+/** A computed paint as SVG files take it: `color(srgb r g b / a)` (how
+ *  WebKit gives a color-mix() tint) as rgba(), transparent as none. */
+function svgPaint(value: string): string {
+  if (value === 'none') return 'none'
+  const m = value.match(/^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\)$/)
+  if (m) {
+    const [r, g, b] = [m[1], m[2], m[3]].map((x) => Math.round(Math.min(1, Math.max(0, parseFloat(x))) * 255))
+    const a = m[4] == null ? 1 : parseFloat(m[4])
+    if (a === 0) return 'none'
+    return a < 1 ? `rgba(${r}, ${g}, ${b}, ${a})` : `rgb(${r}, ${g}, ${b})`
+  }
+  return normaliseColour(value) ?? 'none'
+}
+
+/** An icon's parts with the fill and stroke they're drawn in written onto
+ *  each: the icon palette (global.css) colours parts by CSS rules, which
+ *  the exported file doesn't carry. */
+function iconPartsWithColours(svgEl: SVGSVGElement): string {
+  return [...svgEl.children].map((part) => {
+    const cs = window.getComputedStyle(part)
+    if (cs.display === 'none' || cs.visibility === 'hidden') return ''
+    const copy = part.cloneNode(true) as Element
+    for (const [name, value] of [['fill', cs.fill], ['stroke', cs.stroke], ['fill-opacity', cs.fillOpacity], ['stroke-opacity', cs.strokeOpacity]] as const) {
+      if (!value) continue
+      copy.setAttribute(name, name === 'fill' || name === 'stroke' ? svgPaint(value) : value)
+    }
+    return copy.outerHTML
+  }).join('')
+}
+
 function emitInnerSvgFragment(svgEl: SVGSVGElement, ctx: WalkContext) {
   // Two cases handled here:
   //   1. Lucide icons — small <svg viewBox="0 0 24 24" width=11
@@ -267,7 +311,7 @@ function emitInnerSvgFragment(svgEl: SVGSVGElement, ctx: WalkContext) {
   // Lucide icons render as solid black filled shapes because the
   // root <svg>'s fill="none" stroke="currentColor" attributes are
   // dropped when we emit only innerHTML.
-  const inner = svgEl.innerHTML
+  const inner = visibleInnerHtml(svgEl)
   if (!inner.trim()) return
 
   const computed = window.getComputedStyle(svgEl)
@@ -295,7 +339,7 @@ function emitInnerSvgFragment(svgEl: SVGSVGElement, ctx: WalkContext) {
 
   if (viewBox) {
     ctx.parts.push(
-      `<svg x="${cv.x.toFixed(2)}" y="${cv.y.toFixed(2)}" width="${cv.w.toFixed(2)}" height="${cv.h.toFixed(2)}" viewBox="${escapeAttr(viewBox)}" ${presentationAttrs.join(' ')}>${inner}</svg>`
+      `<svg x="${cv.x.toFixed(2)}" y="${cv.y.toFixed(2)}" width="${cv.w.toFixed(2)}" height="${cv.h.toFixed(2)}" viewBox="${escapeAttr(viewBox)}" ${presentationAttrs.join(' ')}>${iconPartsWithColours(svgEl)}</svg>`
     )
   } else {
     ctx.parts.push(

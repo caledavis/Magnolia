@@ -1,3 +1,5 @@
+import { resolvedSourceType } from '../../../utils/source-icon'
+
 export type MapElementKind =
   | 'document'
   | 'code'
@@ -103,7 +105,7 @@ export const ELEMENT_DIMS: Record<MapElementKind, { w: number; h: number }> = {
   query: { w: 160, h: 28 },
   'query-result': { w: 220, h: 72 },
   memo: { w: 220, h: 116 },
-  analysis: { w: 160, h: 28 },
+  analysis: { w: 220, h: 50 },
   tag: { w: 160, h: 28 },
   'tag-category': { w: 160, h: 28 },
   quote: { w: 220, h: 72 },
@@ -123,7 +125,7 @@ export const ELEMENT_COLORS: Record<MapElementKind, string> = {
   query: '#D06828',
   'query-result': '#D06828',
   memo: '#8e8e93',
-  analysis: '#8e8e93', // overridden per-tool in MapElement
+  analysis: '#8e8e93',
   tag: '#636e7b',
   'tag-category': '#636e7b',
   quote: '#7c6f64',
@@ -136,18 +138,17 @@ export const ELEMENT_COLORS: Record<MapElementKind, string> = {
   'survey-cell': '#0E8A8A'
 }
 
-/** Map analysis tool type to its colour from the main toolbar */
-export const ANALYSIS_TOOL_COLORS: Record<string, string> = {
-  'codes-in-documents': '#B89818',
-  'framework-matrix': '#C8407A',
-  'intercoder-agreement': '#8C6A3C',
-  'code-cooccurrences': '#30A830',
-  'code-frequencies': '#10A8A0',
-  'code-orders': '#1880D8',
-  'word-frequencies': '#6848E0',
-  'word-combinations': '#C83C3C',
-  'relationship-map': '#A830D0'
+
+/** An image document: a card with a preview of the picture, where every
+ *  other document is a one-line chip. */
+export function isImageDocument(el: Pick<MapElement, 'kind' | 'label' | 'sourceType'>): boolean {
+  return el.kind === 'document' && resolvedSourceType({ name: el.label, sourceType: el.sourceType }) === 'image'
 }
+
+/** An image document's card: the name row and a fixed-size preview. */
+export const IMAGE_DOCUMENT_DIMS = { w: 220, h: 150 }
+/** The preview's height inside it. */
+export const IMAGE_PREVIEW_H = 120
 
 export const FREE_TEXT_DEFAULT_WIDTH = 200
 export const FREE_TEXT_DEFAULT_HEIGHT = 60

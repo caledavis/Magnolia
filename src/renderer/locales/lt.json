@@ -405,7 +405,9 @@
     "clear": "Išvalyti",
     "discardChanges": "Atmesti pakeitimus",
     "createdOn": "Sukurta {{date}}",
-    "exportFailed": "Nepavyko eksportuoti failo.\n\n{{detail}}"
+    "exportFailed": "Nepavyko eksportuoti failo.\n\n{{detail}}",
+    "yes": "Taip",
+    "no": "Ne"
   },
   "panel": {
     "popIn": "Grąžinti atgal",
@@ -1922,7 +1924,7 @@
       "query": "UŽKL",
       "query-result": "REZULTATAS",
       "memo": "PASTABA",
-      "analysis": "ANAL",
+      "analysis": "ANALIZĖ",
       "tag": "ŽYMA",
       "tag-category": "KATEGORIJA",
       "quote": "CITATA",
@@ -1935,7 +1937,10 @@
     "connectTo": "Sujungti su",
     "disconnectFrom": "Atjungti nuo {{name}}",
     "linkedTo": "Susieta su {{names}}.",
-    "boxKeysHint": "Rodyklės jį perkelia, Enter atidaro, Delete ištrina. Shift+F10 sujungia jį su kitu langeliu arba atjungia."
+    "boxKeysHint": "Rodyklės jį perkelia, Enter atidaro, Delete ištrina. Shift+F10 sujungia jį su kitu langeliu arba atjungia.",
+    "connectSubcodesTo": "Sujungti subkodus su kodu {{name}}?",
+    "connectParentsToSubcodes": "Sujungti pagrindinius kodus su jų subkodais?",
+    "tidyLayout": "Sutvarkyti išdėstymą"
   },
   "memoPlace": {
     "deletedDocuments": "Pašalinti dokumentai",

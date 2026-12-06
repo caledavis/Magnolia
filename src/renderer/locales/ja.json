@@ -396,7 +396,9 @@
     "clear": "クリア",
     "discardChanges": "変更を破棄",
     "createdOn": "{{date}} に作成",
-    "exportFailed": "ファイルを書き出せませんでした。\n\n{{detail}}"
+    "exportFailed": "ファイルを書き出せませんでした。\n\n{{detail}}",
+    "yes": "はい",
+    "no": "いいえ"
   },
   "panel": {
     "popIn": "元に戻す",
@@ -1728,7 +1730,10 @@
     "connectTo": "接続先",
     "disconnectFrom": "{{name}} から切断",
     "linkedTo": "{{names}} とつながっています。",
-    "boxKeysHint": "矢印キーで移動し、Enter で開き、Delete で削除します。Shift+F10 で別のボックスに接続または切断します。"
+    "boxKeysHint": "矢印キーで移動し、Enter で開き、Delete で削除します。Shift+F10 で別のボックスに接続または切断します。",
+    "connectSubcodesTo": "サブコードを {{name}} に接続しますか?",
+    "connectParentsToSubcodes": "親コードをサブコードに接続しますか?",
+    "tidyLayout": "レイアウトを整理"
   },
   "memoPlace": {
     "deletedDocuments": "削除されたドキュメント",

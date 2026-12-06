@@ -399,7 +399,9 @@
     "clear": "साफ़ करें",
     "discardChanges": "परिवर्तन छोड़ें",
     "createdOn": "{{date}} को बनाया गया",
-    "exportFailed": "फ़ाइल निर्यात नहीं की जा सकी।\n\n{{detail}}"
+    "exportFailed": "फ़ाइल निर्यात नहीं की जा सकी।\n\n{{detail}}",
+    "yes": "हाँ",
+    "no": "नहीं"
   },
   "panel": {
     "popIn": "वापस लाएँ",
@@ -1797,7 +1799,10 @@
     "connectTo": "इससे जोड़ें",
     "disconnectFrom": "{{name}} से अलग करें",
     "linkedTo": "{{names}} से जुड़ा।",
-    "boxKeysHint": "तीर उसे खिसकाते हैं, Enter उसे खोलता है, Delete उसे हटाता है। Shift+F10 उसे दूसरे बॉक्स से जोड़ता या अलग करता है।"
+    "boxKeysHint": "तीर उसे खिसकाते हैं, Enter उसे खोलता है, Delete उसे हटाता है। Shift+F10 उसे दूसरे बॉक्स से जोड़ता या अलग करता है।",
+    "connectSubcodesTo": "उप-कोड को {{name}} से जोड़ें?",
+    "connectParentsToSubcodes": "मूल कोड को उनके उप-कोड से जोड़ें?",
+    "tidyLayout": "लेआउट व्यवस्थित करें"
   },
   "memoPlace": {
     "deletedDocuments": "हटाए गए दस्तावेज़",

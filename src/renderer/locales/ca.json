@@ -402,7 +402,9 @@
     "clear": "Esborra",
     "discardChanges": "Descarta els canvis",
     "createdOn": "Creat el {{date}}",
-    "exportFailed": "No s’ha pogut exportar el fitxer.\n\n{{detail}}"
+    "exportFailed": "No s’ha pogut exportar el fitxer.\n\n{{detail}}",
+    "yes": "Sí",
+    "no": "No"
   },
   "panel": {
     "popIn": "Torna a encastar",
@@ -1853,7 +1855,7 @@
       "query": "CONS",
       "query-result": "RESULTAT",
       "memo": "MEMO",
-      "analysis": "ANÀL",
+      "analysis": "ANÀLISI",
       "tag": "ETIQUETA",
       "tag-category": "CATEGORIA",
       "quote": "CITA",
@@ -1866,7 +1868,10 @@
     "connectTo": "Connecta a",
     "disconnectFrom": "Desconnecta de {{name}}",
     "linkedTo": "Enllaçat amb {{names}}.",
-    "boxKeysHint": "Les fletxes el mouen, Retorn l’obre, Supr l’elimina. Maj+F10 el connecta a un altre quadre o el desconnecta."
+    "boxKeysHint": "Les fletxes el mouen, Retorn l’obre, Supr l’elimina. Maj+F10 el connecta a un altre quadre o el desconnecta.",
+    "connectSubcodesTo": "Voleu connectar els subcodis a {{name}}?",
+    "connectParentsToSubcodes": "Voleu connectar els codis pare als seus subcodis?",
+    "tidyLayout": "Endreça la disposició"
   },
   "memoPlace": {
     "deletedDocuments": "Documents suprimits",

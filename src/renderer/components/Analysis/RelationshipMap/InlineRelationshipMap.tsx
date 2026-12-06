@@ -7,14 +7,16 @@ import { useTagStore } from '../../../stores/tag-store'
 import { useQueryStore } from '../../../stores/query-store'
 import { useProjectStore } from '../../../stores/project-store'
 import { useSurveyViewStore } from '../../../stores/survey-view-store'
+import { useCodeStore } from '../../../stores/code-store'
 import { generateGuid } from '../../../utils/guid'
+import { findHierarchy, layoutHierarchy, tidyLayout, type HierarchyBox } from './map-layout'
 import type {
   MapElement,
   MapConnection,
   FreeTextElement,
   MapElementKind
 } from './types'
-import { ELEMENT_DIMS, FREE_TEXT_DEFAULT_WIDTH, FREE_TEXT_DEFAULT_HEIGHT } from './types'
+import { ELEMENT_DIMS, FREE_TEXT_DEFAULT_WIDTH, FREE_TEXT_DEFAULT_HEIGHT, IMAGE_DOCUMENT_DIMS, isImageDocument } from './types'
 import { MapCanvas } from './MapCanvas'
 import { PdfFilePathsContext } from './PdfFilePathsContext'
 import {
@@ -41,6 +43,7 @@ import { useRegisterToolSave } from '../../../hooks/use-register-tool-save'
 import { buildExportSvg } from './svg-export'
 import { buildExportSvgFromDom } from './dom-svg-export'
 import { EditableTitleSuffix } from '../../EditableTitleSuffix'
+import { AlertDialog } from '../../AlertDialog'
 import { useTranslation } from 'react-i18next'
 import type { RelationshipMapConfig } from './types'
 import { reportExportFailure } from '../../../utils/report-export-failure'
@@ -273,11 +276,9 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
     (kind: string, dropData: any, x: number, y: number) => {
       const k = kind as MapElementKind
       const baseDims = ELEMENT_DIMS[k] || { w: 140, h: 44 }
-      const label = dropData.label || t('common.untitled')
-      const charsPerLine = Math.floor((baseDims.w - 16) / 7)
-      const lines = Math.ceil(label.length / charsPerLine)
-      const estimatedH = k === 'document' ? 18 + 6 + Math.max(1, lines) * 16 : baseDims.h
-      const dims = { w: baseDims.w, h: estimatedH }
+      const dims = isImageDocument({ kind: k, label: dropData.label ?? '', sourceType: dropData.sourceType })
+        ? IMAGE_DOCUMENT_DIMS
+        : { w: baseDims.w, h: baseDims.h }
       const hasPdfRegion = !!dropData.pdfRegion
       const thumbMaxW = 220
       const thumbMaxH = 160
@@ -318,9 +319,87 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
         height: finalDims.h
       }
       setElements((prev) => [...prev, newEl])
+      return newEl.id
     },
     [setElements, t]
   )
+
+  // Codes dropped together with some of their subcodes: ask "Connect
+  // subcodes to Money?" and, on Yes, connect each to its nearest dropped
+  // ancestor and lay them out as a sideways tree (parent on the left,
+  // subcodes in a column to its right; mirrored in right-to-left
+  // languages). Codes dropped with them that have no relative among them
+  // go below, unconnected.
+  const [connectAsk, setConnectAsk] = useState<{
+    ids: string[]
+    at: { x: number; y: number }
+    question: string
+  } | null>(null)
+
+  const droppedCodeBoxes = useCallback((ids: string[]): HierarchyBox[] => {
+    const dropped = new Set(ids)
+    return (useRelationshipMapStore.getState().maps[mapGuid]?.elements ?? [])
+      .filter((e) => dropped.has(e.id) && e.kind === 'code' && e.entityGuid)
+      .map((e) => ({ id: e.id, entityGuid: e.entityGuid!, width: e.width, height: e.height }))
+  }, [mapGuid])
+
+  const handleDropMany = useCallback(
+    (ids: string[], at: { x: number; y: number }) => {
+      const links = findHierarchy(droppedCodeBoxes(ids), useCodeStore.getState().codes)
+      if (links.length === 0) return
+      // One family names its parent: "Connect subcodes to Money?";
+      // several: "Connect parent codes to subcodes?"
+      const childIds = new Set(links.map((l) => l.childId))
+      const topParents = [...new Set(links.map((l) => l.parentId))].filter((id) => !childIds.has(id))
+      const name = useRelationshipMapStore.getState().maps[mapGuid]?.elements.find((e) => e.id === topParents[0])?.label ?? ''
+      const question = topParents.length === 1
+        ? t('map.connectSubcodesTo', { name })
+        : t('map.connectParentsToSubcodes')
+      setConnectAsk({ ids, at, question })
+    },
+    [mapGuid, droppedCodeBoxes, t]
+  )
+
+  const handleConnectSubcodes = useCallback(() => {
+    if (!connectAsk) return
+    setConnectAsk(null)
+    // Read the boxes now, not at the drop: they've been measured since.
+    const boxes = droppedCodeBoxes(connectAsk.ids)
+    const links = findHierarchy(boxes, useCodeStore.getState().codes)
+    if (links.length === 0) return
+    const pos = layoutHierarchy(boxes, links, connectAsk.at, document.documentElement.dir === 'rtl')
+    setElements((prev) => prev.map((e) => {
+      const p = pos.get(e.id)
+      return p ? { ...e, x: p.x, y: p.y } : e
+    }))
+    setConnections((prev) => [
+      ...prev,
+      ...links.map((l): MapConnection => ({
+        id: generateGuid(),
+        fromId: l.parentId,
+        toId: l.childId,
+        arrowFrom: false,
+        arrowTo: false,
+        label: ''
+      }))
+    ])
+  }, [connectAsk, droppedCodeBoxes, setElements, setConnections])
+
+  // Tidy Layout: every box, free texts included, rearranged (see
+  // tidyLayout): connected groups as sideways trees, the rest in rows.
+  const handleTidy = useCallback(() => {
+    const m = useRelationshipMapStore.getState().maps[mapGuid]
+    if (!m) return
+    const pos = tidyLayout(
+      [...m.elements, ...m.freeTexts].map((b) => ({ id: b.id, x: b.x, y: b.y, width: b.width, height: b.height })),
+      m.connections,
+      document.documentElement.dir === 'rtl'
+    )
+    const move = <T extends { id: string; x: number; y: number }>(list: T[]): T[] =>
+      list.map((b) => { const p = pos.get(b.id); return p ? { ...b, x: p.x, y: p.y } : b })
+    setElements(move)
+    setFreeTexts(move)
+  }, [mapGuid, setElements, setFreeTexts])
 
   // Double-click on map element → invoke the same project-level actions
   // the popped-out window routes through IPC, but act on the main-window
@@ -682,6 +761,18 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
           <div style={{ width: 36, flexShrink: 0 }} />
         </div>
 
+        {connectAsk && (
+          <AlertDialog
+            title={connectAsk.question}
+            onClose={() => setConnectAsk(null)}
+            width={380}
+            actions={<>
+              <button onClick={handleConnectSubcodes}>{t('common.yes')}</button>
+              <button className="secondary" onClick={() => setConnectAsk(null)}>{t('common.no')}</button>
+            </>}
+          />
+        )}
+
         {showSaveDialog && (
           <div className="modal-overlay">
             <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -773,6 +864,13 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
           >
             <Icon icon={faFontColor} style={{ fontSize: 14 }} />
           </ColourSwatchButton>
+          <ToolbarDivider />
+          <ToolbarBtn
+            disabled={elements.length + freeTexts.length === 0}
+            onClick={handleTidy}
+          >
+            {t('map.tidyLayout')}
+          </ToolbarBtn>
         </div>
 
         {/* Canvas */}
@@ -797,6 +895,7 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
           onToggleArrow={handleToggleArrow}
           onUpdateConnectionLabel={handleUpdateConnectionLabel}
           onDropElement={handleDropElement}
+          onDropMany={handleDropMany}
           onCreateFreeText={handleCreateFreeText}
           onUpdateFreeText={handleUpdateFreeText}
           onMoveFreeText={handleMoveFreeText}

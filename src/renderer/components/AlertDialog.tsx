@@ -15,8 +15,11 @@ export function AlertDialog({
   width = 460
 }: {
   title: string
-  children: ReactNode
-  /** The buttons, in order; the last has the focus when it opens. */
+  /** The text under the heading; leave out for a dialog that is only a
+   *  question. */
+  children?: ReactNode
+  /** The buttons, in order; the blue one (not .secondary), or else the
+   *  last, has the focus when it opens. */
   actions: ReactNode
   onClose: () => void
   width?: number
@@ -25,7 +28,8 @@ export function AlertDialog({
   const boxRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const buttons = boxRef.current?.querySelectorAll<HTMLButtonElement>('.modal-actions button')
-    buttons?.[buttons.length - 1]?.focus()
+    const primary = boxRef.current?.querySelector<HTMLButtonElement>('.modal-actions button:not(.secondary)')
+    ;(primary ?? buttons?.[buttons.length - 1])?.focus()
   }, [])
   return (
     <div
@@ -45,9 +49,13 @@ export function AlertDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id={titleId} style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 600 }}>{title}</h2>
-        <div style={{ margin: '0 0 16px', color: 'var(--text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
-          {children}
-        </div>
+        {children == null ? (
+          <div style={{ height: 8 }} />
+        ) : (
+          <div className="selectable-text" style={{ margin: '0 0 16px', color: 'var(--text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
+            {children}
+          </div>
+        )}
         <div className="modal-actions">{actions}</div>
       </div>
     </div>

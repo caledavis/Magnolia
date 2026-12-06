@@ -402,7 +402,9 @@
     "clear": "Limpar",
     "discardChanges": "Descartar alterações",
     "createdOn": "Criado em {{date}}",
-    "exportFailed": "Não foi possível exportar o ficheiro.\n\n{{detail}}"
+    "exportFailed": "Não foi possível exportar o ficheiro.\n\n{{detail}}",
+    "yes": "Sim",
+    "no": "Não"
   },
   "panel": {
     "popIn": "Encaixar de volta",
@@ -1853,7 +1855,7 @@
       "query": "CONS.",
       "query-result": "RESULTADO",
       "memo": "MEMO",
-      "analysis": "ANÁL.",
+      "analysis": "ANÁLISE",
       "tag": "ETIQUETA",
       "tag-category": "CATEGORIA",
       "quote": "CITAÇÃO",
@@ -1866,7 +1868,10 @@
     "connectTo": "Ligar a",
     "disconnectFrom": "Desligar de {{name}}",
     "linkedTo": "Ligado a {{names}}.",
-    "boxKeysHint": "As setas movem-na, Enter abre-a, Delete elimina-a. Shift+F10 liga-a a outra caixa ou desliga-a."
+    "boxKeysHint": "As setas movem-na, Enter abre-a, Delete elimina-a. Shift+F10 liga-a a outra caixa ou desliga-a.",
+    "connectSubcodesTo": "Ligar os subcódigos a {{name}}?",
+    "connectParentsToSubcodes": "Ligar os códigos principais aos subcódigos?",
+    "tidyLayout": "Arrumar a disposição"
   },
   "memoPlace": {
     "deletedDocuments": "Documentos eliminados",

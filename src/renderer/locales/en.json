@@ -399,7 +399,9 @@
     "clear": "Clear",
     "discardChanges": "Discard Changes",
     "createdOn": "Created {{date}}",
-    "exportFailed": "The file couldn't be exported.\n\n{{detail}}"
+    "exportFailed": "The file couldn't be exported.\n\n{{detail}}",
+    "yes": "Yes",
+    "no": "No"
   },
   "panel": {
     "popIn": "Pop back in",
@@ -1784,7 +1786,7 @@
       "query": "QRY",
       "query-result": "RESULT",
       "memo": "MEMO",
-      "analysis": "ANL",
+      "analysis": "ANALYSIS",
       "tag": "TAG",
       "tag-category": "CATEGORY",
       "quote": "QUOTE",
@@ -1797,7 +1799,10 @@
     "connectTo": "Connect to",
     "disconnectFrom": "Disconnect from {{name}}",
     "linkedTo": "Linked to {{names}}.",
-    "boxKeysHint": "The arrows move it, Enter opens it, Delete deletes it. Shift+F10 connects it to another box or disconnects it."
+    "boxKeysHint": "The arrows move it, Enter opens it, Delete deletes it. Shift+F10 connects it to another box or disconnects it.",
+    "connectSubcodesTo": "Connect subcodes to {{name}}?",
+    "connectParentsToSubcodes": "Connect parent codes to subcodes?",
+    "tidyLayout": "Tidy Layout"
   },
   "memoPlace": {
     "deletedDocuments": "Deleted documents",

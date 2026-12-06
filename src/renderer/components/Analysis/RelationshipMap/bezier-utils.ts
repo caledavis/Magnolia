@@ -163,6 +163,10 @@ export function computeRoundedPortPosition(
  * clamped to the straight part of whichever edge they sit on so they
  * don't leak into the rounded ends.
  */
+/** How far round a pill's half-circle end (from its tip, either way)
+ *  a bundle of lines may spread. */
+const MAX_CAP_ANGLE = (65 * Math.PI) / 180
+
 export function distributePortsForElement(
   el: { x: number; y: number; width: number; height: number },
   connectionIds: string[],
@@ -186,6 +190,19 @@ export function distributePortsForElement(
     return { id, angle, targetCenter: tc }
   })
   entries.sort((a, b) => a.angle - b.angle)
+  // Angles wrap at ±π (straight left): start the circle after its widest
+  // gap, so lines fanning out to the left stay in one run instead of
+  // being split between its two ends.
+  if (entries.length > 1) {
+    let cut = 0
+    let widest = entries[0].angle + 2 * Math.PI - entries[entries.length - 1].angle
+    for (let i = 1; i < entries.length; i++) {
+      const gap = entries[i].angle - entries[i - 1].angle
+      if (gap > widest) { widest = gap; cut = i }
+    }
+    const rotated = [...entries.slice(cut), ...entries.slice(0, cut).map((e) => ({ ...e, angle: e.angle + 2 * Math.PI }))]
+    entries.splice(0, entries.length, ...rotated)
+  }
 
   // Group connections that are close in angle (within ~12° ≈ 0.21 rad).
   // Slightly wider than before so near-parallel lines bundle instead of
@@ -228,6 +245,26 @@ export function distributePortsForElement(
       const maxByEdge = edgeLen > 0 ? edgeLen / (count + 1) : 14
       const spacing = Math.min(18, Math.max(6, maxByEdge))
       const totalSpread = (count - 1) * spacing
+      // Ports in the order of their targets along the edge, so the lines
+      // don't cross on the way out.
+      group.sort((a, b) => onVerticalEdge
+        ? a.targetCenter.y - b.targetCenter.y
+        : a.targetCenter.x - b.targetCenter.x)
+
+      // A pill's end is a half-circle with no straight stretch: fan the
+      // ports around it by angle so each sits on the outline (spread in
+      // a straight line, all but the middle one floated off the curve).
+      const isPill = r > 0 && Math.abs(r - el.height / 2) < 0.5 && el.width >= 2 * r + 0.5
+      if (onVerticalEdge && isPill) {
+        const side = basePort.x > cx ? 1 : -1
+        const capX = side > 0 ? el.x + el.width - r : el.x + r
+        const step = Math.min(spacing / r, (2 * MAX_CAP_ANGLE) / (count - 1))
+        for (let i = 0; i < count; i++) {
+          const a = (i - (count - 1) / 2) * step
+          result.set(group[i].id, { x: capX + side * r * Math.cos(a), y: cy + r * Math.sin(a) })
+        }
+        continue
+      }
 
       for (let i = 0; i < count; i++) {
         const offset = -totalSpread / 2 + i * spacing

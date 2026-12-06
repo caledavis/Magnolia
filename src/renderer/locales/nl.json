@@ -399,7 +399,9 @@
     "clear": "Wissen",
     "discardChanges": "Wijzigingen verwerpen",
     "createdOn": "Gemaakt op {{date}}",
-    "exportFailed": "Het bestand kon niet worden geëxporteerd.\n\n{{detail}}"
+    "exportFailed": "Het bestand kon niet worden geëxporteerd.\n\n{{detail}}",
+    "yes": "Ja",
+    "no": "Nee"
   },
   "panel": {
     "popIn": "Terugzetten",
@@ -1784,7 +1786,7 @@
       "query": "QUERY",
       "query-result": "RESULTAAT",
       "memo": "MEMO",
-      "analysis": "ANL",
+      "analysis": "ANALYSE",
       "tag": "TAG",
       "tag-category": "CATEGORIE",
       "quote": "CITAAT",
@@ -1797,7 +1799,10 @@
     "connectTo": "Verbinden met",
     "disconnectFrom": "Loskoppelen van {{name}}",
     "linkedTo": "Gekoppeld aan {{names}}.",
-    "boxKeysHint": "De pijltjestoetsen verplaatsen het, Enter opent het, Delete verwijdert het. Shift+F10 verbindt het met een ander vak of koppelt het los."
+    "boxKeysHint": "De pijltjestoetsen verplaatsen het, Enter opent het, Delete verwijdert het. Shift+F10 verbindt het met een ander vak of koppelt het los.",
+    "connectSubcodesTo": "Subcodes verbinden met {{name}}?",
+    "connectParentsToSubcodes": "Bovenliggende codes verbinden met hun subcodes?",
+    "tidyLayout": "Indeling opruimen"
   },
   "memoPlace": {
     "deletedDocuments": "Verwijderde documenten",

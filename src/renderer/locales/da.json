@@ -399,7 +399,9 @@
     "clear": "Ryd",
     "discardChanges": "Kassér ændringer",
     "createdOn": "Oprettet {{date}}",
-    "exportFailed": "Filen kunne ikke eksporteres.\n\n{{detail}}"
+    "exportFailed": "Filen kunne ikke eksporteres.\n\n{{detail}}",
+    "yes": "Ja",
+    "no": "Nej"
   },
   "panel": {
     "popIn": "Fastgør igen",
@@ -1784,7 +1786,7 @@
       "query": "FSP",
       "query-result": "RESULTAT",
       "memo": "MEMO",
-      "analysis": "ANL",
+      "analysis": "ANALYSE",
       "tag": "TAG",
       "tag-category": "KATEGORI",
       "quote": "CITAT",
@@ -1797,7 +1799,10 @@
     "connectTo": "Forbind til",
     "disconnectFrom": "Afbryd fra {{name}}",
     "linkedTo": "Forbundet med {{names}}.",
-    "boxKeysHint": "Piletasterne flytter den, Enter åbner den, Delete sletter den. Skift+F10 forbinder den med en anden boks eller afbryder den."
+    "boxKeysHint": "Piletasterne flytter den, Enter åbner den, Delete sletter den. Skift+F10 forbinder den med en anden boks eller afbryder den.",
+    "connectSubcodesTo": "Forbind underkoder til {{name}}?",
+    "connectParentsToSubcodes": "Forbind overordnede koder til underkoder?",
+    "tidyLayout": "Ryd op i layout"
   },
   "memoPlace": {
     "deletedDocuments": "Slettede dokumenter",

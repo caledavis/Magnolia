@@ -402,7 +402,9 @@
     "clear": "Borrar",
     "discardChanges": "Descartar cambios",
     "createdOn": "Creado el {{date}}",
-    "exportFailed": "No se pudo exportar el archivo.\n\n{{detail}}"
+    "exportFailed": "No se pudo exportar el archivo.\n\n{{detail}}",
+    "yes": "Sí",
+    "no": "No"
   },
   "panel": {
     "popIn": "Volver a acoplar",
@@ -1853,7 +1855,7 @@
       "query": "CONS.",
       "query-result": "RESULTADO",
       "memo": "MEMO",
-      "analysis": "ANÁL.",
+      "analysis": "ANÁLISIS",
       "tag": "ETIQUETA",
       "tag-category": "CATEGORÍA",
       "quote": "CITA",
@@ -1866,7 +1868,10 @@
     "connectTo": "Conectar a",
     "disconnectFrom": "Desconectar de {{name}}",
     "linkedTo": "Vinculado a {{names}}.",
-    "boxKeysHint": "Las flechas lo mueven, Intro lo abre y Suprimir lo elimina. Mayús+F10 lo conecta a otro cuadro o lo desconecta."
+    "boxKeysHint": "Las flechas lo mueven, Intro lo abre y Suprimir lo elimina. Mayús+F10 lo conecta a otro cuadro o lo desconecta.",
+    "connectSubcodesTo": "¿Conectar los subcódigos a {{name}}?",
+    "connectParentsToSubcodes": "¿Conectar los códigos principales a sus subcódigos?",
+    "tidyLayout": "Ordenar el diseño"
   },
   "memoPlace": {
     "deletedDocuments": "Documentos eliminados",

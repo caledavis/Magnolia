@@ -1,5 +1,5 @@
 import type { MapElement, MapConnection, FreeTextElement, MapElementKind } from './types'
-import { ELEMENT_COLORS, ANALYSIS_TOOL_COLORS } from './types'
+import { ELEMENT_COLORS } from './types'
 import { parseBezPath, bezierPoint } from './bezier-utils'
 import { computeConnectionPath } from './MapConnection'
 import { t } from '../../../i18n'
@@ -13,9 +13,6 @@ function escapeXml(str: string): string {
 }
 
 function getColor(el: MapElement): string {
-  if (el.kind === 'analysis' && el.analysisToolType) {
-    return ANALYSIS_TOOL_COLORS[el.analysisToolType] || ELEMENT_COLORS.analysis
-  }
   return ELEMENT_COLORS[el.kind]
 }
 

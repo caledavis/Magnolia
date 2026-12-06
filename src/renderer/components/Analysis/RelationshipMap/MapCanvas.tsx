@@ -38,7 +38,11 @@ interface Props {
   onCreateConnection: (fromId: string, toId: string) => void
   onToggleArrow: (connId: string, end: 'from' | 'to') => void
   onUpdateConnectionLabel: (connId: string, label: string) => void
-  onDropElement: (kind: string, data: any, x: number, y: number) => void
+  /** Returns the new element's id. */
+  onDropElement: (kind: string, data: any, x: number, y: number) => string | void
+  /** After a drop of several items: the ids of the elements it made and
+   *  the drop point (canvas coordinates). */
+  onDropMany?: (ids: string[], at: { x: number; y: number }) => void
   onCreateFreeText: (x: number, y: number) => void
   onUpdateFreeText: (id: string, content: any) => void
   onMoveFreeText: (id: string, x: number, y: number) => void
@@ -92,6 +96,7 @@ export function MapCanvas({
   onToggleArrow,
   onUpdateConnectionLabel,
   onDropElement,
+  onDropMany,
   onCreateFreeText,
   onUpdateFreeText,
   onMoveFreeText,
@@ -511,17 +516,20 @@ export function MapCanvas({
         // Multi-select drop: fan out each selected item with a small
         // diagonal cascade so they don't land on top of each other.
         if (data.kind === 'multi' && Array.isArray(data.items)) {
+          const ids: string[] = []
           data.items.forEach((item: any, i: number) => {
             const dx = i * 18
             const dy = i * 18
-            onDropElement(item.kind, item, pos.x + dx, pos.y + dy)
+            const id = onDropElement(item.kind, item, pos.x + dx, pos.y + dy)
+            if (id) ids.push(id)
           })
+          onDropMany?.(ids, pos)
         } else {
           onDropElement(data.kind, data, pos.x, pos.y)
         }
       } catch {}
     },
-    [cpos, onDropElement]
+    [cpos, onDropElement, onDropMany]
   )
 
   const handleRecentre = useCallback(() => {

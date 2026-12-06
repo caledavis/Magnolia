@@ -405,7 +405,9 @@
     "clear": "Очистити",
     "discardChanges": "Відкинути зміни",
     "createdOn": "Створено {{date}}",
-    "exportFailed": "Не вдалося експортувати файл.\n\n{{detail}}"
+    "exportFailed": "Не вдалося експортувати файл.\n\n{{detail}}",
+    "yes": "Так",
+    "no": "Ні"
   },
   "panel": {
     "popIn": "Повернути назад",
@@ -1922,7 +1924,7 @@
       "query": "ЗАП",
       "query-result": "РЕЗУЛЬТАТ",
       "memo": "НОТАТКА",
-      "analysis": "АНЛ",
+      "analysis": "АНАЛІЗ",
       "tag": "МІТКА",
       "tag-category": "КАТЕГОРІЯ",
       "quote": "ЦИТАТА",
@@ -1935,7 +1937,10 @@
     "connectTo": "З’єднати з",
     "disconnectFrom": "Від’єднати від {{name}}",
     "linkedTo": "Пов’язано з {{names}}.",
-    "boxKeysHint": "Стрілки переміщують його, Enter відкриває, Delete видаляє. Shift+F10 з’єднує його з іншим блоком або від’єднує."
+    "boxKeysHint": "Стрілки переміщують його, Enter відкриває, Delete видаляє. Shift+F10 з’єднує його з іншим блоком або від’єднує.",
+    "connectSubcodesTo": "З’єднати підкоди з кодом {{name}}?",
+    "connectParentsToSubcodes": "З’єднати батьківські коди з підкодами?",
+    "tidyLayout": "Упорядкувати"
   },
   "memoPlace": {
     "deletedDocuments": "Видалені документи",

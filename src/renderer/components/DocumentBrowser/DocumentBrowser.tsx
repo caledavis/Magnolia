@@ -2,13 +2,14 @@ import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { useDocumentStore, surveyEntityKey, parseSurveyEntityKey, type DocumentFolder } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
-import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, faLocationDot, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
+import { Icon, faFolder, faFolderPlus, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faPlus, faMagnifyingGlass, faNotebookPen, faLocationDot, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
 import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef, GeoLocation } from '../../models/types'
 import { EditLocationDialog } from '../Geo/EditLocationDialog'
 import { useEditLocationStore } from '../Geo/edit-location-store'
-import { sourceTypeFromExtension, sourceTypeFromFilename } from '../../utils/format-registry'
+import { sourceTypeFromExtension } from '../../utils/format-registry'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useIconTint, iconTintKindForSourceType, PALETTE_ICON_CLASS } from '../../utils/icon-tint'
+import { iconForSource, resolvedSourceType } from '../../utils/source-icon'
 import { sortTagsForCategory, sortListOptions } from '../../utils/sort-tags'
 import { useSurveyViewStore } from '../../stores/survey-view-store'
 import { buildCellText } from '../../utils/survey/cell-text'
@@ -27,18 +28,6 @@ import { keyActivate } from '../../utils/key-activate'
 // (e.g. MAXQDA) name sources WITHOUT extensions — "New Recording 11",
 // "magnoliasolid" — so a filename-only sniff mis-icons every media file as
 // a generic document; trusting sourceType fixes that.
-function resolvedSourceType(source: { name: string; sourceType?: string }): string {
-  return (source.sourceType as string) || sourceTypeFromFilename(source.name)
-}
-
-function iconForSource(source: { name: string; sourceType?: string }) {
-  const st = resolvedSourceType(source)
-  if (st === 'audio') return faHeadphones
-  if (st === 'video') return faVideo
-  if (st === 'image') return faImage
-  if (st === 'note') return faStickyNote
-  return faFile
-}
 
 interface Props {
   /** Called when the user drags a CSV onto the document browser. The

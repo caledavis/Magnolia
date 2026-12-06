@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import type { MapConnection as MapConnectionType, MapElement, MapElementKind, FreeTextElement } from './types'
+import { isImageDocument } from './types'
 import {
   bezPathFromPorts,
   distributePortsForElement,
@@ -13,11 +14,12 @@ import {
  *  capsule — corner radius equals half their height. Cards (memo,
  *  quote, query-result) are plain rounded rects at 6px. */
 const CHIP_KINDS: Set<MapElementKind> = new Set([
-  'document', 'code', 'query', 'tag', 'tag-category', 'analysis', 'folder'
+  'document', 'code', 'query', 'tag', 'tag-category', 'folder'
 ])
 export function cornerRadiusFor(el: MapElement): number {
+  if (isImageDocument(el)) return 6
   if (CHIP_KINDS.has(el.kind)) return el.height / 2
-  if (el.kind === 'memo' || el.kind === 'quote' || el.kind === 'query-result') return 6
+  if (el.kind === 'memo' || el.kind === 'quote' || el.kind === 'query-result' || el.kind === 'analysis') return 6
   return 0
 }
 

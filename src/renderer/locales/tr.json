@@ -399,7 +399,9 @@
     "clear": "Temizle",
     "discardChanges": "Değişikliklerden vazgeç",
     "createdOn": "Oluşturulma: {{date}}",
-    "exportFailed": "Dosya dışa aktarılamadı.\n\n{{detail}}"
+    "exportFailed": "Dosya dışa aktarılamadı.\n\n{{detail}}",
+    "yes": "Evet",
+    "no": "Hayır"
   },
   "panel": {
     "popIn": "Geri yerleştir",
@@ -1797,7 +1799,10 @@
     "connectTo": "Bağla:",
     "disconnectFrom": "{{name}} bağlantısını kes",
     "linkedTo": "{{names}} ile bağlantılı.",
-    "boxKeysHint": "Oklar onu taşır, Enter açar, Delete siler. Shift+F10 onu başka bir kutuya bağlar ya da bağlantısını keser."
+    "boxKeysHint": "Oklar onu taşır, Enter açar, Delete siler. Shift+F10 onu başka bir kutuya bağlar ya da bağlantısını keser.",
+    "connectSubcodesTo": "Alt kodlar {{name}} koduna bağlansın mı?",
+    "connectParentsToSubcodes": "Üst kodlar alt kodlarına bağlansın mı?",
+    "tidyLayout": "Düzeni toparla"
   },
   "memoPlace": {
     "deletedDocuments": "Silinmiş belgeler",

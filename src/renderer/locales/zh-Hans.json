@@ -396,7 +396,9 @@
     "clear": "清除",
     "discardChanges": "放弃更改",
     "createdOn": "创建于 {{date}}",
-    "exportFailed": "无法导出文件。\n\n{{detail}}"
+    "exportFailed": "无法导出文件。\n\n{{detail}}",
+    "yes": "是",
+    "no": "否"
   },
   "panel": {
     "popIn": "放回",
@@ -1728,7 +1730,10 @@
     "connectTo": "连接到",
     "disconnectFrom": "断开与 {{name}} 的连接",
     "linkedTo": "已连接到 {{names}}。",
-    "boxKeysHint": "方向键移动它，Enter 打开它，Delete 删除它。Shift+F10 将它连接到另一个框或断开连接。"
+    "boxKeysHint": "方向键移动它，Enter 打开它，Delete 删除它。Shift+F10 将它连接到另一个框或断开连接。",
+    "connectSubcodesTo": "将子代码连接到 {{name}}？",
+    "connectParentsToSubcodes": "将父代码连接到子代码？",
+    "tidyLayout": "整理布局"
   },
   "memoPlace": {
     "deletedDocuments": "已删除的文档",

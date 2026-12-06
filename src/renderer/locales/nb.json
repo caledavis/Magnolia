@@ -399,7 +399,9 @@
     "clear": "Tøm",
     "discardChanges": "Forkast endringer",
     "createdOn": "Opprettet {{date}}",
-    "exportFailed": "Filen kunne ikke eksporteres.\n\n{{detail}}"
+    "exportFailed": "Filen kunne ikke eksporteres.\n\n{{detail}}",
+    "yes": "Ja",
+    "no": "Nei"
   },
   "panel": {
     "popIn": "Fest igjen",
@@ -1784,7 +1786,7 @@
       "query": "SPØR",
       "query-result": "RESULTAT",
       "memo": "MEMO",
-      "analysis": "ANL",
+      "analysis": "ANALYSE",
       "tag": "ETIKETT",
       "tag-category": "KATEGORI",
       "quote": "SITAT",
@@ -1797,7 +1799,10 @@
     "connectTo": "Koble til",
     "disconnectFrom": "Koble fra {{name}}",
     "linkedTo": "Koblet til {{names}}.",
-    "boxKeysHint": "Piltastene flytter den, Enter åpner den, Delete sletter den. Shift+F10 kobler den til en annen boks eller kobler den fra."
+    "boxKeysHint": "Piltastene flytter den, Enter åpner den, Delete sletter den. Shift+F10 kobler den til en annen boks eller kobler den fra.",
+    "connectSubcodesTo": "Koble underkodene til {{name}}?",
+    "connectParentsToSubcodes": "Koble overordnede koder til underkodene?",
+    "tidyLayout": "Rydd opp i oppsettet"
   },
   "memoPlace": {
     "deletedDocuments": "Slettede dokumenter",

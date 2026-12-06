@@ -405,7 +405,9 @@
     "clear": "Vymazat",
     "discardChanges": "Zahodit změny",
     "createdOn": "Vytvořeno {{date}}",
-    "exportFailed": "Soubor se nepodařilo exportovat.\n\n{{detail}}"
+    "exportFailed": "Soubor se nepodařilo exportovat.\n\n{{detail}}",
+    "yes": "Ano",
+    "no": "Ne"
   },
   "panel": {
     "popIn": "Vrátit zpět",
@@ -1922,7 +1924,7 @@
       "query": "DOTAZ",
       "query-result": "VÝSLEDEK",
       "memo": "POZN",
-      "analysis": "ANAL",
+      "analysis": "ANALÝZA",
       "tag": "ŠTÍTEK",
       "tag-category": "KATEGORIE",
       "quote": "CITACE",
@@ -1935,7 +1937,10 @@
     "connectTo": "Připojit k",
     "disconnectFrom": "Odpojit od {{name}}",
     "linkedTo": "Propojeno s {{names}}.",
-    "boxKeysHint": "Šipky ho posouvají, Enter ho otevře, Delete ho smaže. Shift+F10 ho připojí k jinému poli nebo odpojí."
+    "boxKeysHint": "Šipky ho posouvají, Enter ho otevře, Delete ho smaže. Shift+F10 ho připojí k jinému poli nebo odpojí.",
+    "connectSubcodesTo": "Připojit podkódy ke kódu {{name}}?",
+    "connectParentsToSubcodes": "Připojit nadřazené kódy k podkódům?",
+    "tidyLayout": "Uspořádat rozložení"
   },
   "memoPlace": {
     "deletedDocuments": "Smazané dokumenty",

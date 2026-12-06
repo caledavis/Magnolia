@@ -399,7 +399,9 @@
     "clear": "Εκκαθάριση",
     "discardChanges": "Απόρριψη αλλαγών",
     "createdOn": "Δημιουργήθηκε {{date}}",
-    "exportFailed": "Δεν ήταν δυνατή η εξαγωγή του αρχείου.\n\n{{detail}}"
+    "exportFailed": "Δεν ήταν δυνατή η εξαγωγή του αρχείου.\n\n{{detail}}",
+    "yes": "Ναι",
+    "no": "Όχι"
   },
   "panel": {
     "popIn": "Επιστροφή",
@@ -1784,7 +1786,7 @@
       "query": "ΕΡΩΤ",
       "query-result": "ΑΠΟΤΕΛΕΣΜΑ",
       "memo": "ΥΠΟΜΝΗΜΑ",
-      "analysis": "ΑΝΑΛ",
+      "analysis": "ΑΝΑΛΥΣΗ",
       "tag": "ΕΤΙΚΕΤΑ",
       "tag-category": "ΚΑΤΗΓΟΡΙΑ",
       "quote": "ΑΠΟΣΠΑΣΜΑ",
@@ -1797,7 +1799,10 @@
     "connectTo": "Σύνδεση με",
     "disconnectFrom": "Αποσύνδεση από {{name}}",
     "linkedTo": "Συνδέεται με {{names}}.",
-    "boxKeysHint": "Τα βέλη το μετακινούν, το Enter το ανοίγει, το Delete το διαγράφει. Το Shift+F10 το συνδέει με άλλο πλαίσιο ή το αποσυνδέει."
+    "boxKeysHint": "Τα βέλη το μετακινούν, το Enter το ανοίγει, το Delete το διαγράφει. Το Shift+F10 το συνδέει με άλλο πλαίσιο ή το αποσυνδέει.",
+    "connectSubcodesTo": "Σύνδεση των υποκωδικών με {{name}};",
+    "connectParentsToSubcodes": "Σύνδεση των γονικών κωδικών με τους υποκωδικούς τους;",
+    "tidyLayout": "Τακτοποίηση διάταξης"
   },
   "memoPlace": {
     "deletedDocuments": "Διαγραμμένα έγγραφα",

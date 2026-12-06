@@ -402,7 +402,9 @@
     "clear": "Effacer",
     "discardChanges": "Abandonner les modifications",
     "createdOn": "Créé le {{date}}",
-    "exportFailed": "Impossible d’exporter le fichier.\n\n{{detail}}"
+    "exportFailed": "Impossible d’exporter le fichier.\n\n{{detail}}",
+    "yes": "Oui",
+    "no": "Non"
   },
   "panel": {
     "popIn": "Réintégrer",
@@ -1853,7 +1855,7 @@
       "query": "REQ",
       "query-result": "RÉSULTAT",
       "memo": "MÉMO",
-      "analysis": "ANA",
+      "analysis": "ANALYSE",
       "tag": "ÉTIQ",
       "tag-category": "CATÉGORIE",
       "quote": "CITATION",
@@ -1866,7 +1868,10 @@
     "connectTo": "Relier à",
     "disconnectFrom": "Délier de {{name}}",
     "linkedTo": "Relié à {{names}}.",
-    "boxKeysHint": "Les flèches le déplacent, Entrée l’ouvre, Suppr le supprime. Maj+F10 le relie à une autre boîte ou le délie."
+    "boxKeysHint": "Les flèches le déplacent, Entrée l’ouvre, Suppr le supprime. Maj+F10 le relie à une autre boîte ou le délie.",
+    "connectSubcodesTo": "Relier les sous-codes à {{name}} ?",
+    "connectParentsToSubcodes": "Relier les codes parents à leurs sous-codes ?",
+    "tidyLayout": "Ranger la disposition"
   },
   "memoPlace": {
     "deletedDocuments": "Documents supprimés",

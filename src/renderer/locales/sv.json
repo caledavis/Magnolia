@@ -399,7 +399,9 @@
     "clear": "Rensa",
     "discardChanges": "Släng ändringar",
     "createdOn": "Skapad {{date}}",
-    "exportFailed": "Filen kunde inte exporteras.\n\n{{detail}}"
+    "exportFailed": "Filen kunde inte exporteras.\n\n{{detail}}",
+    "yes": "Ja",
+    "no": "Nej"
   },
   "panel": {
     "popIn": "Fäst igen",
@@ -1784,7 +1786,7 @@
       "query": "SÖK",
       "query-result": "RESULTAT",
       "memo": "MEMO",
-      "analysis": "ANL",
+      "analysis": "ANALYS",
       "tag": "TAGG",
       "tag-category": "KATEGORI",
       "quote": "CITAT",
@@ -1797,7 +1799,10 @@
     "connectTo": "Koppla till",
     "disconnectFrom": "Koppla från {{name}}",
     "linkedTo": "Kopplad till {{names}}.",
-    "boxKeysHint": "Piltangenterna flyttar den, Retur öppnar den, Delete tar bort den. Skift+F10 kopplar den till en annan ruta eller kopplar från den."
+    "boxKeysHint": "Piltangenterna flyttar den, Retur öppnar den, Delete tar bort den. Skift+F10 kopplar den till en annan ruta eller kopplar från den.",
+    "connectSubcodesTo": "Koppla underkoderna till {{name}}?",
+    "connectParentsToSubcodes": "Koppla överordnade koder till underkoderna?",
+    "tidyLayout": "Städa layouten"
   },
   "memoPlace": {
     "deletedDocuments": "Raderade dokument",
