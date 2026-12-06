@@ -555,10 +555,10 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
     // the nearest named element from the item up (a Description names its
     // owner).
     let label = |n: Node| -> Option<String> {
-        if n.tag_name().name() == "NoteRef" {
-            if let Some(m) = attr(n, "targetGUID").and_then(|g| note_names.get(&guid_of(Some(&g))).cloned()) {
-                return Some(m);
-            }
+        if n.tag_name().name() == "NoteRef"
+            && let Some(m) = attr(n, "targetGUID").and_then(|g| note_names.get(&guid_of(Some(&g))).cloned())
+        {
+            return Some(m);
         }
         n.ancestors().filter(|a| a.is_element()).find_map(|a| attr(a, "name").filter(|s| !s.trim().is_empty()))
     };
@@ -634,10 +634,11 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
         if let Some(k) = kind {
             *counts.entry(k).or_default() += 1;
             let list = names.entry(k).or_default();
-            if let Some(l) = label(n) {
-                if list.len() < NOT_KEPT_NAMES && !list.contains(&l) {
-                    list.push(l);
-                }
+            if let Some(l) = label(n)
+                && list.len() < NOT_KEPT_NAMES
+                && !list.contains(&l)
+            {
+                list.push(l);
             }
         }
     }
