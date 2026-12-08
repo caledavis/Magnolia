@@ -232,7 +232,7 @@ fn connector_command() -> Result<String, String> {
     // The Microsoft Store's package lives in a folder named for its version
     // (C:\Program Files\WindowsApps\Magnolia_2.4.0.0_x64__…), which goes
     // at the next update. The package's command-line alias stays put, and
-    // starts the installed version (packaging/msix/AppxManifest.xml).
+    // starts the installed version (src-tauri/windows/msix/AppxManifest.xml).
     #[cfg(target_os = "windows")]
     if crate::policy::installed_from_store() {
         if let Some(alias) = dirs::data_local_dir()

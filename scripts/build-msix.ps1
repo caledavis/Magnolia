@@ -34,8 +34,11 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') {
 $identity = Get-Content (Join-Path $msix 'identity.json') -Raw | ConvertFrom-Json
 if (-not $identity.name -or -not $identity.publisher) {
   Write-Warning 'identity.json has no Partner Center identity yet: building a test package the Store will not accept.'
-  $identity.name = 'Magnolia.Test'
-  $identity.publisher = 'CN=Magnolia Test'
+  $identity = [pscustomobject]@{
+    name = 'Magnolia.Test'
+    publisher = 'CN=Magnolia Test'
+    publisherDisplayName = 'Magnolia Test'
+  }
 }
 
 $exe = Join-Path $root 'target\release\magnolia.exe'

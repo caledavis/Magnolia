@@ -17,13 +17,16 @@
     <!--
       Tauri's MSI looks for an earlier install's folder, and the per-user
       (NSIS) installer records its own, in the installing account's
-      %LOCALAPPDATA%, which its uninstaller leaves behind. Found, the MSI
-      would install there, into one person's account, though it installs
-      for every user. So after that search, a folder in %LOCALAPPDATA% is
-      replaced by Program Files. An earlier MSI's folder is kept.
+      %LOCALAPPDATA% or wherever the user chose, which its uninstaller
+      leaves behind. Found, the MSI would install there, into one person's
+      account, though it installs for every user. So after that search, a
+      folder anywhere in the installing user's profile is replaced by
+      Program Files (~>< ignores letter case). An earlier MSI's folder is
+      kept. Installs by Intune or Configuration Manager run as SYSTEM,
+      whose profile is under Windows\System32, so they're unaffected.
     -->
     <SetProperty Id="INSTALLDIR" Value="[ProgramFiles64Folder]Magnolia\" After="AppSearch" Sequence="both">
-      <![CDATA[INSTALLDIR >< LocalAppDataFolder]]>
+      <![CDATA[INSTALLDIR ~>< %USERPROFILE]]>
     </SetProperty>
     <Property Id="DISABLEUPDATES" Secure="yes" />
     <DirectoryRef Id="TARGETDIR">

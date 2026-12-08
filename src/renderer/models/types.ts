@@ -1266,6 +1266,8 @@ export interface UpdateStatus {
   state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled' | 'managed'
   version?: string
   message?: string
+  /** With 'managed': it's the Microsoft Store that updates Magnolia. */
+  store?: boolean
 }
 
 /** A file read a range at a time, so a long recording is never all in memory. */

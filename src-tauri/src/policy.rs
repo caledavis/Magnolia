@@ -51,13 +51,15 @@ pub fn installed_from_store() -> bool {
 
 #[cfg(target_os = "windows")]
 fn has_package_identity() -> bool {
-    use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+    use windows::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
     use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
     // With no buffer, a packaged process gets ERROR_INSUFFICIENT_BUFFER
-    // (and the name's length) and any other gets APPMODEL_ERROR_NO_PACKAGE.
+    // (and the name's length) and any other APPMODEL_ERROR_NO_PACKAGE.
+    // Anything unexpected counts as not packaged, so that it can't turn a
+    // normal install's updates off.
     let mut len = 0u32;
     let result = unsafe { GetCurrentPackageFullName(&mut len, None) };
-    result != APPMODEL_ERROR_NO_PACKAGE
+    result == ERROR_INSUFFICIENT_BUFFER
 }
 
 #[cfg(not(target_os = "windows"))]

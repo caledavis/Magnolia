@@ -115,7 +115,11 @@ function collect(platform) {
       // PolicyDefinitions is (magnolia.admx, en-US\magnolia.adml).
       const zip = join(out, 'Magnolia-win-policy-templates.zip')
       rmSync(zip, { force: true })
-      execFileSync('tar', ['-a', '-c', '-f', zip, '-C', join(root, 'src-tauri', 'windows', 'policy-templates'), 'magnolia.admx', 'en-US'])
+      // Windows' own tar (bsdtar) makes a zip from the name; GNU tar, which
+      // Git for Windows can put first in PATH, would write a tar instead.
+      const systemTar = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
+      const tar = existsSync(systemTar) ? systemTar : 'tar'
+      execFileSync(tar, ['-a', '-c', '-f', zip, '-C', join(root, 'src-tauri', 'windows', 'policy-templates'), 'magnolia.admx', 'en-US'])
       collected.push(zip)
       console.log('  Magnolia-win-policy-templates.zip')
     }

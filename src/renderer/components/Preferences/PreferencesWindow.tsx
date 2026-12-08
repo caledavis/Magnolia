@@ -18,6 +18,7 @@ import { keyCombo } from '../../utils/keys'
 import { keyComboLabel } from '../../utils/platform'
 import { keyActivate } from '../../utils/key-activate'
 import { AiAssistanceSettings } from './AiAssistanceSettings'
+import type { UpdateStatus } from '../../models/types'
 
 interface FootPedalMappings {
   playPause: string
@@ -453,14 +454,6 @@ function PaperSizeSettings({
       </select>
     </div>
   )
-}
-
-type UpdateStatus = {
-  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled' | 'managed'
-  version?: string
-  message?: string
-  /** With 'managed': it's the Microsoft Store that updates Magnolia. */
-  store?: boolean
 }
 
 /** Render the inline result of a manual update check. Colour and wording
