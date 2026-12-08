@@ -162,7 +162,7 @@ since its last change.
 
 ## Microsoft Store (MSIX)
 
-13. (Windows) **The MSIX package**: with Developer Mode on, build Magnolia
+18. (Windows) **The MSIX package**: with Developer Mode on, build Magnolia
     (`npm run tauri build`), then `pwsh scripts/build-msix.ps1 -Register`.
     Start Magnolia from the Start menu. Then check each of these:
     - Its icon is crisp in the Start menu and the taskbar.
@@ -180,6 +180,16 @@ since its last change.
       not in `%LOCALAPPDATA%\Packages\Magnolia…`.
     Remove the package afterwards with
     `Get-AppxPackage *Magnolia* | Remove-AppxPackage`.
+## Group Policy
+
+17. (Windows) **The Group Policy template**: copy `magnolia.admx` and the
+    `en-US` folder from `src-tauri/windows/policy-templates` into
+    `C:\Windows\PolicyDefinitions` (admin rights). In `gpedit.msc`, under
+    `Computer Configuration` → `Administrative Templates` → `Magnolia`,
+    `Turn off Magnolia's updates` appears with its explanation. Enable it
+    and open Magnolia: Preferences says the organisation manages updates,
+    and the menus have no `Check for Updates`. Set it to `Disabled` and
+    reopen Magnolia: updates are offered again.
 
 ## Results
 
