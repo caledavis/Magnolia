@@ -81,7 +81,7 @@ jobs:
           if (-not $p) { Write-Error 'Magnolia (MSIX) quit at startup, or did not start'; exit 1 }
           "Magnolia (MSIX) is running: $($p[0].Path)"
           $p | Stop-Process -Force
-          Get-AppxPackage Magnolia* | Remove-AppxPackage
+          Get-AppxPackage *Magnolia* | Remove-AppxPackage
 
       - uses: actions/upload-artifact@v7
         with:
