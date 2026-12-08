@@ -37,6 +37,7 @@
     "i18n:review-import": "node scripts/translation-review.mjs import",
     "i18n:sync": "node scripts/i18n-sync.mjs",
     "layout-check": "node scripts/layout-check/run.mjs",
+    "store-screenshots": "node scripts/store-screenshots/shots.mjs",
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {

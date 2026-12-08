@@ -30,3 +30,5 @@ Presentations/
 translation-review/
 # Captures and reports made by scripts/layout-check/run.mjs
 layout-report/
+# Screenshots made by scripts/store-screenshots/shots.mjs
+scripts/store-screenshots/out/
