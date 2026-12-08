@@ -78,18 +78,39 @@ pub fn run() {
     } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             // A second launch (e.g. double-clicking another .qdpx on
-            // Windows/Linux) hands its arguments to this instance.
-            match qdpx_from_args(&args, std::path::Path::new(&cwd)) {
-                Some(path) => open_path(app, path),
-                None => {
-                    if let Some(w) = app
-                        .get_webview_window(windows::MAIN)
-                        .or_else(|| app.get_webview_window(windows::WELCOME))
-                    {
-                        let _ = w.set_focus();
+            // Windows/Linux) hands its arguments to this instance — but the
+            // work can't be done here. On Windows this runs inside the
+            // plugin's WM_COPYDATA handler, on the main thread, and opening
+            // a project from the welcome screen has to build the main
+            // window: that blocks the thread waiting for WebView2, and the
+            // event loop stops with it. The new window then never gets the
+            // page-load that shows it (`base_builder`) and the welcome
+            // window's `destroy` never finishes, so Magnolia hangs with two
+            // windows nobody can see, needing a kill.
+            //
+            // `run_on_main_thread` alone is not enough: it runs the task
+            // inline when the caller is already the main thread
+            // (tauri-runtime-wry's `send_user_message`), which is exactly
+            // the case here. Leaving the thread first means the task goes
+            // through the event loop's proxy instead, and the window is
+            // built where every other window is built.
+            let handle = app.clone();
+            std::thread::spawn(move || {
+                let app = handle.clone();
+                let _ = handle.run_on_main_thread(move || {
+                    match qdpx_from_args(&args, std::path::Path::new(&cwd)) {
+                        Some(path) => open_path(&app, path),
+                        None => {
+                            if let Some(w) = app
+                                .get_webview_window(windows::MAIN)
+                                .or_else(|| app.get_webview_window(windows::WELCOME))
+                            {
+                                let _ = w.set_focus();
+                            }
+                        }
                     }
-                }
-            }
+                });
+            });
         }))
     };
     // Remember where windows sat — except under automation, whose
