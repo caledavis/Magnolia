@@ -115,6 +115,7 @@ export default defineConfig({
         items: [
           page('Introduction', '/guide/introduction'), // DONE
           page('Installation', '/guide/installation'), // DONE
+          page('For IT administrators', '/guide/itadmins'),
           page('Interface', '/guide/interface'),
           page('Merging projects', '/guide/merging'),
 //          page('Preferences', '/guide/preferences'),
