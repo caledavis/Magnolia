@@ -52,6 +52,7 @@ which is how 1, 3, 4, 5, 6 and 8 were recorded on 2026-12-08:
 ```bash
 node scripts/store-screenshots/shots.mjs --spec checks.js   # items 1, 3, 4, 5, 8
 node scripts/store-screenshots/shots.mjs --spec item6.js    # item 6, at three widths
+node scripts/store-screenshots/shots.mjs --spec charts.js   # SVG text in Code Frequencies / Code Orders
 ```
 
 Each reports `CHECK ok` / `CHECK FAIL` and captures the views worth looking
