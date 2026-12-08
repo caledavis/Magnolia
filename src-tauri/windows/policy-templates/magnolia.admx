@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Group Policy template for Magnolia's IT settings (src-tauri/src/policy.rs;
+  the manual's "For IT administrators" page). Released with the MSI as
+  Magnolia-win-policy-templates.zip. Copy magnolia.admx and en-US into
+  %SystemRoot%\PolicyDefinitions, or the domain's Central Store, or import
+  them into Intune.
+-->
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="magnolia" namespace="Magnolia.Policies.Magnolia" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="SUPPORTED_MagnoliaInstallers" displayName="$(string.SUPPORTED_MagnoliaInstallers)" />
+    </definitions>
+  </supportedOn>
+  <categories>
+    <category name="Magnolia" displayName="$(string.Magnolia)" />
+  </categories>
+  <policies>
+    <!-- Both: HKLM for the computer, HKCU for one user. Magnolia reads both. -->
+    <policy name="DisableUpdates" class="Both" displayName="$(string.DisableUpdates)" explainText="$(string.DisableUpdates_Explain)" key="SOFTWARE\Policies\Magnolia" valueName="DisableUpdates">
+      <parentCategory ref="Magnolia" />
+      <supportedOn ref="SUPPORTED_MagnoliaInstallers" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+  </policies>
+</policyDefinitions>
