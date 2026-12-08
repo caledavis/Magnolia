@@ -122,22 +122,17 @@ jobs:
 
       # The MSI as an IT team deploys it: for every user, silently, with
       # updates turned off. (Test builds have no MSI.) The per-user copy
-      # installed above comes off first, as the manual's IT page says: the
-      # MSI reuses the folder a per-user install recorded for this account
-      # (Tauri's MSI template), so it would go there, not Program Files.
+      # installed above stays: the MSI must still go into Program Files,
+      # not the folder that install recorded (policy.wxs).
       - name: Install the MSI
         shell: pwsh
         run: |
           if (-not (Test-Path .\Magnolia-win-x64.msi)) { 'No MSI in this build.'; exit 0 }
-          $dir = Split-Path $env:MAGNOLIA_EXE
-          # _?= runs the uninstaller in place, so -Wait waits for it.
-          $u = Start-Process -FilePath (Join-Path $dir 'uninstall.exe') -ArgumentList '/S', "_?=$dir" -Wait -PassThru
-          if ($u.ExitCode -ne 0) { Write-Error "The per-user uninstaller exited with $($u.ExitCode)"; exit 1 }
           $p = Start-Process msiexec.exe -ArgumentList '/i', 'Magnolia-win-x64.msi', '/qn', 'DISABLEUPDATES=1', '/l*v', 'msi.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 60; Write-Error "msiexec exited with $($p.ExitCode)"; exit 1 }
           $exe = Get-ChildItem "$env:ProgramFiles\Magnolia" -Filter '*.exe' -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '^magnolia' } | Select-Object -First 1
-          if (-not $exe) { Write-Error 'Magnolia is not in Program Files'; exit 1 }
+          if (-not $exe) { Select-String -Path msi.log -Pattern 'INSTALLDIR' | Select-Object -Last 10; Write-Error 'Magnolia is not in Program Files'; exit 1 }
           $policy = Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Magnolia' -Name DisableUpdates -ErrorAction SilentlyContinue
           if ($policy.DisableUpdates -ne 1) { Write-Error 'DISABLEUPDATES=1 did not write the policy'; exit 1 }
           "Installed for every user: $($exe.FullName), updates off."

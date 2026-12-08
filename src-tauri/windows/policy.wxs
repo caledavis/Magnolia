@@ -14,6 +14,17 @@
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Fragment>
+    <!--
+      Tauri's MSI looks for an earlier install's folder, and the per-user
+      (NSIS) installer records its own, in the installing account's
+      %LOCALAPPDATA%, which its uninstaller leaves behind. Found, the MSI
+      would install there, into one person's account, though it installs
+      for every user. So after that search, a folder in %LOCALAPPDATA% is
+      replaced by Program Files. An earlier MSI's folder is kept.
+    -->
+    <SetProperty Id="INSTALLDIR" Value="[ProgramFiles64Folder]Magnolia\" After="AppSearch" Sequence="both">
+      <![CDATA[INSTALLDIR >< LocalAppDataFolder]]>
+    </SetProperty>
     <Property Id="DISABLEUPDATES" Secure="yes" />
     <DirectoryRef Id="TARGETDIR">
       <Component Id="MagnoliaUpdatePolicy" Guid="4E545873-67A4-49DB-A587-501C65310E0F" Permanent="yes">
