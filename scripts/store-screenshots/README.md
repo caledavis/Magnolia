@@ -44,6 +44,28 @@ what `capture.ps1` works around: `PrintWindow` with `PW_RENDERFULLCONTENT`,
 falling back to raising the window and reading the screen, then cropping
 the shadow a frameless window casts.
 
+## The manual checks that ride along
+
+The same runner drives some of the hand-tests in `e2e/MANUAL-TESTS.md`,
+which is how 1, 3, 4, 5, 6 and 8 were recorded on 2026-12-08:
+
+```bash
+node scripts/store-screenshots/shots.mjs --spec checks.js   # items 1, 3, 4, 5, 8
+node scripts/store-screenshots/shots.mjs --spec item6.js    # item 6, at three widths
+```
+
+Each reports `CHECK ok` / `CHECK FAIL` and captures the views worth looking
+at. Two things they can't stand in for: item 2 needs real typing (the
+webview's own undo stack is only filled by keystrokes), and item 5's PDF,
+picture and video halves need real pointer work.
+
+Three traps, in case a check ever looks like a bug:
+
+- a context menu is `position: fixed`, so `offsetParent` is null and the
+  usual "is it visible" test always says no — measure it instead
+- `Ctrl+<n>` only codes when a code has that hotkey (`code.hotkey`)
+- `Ctrl+C` only picks up something inside a `[draggable="true"]`
+
 ## Changing what's in them
 
 `content.js` holds the project: a made-up supporter study for the 2026
