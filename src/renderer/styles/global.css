@@ -527,6 +527,16 @@
   box-sizing: border-box;
 }
 
+/* SVG text must not inherit the body's stylistic sets. The sets are
+ * harmless on the interface's own font (Segoe UI ignores them), but the
+ * charts ask for Helvetica/Arial, and the font Blink falls back to for
+ * SVG text on Windows DOES implement ss01/ss02 — as unicase, so every
+ * letter came out at cap height ("Because" as "BeCaUSe") in the word
+ * tree, phrase network, Code Frequencies and Code Orders. */
+svg text {
+  font-feature-settings: normal;
+}
+
 /* Empty-state placeholders ("No memos yet", "No matches found",
  * etc.) pick up --font-display so themes that define a distinct
  * heading face would surface it in the placeholder copy. The
