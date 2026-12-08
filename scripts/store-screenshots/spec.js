@@ -85,10 +85,21 @@
     await log('INFO codes: ' + Object.keys(code).length)
 
     /** Code each phrase where it first occurs. */
+    /** Where `phrase` starts in `text`, allowing any whitespace between
+     *  its words: a PDF's text layer breaks lines where the page does. */
+    const findPhrase = (text, phrase) => {
+      const at = text.indexOf(phrase)
+      if (at >= 0) return [at, at + phrase.length]
+      const escaped = phrase.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+      const m = new RegExp(escaped).exec(text)
+      return m ? [m.index, m.index + m[0].length] : null
+    }
+
     const applyCodes = (guid, text, list, surveyCell) => {
       let made = 0
       for (const [phrase, names] of list) {
-        const at = text.indexOf(phrase)
+        const found = findPhrase(text, phrase)
+        const at = found ? found[0] : -1
         if (at < 0) {
           // Survey phrases are tried against every answer, so most misses
           // are just another respondent's text.
@@ -96,7 +107,7 @@
           continue
         }
         const start = Array.from(text.slice(0, at)).length
-        const end = start + Array.from(phrase).length
+        const end = start + Array.from(text.slice(at, found[1])).length
         const sel = docs.getState().addSelection(guid, start, end, phrase, undefined, surveyCell)
         for (const n of names) {
           if (!code[n]) { log('WARN no code ' + n); continue }
@@ -108,6 +119,11 @@
     }
 
     // ── Interviews, with the place each was recorded ─────────────────
+    const folder = {
+      Queensland: docs.getState().addFolder('Queensland interviews'),
+      'New South Wales': docs.getState().addFolder('New South Wales interviews'),
+      Reports: docs.getState().addFolder('Reports and survey')
+    }
     const docGuid = {}
     for (const i of INTERVIEWS) {
       const place = PLACES[i.place]
@@ -115,6 +131,7 @@
       const guid = docs.getState().addSource(name, i.text, 'text')
       docGuid[i.place] = guid
       docs.getState().setSourceLocation(guid, { kind: 'point', name: place.name, lat: place.lat, lon: place.lon })
+      docs.getState().moveSourceToFolder(guid, folder[place.state])
       applyCodes(guid, i.text, i.codes)
     }
     await log('INFO interviews: ' + Object.keys(docGuid).length)
@@ -136,6 +153,7 @@
       return text && text.length > 800 ? text : null
     }, 60000)
     await log('INFO pdf text: ' + (pdfText ? pdfText.length + ' chars' : 'NONE'))
+    docs.getState().moveSourceToFolder(pdfSource.guid, folder.Reports)
     if (pdfText) await log('INFO pdf codings: ' + applyCodes(pdfSource.guid, pdfText, PDF_CODES))
 
     // ── The survey, parsed as an import parses it ────────────────────
@@ -145,6 +163,7 @@
     await log('INFO survey questions: ' + survey.questions.map((q) => q.type).join(', '))
     await log('INFO survey respondents: ' + survey.respondents.length)
     const surveyGuid = docs.getState().addSource(SURVEY_NAME, csv, 'survey', { survey, rawCsv: csv })
+    docs.getState().moveSourceToFolder(surveyGuid, folder.Reports)
     for (const r of survey.respondents) {
       for (const q of survey.questions.filter((q) => q.type === 'open-ended')) {
         const text = buildCellText(r.answers[q.id])
@@ -276,7 +295,10 @@
     // 1. A coded PDF, scrolled to where the codings gather.
     docs.getState().openToolTab(pdfSource.guid)
     await sleep(4000)
-    await log('INFO pdf scrolled: ' + scrollMain(780))
+    // Section 2, where the passages carry a mix of codes rather than one
+    // repeated down the margin.
+    await log('INFO pdf scrolled: ' + scrollMain(430))
+    await closeQueryPane()
     await shot('coded-pdf', 2000)
 
     // 2. The graphical query builder, on a query that matches.

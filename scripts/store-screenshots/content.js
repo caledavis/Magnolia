@@ -168,12 +168,18 @@ export const SURVEY_CODES = [
 // The PDF report's coded passages, by the phrase as its text layer has it.
 export const PDF_CODES = [
   ['Expectation divided almost entirely along state lines', ['Who they back']],
+  ['nineteen named Queensland', ['Backs Queensland']],
+  ['seventeen named New South Wales', ['Backs New South Wales']],
   ['Queensland participants spoke about character and continuity', ['Backs Queensland', 'History and tradition']],
   ['the team performs best when written off by commentators in Sydney', ['Media coverage', 'History and tradition']],
   ['reasoned from form and squad depth', ['Backs New South Wales', 'Squad depth']],
   ['the strength of the forward pack', ['Key players']],
+  ['the number of players available in form at the right time', ['Squad depth']],
+  ['Home advantage was raised without prompting in thirty-one interviews', ['Home advantage']],
   ['Queensland participants treated the Brisbane crowd as a direct contributor to the result', ['Home advantage']],
-  ['Participants in both states described the media as working against them', ['Media coverage']]
+  ['more likely to treat the venue as a scheduling matter', ['Home advantage']],
+  ['Participants in both states described the media as working against them', ['Media coverage']],
+  ['This mirrored sense of grievance appears to be a durable feature of the rivalry', ['History and tradition']]
 ]
 
 // Framework Matrix: the two states against the reasons they give.
