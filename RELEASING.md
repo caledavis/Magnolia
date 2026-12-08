@@ -311,10 +311,11 @@ You need the [`gh` CLI](https://cli.github.com) logged in to an account that
 can write releases, on every build machine.
 
 **For the first release with the MSI, the Microsoft Store package and the
-Group Policy template:** the manual's IT administrators page was held back
-when they were merged. Bring it back before releasing, with
-`git revert d9300cf` ("Manual: hold back the IT administrators page until the
-release"), and delete this paragraph.
+Group Policy template:** the manual's IT administrators page and the
+README's MSI download line were held back when they were merged. Bring them
+back before releasing, with `git revert d9300cf dcd1821` ("Manual: hold back the
+IT administrators page until the release" and "README: hold back the MSI
+download line until the release"), and delete this paragraph.
 
 **In short:**
 ```sh
