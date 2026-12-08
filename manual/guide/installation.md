@@ -27,10 +27,6 @@ Windows users on work computers may find it impossible to run Magnolia if your o
 - **AppImage:** `Magnolia-linux-x86_64.AppImage` — make it executable and run it.
 - **Debian / Ubuntu:** install the `Magnolia-linux-amd64.deb` package.
 
-## Installing on managed computers
-
-If you look after computers for an organisation, see [For IT administrators](/guide/itadmins) for silent installs, the Windows MSI, and how to turn off Magnolia's updates.
-
 ## Next steps
 
 Once Magnolia is installed, move on to [Coding your data](/guide/coding).
