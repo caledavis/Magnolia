@@ -31,6 +31,14 @@ msiexec /i Magnolia-win-x64.msi /qn DISABLEUPDATES=1
 
 **To upgrade Magnolia** to a newer version, install the newer MSI the same way. It replaces the older version. The update setting stays as it was, so you do not need to give `DISABLEUPDATES=1` again.
 
+**If Magnolia is already installed for one user** (with the `.exe`), uninstall that copy before installing the MSI from the same account, from `Settings` → `Apps` or silently:
+
+```
+"%LOCALAPPDATA%\Magnolia\uninstall.exe" /S
+```
+
+Otherwise the MSI installs into that user's own folder instead of `Program Files`. Intune and Configuration Manager install as the system account, so this does not affect them.
+
 **To uninstall Magnolia:**
 
 ```
