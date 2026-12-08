@@ -411,6 +411,7 @@ The steps in detail:
 | `Magnolia-mac-arm64.zip` / `-x64.zip` | macOS | Update payloads for Magnolia 1.x |
 | `Magnolia-win-x64.exe` (+ `.sig`) | Windows | Installer, and the update payload for both updaters |
 | `Magnolia-win-x64.msi` (+ `.sig`) | Windows | Installer for managed machines, and the update payload for MSI installs |
+| `Magnolia-win-policy-templates.zip` | Windows | Group Policy template (ADMX) for IT's settings (`src-tauri/windows/policy-templates`) |
 | `Magnolia-linux-x86_64.AppImage` (+ `.sig`) | Linux | Portable app, and the update payload for AppImages |
 | `Magnolia-linux-amd64.deb` / `Magnolia-linux-x86_64.rpm` (+ `.sig`) | Linux | Packages, and the update payloads for deb and rpm installs |
 | `latest.json` | all | Tauri update manifest |

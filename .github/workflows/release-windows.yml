@@ -99,6 +99,14 @@ jobs:
           $policy = Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Magnolia' -Name DisableUpdates -ErrorAction SilentlyContinue
           if ($policy.DisableUpdates -ne 1) { Write-Error 'DISABLEUPDATES=1 did not write the policy'; exit 1 }
           "Installed for every user: $($exe.FullName), updates off."
+          # The Group Policy template: both files are there and parse, and
+          # the policy writes the value Magnolia reads.
+          Expand-Archive Magnolia-win-policy-templates.zip -DestinationPath admx
+          [xml]$admx = Get-Content admx\magnolia.admx -Raw
+          [xml]$adml = Get-Content admx\en-US\magnolia.adml -Raw
+          $policy = $admx.policyDefinitions.policies.policy
+          if ($policy.key -ne 'SOFTWARE\Policies\Magnolia' -or $policy.valueName -ne 'DisableUpdates') { Write-Error 'The ADMX policy writes the wrong value'; exit 1 }
+          "Group Policy template: $($adml.policyDefinitionResources.resources.stringTable.string.Count) strings, policy $($policy.name)."
           $p = Start-Process -FilePath $exe.FullName -PassThru
           Start-Sleep -Seconds 30
           if ($p.HasExited) { Write-Error "Magnolia (MSI) quit at startup (exit code $($p.ExitCode))"; exit 1 }

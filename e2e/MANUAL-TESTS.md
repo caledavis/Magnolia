@@ -160,6 +160,17 @@ since its last change.
     version, downloads and installs it, and Magnolia restarts into it.
     (Its archive library was replaced in this release.)
 
+## Group Policy
+
+17. (Windows) **The Group Policy template**: copy `magnolia.admx` and the
+    `en-US` folder from `src-tauri/windows/policy-templates` into
+    `C:\Windows\PolicyDefinitions` (admin rights). In `gpedit.msc`, under
+    `Computer Configuration` → `Administrative Templates` → `Magnolia`,
+    `Turn off Magnolia's updates` appears with its explanation. Enable it
+    and open Magnolia: Preferences says the organisation manages updates,
+    and the menus have no `Check for Updates`. Set it to `Disabled` and
+    reopen Magnolia: updates are offered again.
+
 ## Results
 
 | Date | System | Items | Result |

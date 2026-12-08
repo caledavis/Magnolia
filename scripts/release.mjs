@@ -111,6 +111,13 @@ function collect(platform) {
       const msi = join(root, 'target', 'release', 'bundle', 'msi')
       copy(findOne(msi, /\.msi$/), 'Magnolia-win-x64.msi')
       copy(findOne(msi, /\.msi\.sig$/), 'Magnolia-win-x64.msi.sig')
+      // The Group Policy template for IT's settings, laid out as
+      // PolicyDefinitions is (magnolia.admx, en-US\magnolia.adml).
+      const zip = join(out, 'Magnolia-win-policy-templates.zip')
+      rmSync(zip, { force: true })
+      execFileSync('tar', ['-a', '-c', '-f', zip, '-C', join(root, 'src-tauri', 'windows', 'policy-templates'), 'magnolia.admx', 'en-US'])
+      collected.push(zip)
+      console.log('  Magnolia-win-policy-templates.zip')
     }
   } else if (platform === 'linux') {
     const bundle = join(root, 'target', 'release', 'bundle')

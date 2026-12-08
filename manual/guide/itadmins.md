@@ -67,13 +67,15 @@ Updates are turned off with a setting named `DisableUpdates`, stored where each 
 
 ### Windows
 
-Set a `DWORD` value named `DisableUpdates` to `1` in:
+**With Group Policy or Intune,** use Magnolia's administrative template. Download [`Magnolia-win-policy-templates.zip`](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-win-policy-templates.zip) and copy `magnolia.admx` and the `en-US` folder into `C:\Windows\PolicyDefinitions`, or into your domain's Central Store. The setting is then under `Computer Configuration` → `Administrative Templates` → `Magnolia` → `Turn off Magnolia's updates` (and the same under `User Configuration`, for particular users). In Intune, import the two files under `Devices` → `Configuration` → `Import ADMX`, then create a profile from the `Imported Administrative templates` template.
+
+**Without the template,** set a `DWORD` value named `DisableUpdates` to `1` in:
 
 ```
 HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Magnolia
 ```
 
-The MSI's `DISABLEUPDATES=1` sets this for you. You can also set it with Group Policy Preferences, an Intune configuration profile or a script:
+The MSI's `DISABLEUPDATES=1` sets this for you. You can also set it with Group Policy Preferences, an Intune script or a command:
 
 ```
 reg add HKLM\SOFTWARE\Policies\Magnolia /v DisableUpdates /t REG_DWORD /d 1 /f
