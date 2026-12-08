@@ -1,6 +1,6 @@
 {
-  "//": "From Partner Center, once Magnolia's name is reserved: Product management > Product identity. Package/Identity/Name goes in name, Package/Identity/Publisher in publisher (CN=…), Package/Properties/PublisherDisplayName in publisherDisplayName. Until then scripts/build-msix.ps1 builds a test package that the Store won't take.",
-  "name": "",
-  "publisher": "",
+  "//": "From Partner Center: Apps and games > Magnolia > Product management > Product identity (Package/Identity/Name, Package/Identity/Publisher, Package/Properties/PublisherDisplayName). They must match it exactly, or Partner Center refuses the package.",
+  "name": "CaleDavis.Magnolia",
+  "publisher": "CN=4D86BD38-6C34-4A49-A732-1581A581B7DF",
   "publisherDisplayName": "Cale Davis"
 }
