@@ -150,6 +150,10 @@
       "installFailed": "Aktualizaci se nepodařilo nainstalovat",
       "installFailedMessage": "Magnolia {{version}} se po zavření této zprávy znovu otevře a aktualizaci nabídne znovu. Chyba: {{error}}",
       "notificationTitle": "Je k dispozici aktualizace aplikace Magnolia",
+      "managedTitle": "Aktualizace spravuje vaše organizace",
+      "managedMessage": "Magnolia na tomto počítači nevyhledává aktualizace. Pokud potřebujete novější verzi, obraťte se na své IT oddělení.",
+      "storeTitle": "Aktualizace zajišťuje Microsoft Store",
+      "storeMessage": "Magnolia byla nainstalována z Microsoft Storu, který ji udržuje aktuální. Pokud chcete novější verzi hned, vyhledejte aktualizace v Microsoft Storu.",
       "notificationBody": "Je k dispozici verze {{version}}."
     },
     "print": {
@@ -1467,6 +1471,8 @@
     },
     "softwareUpdates": "Aktualizace softwaru",
     "updatesText": "Magnolia vyhledává aktualizace automaticky na pozadí. Pokud to na vašem počítači nefunguje (například na spravovaném nebo omezeném počítači), můžete novou verzi kdykoli vyhledat zde.",
+    "updatesManaged": "Aktualizace aplikace Magnolia na tomto počítači spravuje vaše organizace, a proto je Magnolia nevyhledává. Pokud potřebujete novější verzi, obraťte se na své IT oddělení.",
+    "updatesStore": "Magnolia byla nainstalována z Microsoft Storu, který ji udržuje aktuální, a proto sama aktualizace nevyhledává.",
     "currentVersion": "Aktuální verze",
     "newVersion": "Je k dispozici nová verze",
     "newVersionNumbered": "Je k dispozici nová verze ({{version}})",

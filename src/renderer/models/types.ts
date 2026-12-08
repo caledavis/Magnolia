@@ -609,6 +609,10 @@ export interface UpdateBadgeState {
   available: boolean
   latestVersion: string | null
   currentVersion: string
+  /** IT has turned updates off on this computer (src-tauri/src/policy.rs). */
+  managed?: boolean
+  /** It's the Microsoft Store's package, which the Store updates (managed is true too). */
+  store?: boolean
 }
 
 /** A document whose binary content (PDF/image/audio/video) is declared in
@@ -1259,9 +1263,11 @@ declare global {
 
 /** Where a check for updates has got to. */
 export interface UpdateStatus {
-  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled'
+  state: 'checking' | 'up-to-date' | 'available' | 'error' | 'dev-disabled' | 'managed'
   version?: string
   message?: string
+  /** With 'managed': it's the Microsoft Store that updates Magnolia. */
+  store?: boolean
 }
 
 /** A file read a range at a time, so a long recording is never all in memory. */

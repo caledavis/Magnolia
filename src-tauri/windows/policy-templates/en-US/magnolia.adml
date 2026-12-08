@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>Magnolia</displayName>
+  <description>Settings for Magnolia, free and open-source qualitative data analysis software.</description>
+  <resources>
+    <stringTable>
+      <string id="Magnolia">Magnolia</string>
+      <string id="SUPPORTED_MagnoliaInstallers">Magnolia installed with the MSI or the .exe installer. The Microsoft Store version is updated by the Store.</string>
+      <string id="DisableUpdates">Turn off Magnolia's updates</string>
+      <string id="DisableUpdates_Explain">If you enable this setting, Magnolia never checks for updates and never contacts GitHub. It has no Check for Updates menu item, and Preferences tells users that their organisation manages updates, and to ask their IT team if they need a newer version. Use this when you roll out new versions of Magnolia yourself.
+
+If you disable or do not configure this setting, Magnolia checks GitHub for a new version shortly after it opens, and offers to install it.
+
+This setting stores DisableUpdates in SOFTWARE\Policies\Magnolia, the same value that the MSI's DISABLEUPDATES=1 property writes. Magnolia reads it when it opens, so a change takes effect the next time Magnolia is opened.</string>
+    </stringTable>
+  </resources>
+</policyDefinitionResources>

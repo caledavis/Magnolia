@@ -150,6 +150,10 @@
       "installFailed": "התקנת העדכון נכשלה",
       "installFailedMessage": "‏Magnolia {{version}} תיפתח שוב כשההודעה הזו תיסגר, ותציע את העדכון שוב. השגיאה: {{error}}",
       "notificationTitle": "יש עדכון ל-Magnolia",
+      "managedTitle": "העדכונים מנוהלים על ידי הארגון שלך",
+      "managedMessage": "‏Magnolia לא בודקת עדכונים במחשב הזה. אם צריך גרסה חדשה יותר, אפשר לפנות לצוות ה-IT.",
+      "storeTitle": "העדכונים מגיעים מ-Microsoft Store",
+      "storeMessage": "Magnolia הותקנה מ-Microsoft Store, שדואג לעדכן אותה. כדי לקבל גרסה חדשה יותר כבר עכשיו, אפשר לחפש עדכונים ב-Microsoft Store.",
       "notificationBody": "גרסה {{version}} זמינה."
     },
     "print": {
@@ -1422,6 +1426,8 @@
     },
     "softwareUpdates": "עדכוני תוכנה",
     "updatesText": "‏Magnolia בודקת עדכונים אוטומטית ברקע. אם זה לא עובד במחשב שלך (למשל במחשב מנוהל או מוגבל), אפשר לבדוק כאן בכל עת אם יש גרסה חדשה.",
+    "updatesManaged": "הארגון שלך מנהל את העדכונים של Magnolia במחשב הזה, ולכן Magnolia לא בודקת אם יש עדכונים. אם צריך גרסה חדשה יותר, אפשר לפנות לצוות ה-IT.",
+    "updatesStore": "Magnolia הותקנה מ-Microsoft Store, שדואג לעדכן אותה, ולכן Magnolia לא בודקת בעצמה אם יש עדכונים.",
     "currentVersion": "הגרסה הנוכחית",
     "newVersion": "יש גרסה חדשה",
     "newVersionNumbered": "יש גרסה חדשה ({{version}})",

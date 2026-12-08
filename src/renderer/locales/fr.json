@@ -150,6 +150,10 @@
       "installFailed": "Impossible d’installer la mise à jour",
       "installFailedMessage": "Magnolia {{version}} se rouvrira lorsque vous fermerez ce message et proposera de nouveau la mise à jour. L’erreur était : {{error}}",
       "notificationTitle": "Mise à jour de Magnolia disponible",
+      "managedTitle": "Les mises à jour sont gérées par votre organisation",
+      "managedMessage": "Magnolia ne recherche pas de mises à jour sur cet ordinateur. Si vous avez besoin d’une version plus récente, adressez-vous à votre service informatique.",
+      "storeTitle": "Les mises à jour viennent du Microsoft Store",
+      "storeMessage": "Magnolia a été installé depuis le Microsoft Store, qui le tient à jour. Pour obtenir tout de suite une version plus récente, recherchez les mises à jour dans le Microsoft Store.",
       "notificationBody": "La version {{version}} est disponible."
     },
     "print": {
@@ -1422,6 +1426,8 @@
     },
     "softwareUpdates": "Mises à jour du logiciel",
     "updatesText": "Magnolia recherche automatiquement les mises à jour en arrière-plan. Si cela ne fonctionne pas sur votre ordinateur (par exemple sur une machine gérée ou restreinte), vous pouvez rechercher une nouvelle version ici à tout moment.",
+    "updatesManaged": "Votre organisation gère les mises à jour de Magnolia sur cet ordinateur. Magnolia ne les recherche donc pas. Si vous avez besoin d’une version plus récente, adressez-vous à votre service informatique.",
+    "updatesStore": "Magnolia a été installé depuis le Microsoft Store, qui le tient à jour. Magnolia ne recherche donc pas lui-même les mises à jour.",
     "currentVersion": "Version actuelle",
     "newVersion": "Une nouvelle version est disponible",
     "newVersionNumbered": "Une nouvelle version ({{version}}) est disponible",

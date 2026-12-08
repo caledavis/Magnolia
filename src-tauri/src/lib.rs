@@ -12,6 +12,7 @@ mod linux;
 mod logging;
 mod media;
 mod menu;
+mod policy;
 mod print;
 mod state;
 mod storage;

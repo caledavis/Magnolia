@@ -150,6 +150,10 @@
       "installFailed": "Det gick inte att installera uppdateringen",
       "installFailedMessage": "Magnolia {{version}} öppnas igen när du stänger det här meddelandet och erbjuder uppdateringen på nytt. Felet var: {{error}}",
       "notificationTitle": "En uppdatering av Magnolia finns",
+      "managedTitle": "Uppdateringar hanteras av din organisation",
+      "managedMessage": "Magnolia söker inte efter uppdateringar på den här datorn. Om du behöver en nyare version kan du fråga din IT-avdelning.",
+      "storeTitle": "Uppdateringar kommer från Microsoft Store",
+      "storeMessage": "Magnolia är installerat från Microsoft Store, som håller det uppdaterat. Om du vill ha en nyare version direkt kan du söka efter uppdateringar i Microsoft Store.",
       "notificationBody": "Version {{version}} finns tillgänglig."
     },
     "print": {
@@ -1377,6 +1381,8 @@
     },
     "softwareUpdates": "Programuppdateringar",
     "updatesText": "Magnolia söker automatiskt efter uppdateringar i bakgrunden. Om det inte fungerar på din dator (till exempel på en hanterad eller begränsad dator) kan du när som helst söka efter en ny version här.",
+    "updatesManaged": "Din organisation hanterar uppdateringar av Magnolia på den här datorn, så Magnolia söker inte efter dem själv. Om du behöver en nyare version kan du fråga din IT-avdelning.",
+    "updatesStore": "Magnolia är installerat från Microsoft Store, som håller det uppdaterat, så Magnolia söker inte efter uppdateringar själv.",
     "currentVersion": "Nuvarande version",
     "newVersion": "En ny version finns",
     "newVersionNumbered": "En ny version ({{version}}) finns",

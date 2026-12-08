@@ -150,6 +150,10 @@
       "installFailed": "アップデートをインストールできませんでした",
       "installFailedMessage": "このメッセージを閉じると Magnolia {{version}} が再び開き、もう一度アップデートを提案します。エラー：{{error}}",
       "notificationTitle": "Magnolia のアップデートがあります",
+      "managedTitle": "アップデートは組織によって管理されています",
+      "managedMessage": "このコンピュータでは Magnolia はアップデートを確認しません。新しいバージョンが必要な場合は、IT 担当者にお問い合わせください。",
+      "storeTitle": "アップデートは Microsoft Store から提供されます",
+      "storeMessage": "Magnolia は Microsoft Store からインストールされており、Microsoft Store によって最新の状態に保たれます。すぐに新しいバージョンが必要な場合は、Microsoft Store でアップデートを確認してください。",
       "notificationBody": "バージョン {{version}} が利用できます。"
     },
     "print": {
@@ -1332,6 +1336,8 @@
     },
     "softwareUpdates": "ソフトウェア・アップデート",
     "updatesText": "Magnolia はバックグラウンドで自動的にアップデートを確認します。お使いのコンピュータでそれが動かない場合（管理されたコンピュータや制限のあるコンピュータなど）、ここでいつでも新しいバージョンを確認できます。",
+    "updatesManaged": "このコンピュータの Magnolia のアップデートは組織によって管理されているため、Magnolia はアップデートを確認しません。新しいバージョンが必要な場合は、IT 担当者にお問い合わせください。",
+    "updatesStore": "Magnolia は Microsoft Store からインストールされており、Microsoft Store によって最新の状態に保たれるため、Magnolia 自身はアップデートを確認しません。",
     "currentVersion": "現在のバージョン",
     "newVersion": "新しいバージョンがあります",
     "newVersionNumbered": "新しいバージョン（{{version}}）があります",

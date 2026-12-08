@@ -150,6 +150,10 @@
       "installFailed": "Kan de update niet installeren",
       "installFailedMessage": "Magnolia {{version}} wordt weer geopend als je dit bericht sluit en biedt de update dan opnieuw aan. De fout was: {{error}}",
       "notificationTitle": "Er is een update van Magnolia beschikbaar",
+      "managedTitle": "Updates worden beheerd door je organisatie",
+      "managedMessage": "Magnolia zoekt op deze computer niet naar updates. Heb je een nieuwere versie nodig, vraag het dan aan je IT-afdeling.",
+      "storeTitle": "Updates komen uit de Microsoft Store",
+      "storeMessage": "Magnolia is geïnstalleerd vanuit de Microsoft Store, die het up-to-date houdt. Wil je meteen een nieuwere versie, zoek dan naar updates in de Microsoft Store.",
       "notificationBody": "Versie {{version}} is beschikbaar."
     },
     "print": {
@@ -1377,6 +1381,8 @@
     },
     "softwareUpdates": "Software-updates",
     "updatesText": "Magnolia zoekt automatisch op de achtergrond naar updates. Als dat op je computer niet werkt (bijvoorbeeld op een beheerde of beperkte computer), kun je hier op elk moment naar een nieuwe versie zoeken.",
+    "updatesManaged": "Je organisatie beheert de updates van Magnolia op deze computer, dus Magnolia zoekt er niet zelf naar. Heb je een nieuwere versie nodig, vraag het dan aan je IT-afdeling.",
+    "updatesStore": "Magnolia is geïnstalleerd vanuit de Microsoft Store, die het up-to-date houdt, dus Magnolia zoekt niet zelf naar updates.",
     "currentVersion": "Huidige versie",
     "newVersion": "Er is een nieuwe versie beschikbaar",
     "newVersionNumbered": "Er is een nieuwe versie ({{version}}) beschikbaar",

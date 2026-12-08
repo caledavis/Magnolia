@@ -53,13 +53,16 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let mut menu = MenuBuilder::new(app);
 
     if mac {
-        let app_menu = SubmenuBuilder::new(app, "Magnolia")
-            .item(&PredefinedMenuItem::about(
-                app,
-                Some(t("menu.about").as_str()),
-                Some(about_metadata(app)),
-            )?)
-            .item(&item(app, "check-updates", &t("menu.checkUpdates"), None)?)
+        let mut app_menu = SubmenuBuilder::new(app, "Magnolia").item(&PredefinedMenuItem::about(
+            app,
+            Some(t("menu.about").as_str()),
+            Some(about_metadata(app)),
+        )?);
+        // IT may have turned updates off (policy.rs).
+        if !crate::policy::updates_disabled() {
+            app_menu = app_menu.item(&item(app, "check-updates", &t("menu.checkUpdates"), None)?);
+        }
+        let app_menu = app_menu
             .item(&item(app, "acknowledgements", &t("menu.acknowledgements"), None)?)
             .item(&sep()?)
             .item(&item(app, "preferences", &t("menu.preferences"), Some("Cmd+,"))?)
@@ -263,9 +266,11 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&sep()?)
         .item(&item(app, "diagnostics", &t("menu.diagnostics"), None)?);
     if !mac {
+        help = help.item(&sep()?);
+        if !crate::policy::updates_disabled() {
+            help = help.item(&item(app, "check-updates", &t("menu.checkUpdates"), None)?);
+        }
         help = help
-            .item(&sep()?)
-            .item(&item(app, "check-updates", &t("menu.checkUpdates"), None)?)
             .item(&item(app, "acknowledgements", &t("menu.acknowledgements"), None)?)
             .item(&PredefinedMenuItem::about(
                 app,

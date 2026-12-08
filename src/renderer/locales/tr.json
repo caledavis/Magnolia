@@ -150,6 +150,10 @@
       "installFailed": "Güncelleme yüklenemedi",
       "installFailedMessage": "Bu iletiyi kapattığınızda Magnolia {{version}} yeniden açılacak ve güncellemeyi tekrar önerecek. Hata şuydu: {{error}}",
       "notificationTitle": "Magnolia güncellemesi var",
+      "managedTitle": "Güncellemeler kuruluşunuz tarafından yönetiliyor",
+      "managedMessage": "Magnolia bu bilgisayarda güncellemeleri denetlemez. Daha yeni bir sürüme ihtiyacınız varsa BT ekibinize başvurun.",
+      "storeTitle": "Güncellemeler Microsoft Store’dan gelir",
+      "storeMessage": "Magnolia, Microsoft Store’dan yüklendi ve Microsoft Store onu güncel tutar. Daha yeni bir sürümü hemen almak için Microsoft Store’da güncellemeleri denetleyin.",
       "notificationBody": "{{version}} sürümü kullanılabilir."
     },
     "print": {
@@ -1377,6 +1381,8 @@
     },
     "softwareUpdates": "Yazılım güncellemeleri",
     "updatesText": "Magnolia güncellemeleri arka planda otomatik olarak denetler. Bu bilgisayarınızda çalışmıyorsa (örneğin yönetilen ya da kısıtlı bir makinede), yeni bir sürümü istediğiniz zaman buradan denetleyebilirsiniz.",
+    "updatesManaged": "Bu bilgisayardaki Magnolia güncellemelerini kuruluşunuz yönetiyor, bu nedenle Magnolia güncellemeleri denetlemez. Daha yeni bir sürüme ihtiyacınız varsa BT ekibinize başvurun.",
+    "updatesStore": "Magnolia, Microsoft Store’dan yüklendi ve Microsoft Store onu güncel tutar, bu nedenle Magnolia güncellemeleri kendisi denetlemez.",
     "currentVersion": "Geçerli sürüm",
     "newVersion": "Yeni bir sürüm var",
     "newVersionNumbered": "Yeni bir sürüm ({{version}}) var",

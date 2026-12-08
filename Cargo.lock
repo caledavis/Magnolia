@@ -3404,6 +3404,7 @@ dependencies = [
  "webkit2gtk",
  "webview2-com",
  "windows",
+ "windows-registry",
 ]
 
 [[package]]

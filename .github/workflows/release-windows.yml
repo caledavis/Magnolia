@@ -1,5 +1,7 @@
 # Builds Magnolia's Windows release (the NSIS installer, which is also the
-# update payload) on GitHub's Windows machines and uploads it to the draft
+# update payload, the MSI for institutions' managed machines, and the MSIX
+# package for the Microsoft Store, kept as this run's artifact) on GitHub's
+# Windows machines and uploads it to the draft
 # release for package.json's version, so no Windows PC is needed.
 #
 # `npm run release:win` starts it (from any machine) and follows it; or run
@@ -51,6 +53,42 @@ jobs:
           path: release/Magnolia-win-*
           if-no-files-found: error
 
+      # The Microsoft Store's package (scripts/build-msix.ps1). It's unsigned
+      # (the Store signs it), so it isn't uploaded to the GitHub release:
+      # download it from this run and upload it to Partner Center.
+      # Until the package has been through the Store once, a problem with it
+      # doesn't hold up the rest of the release.
+      - name: MSIX package for the Microsoft Store
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/build-msix.ps1
+
+      # Install it from its folder (Developer Mode, so unsigned is fine),
+      # start it by its command-line alias, as the AI connector does, and
+      # check it's still running a little later.
+      - name: Try the MSIX package
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          if (-not (Test-Path release\store\Magnolia-x64.msix)) { 'No MSIX in this build.'; exit 0 }
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          ./scripts/build-msix.ps1 -Register
+          $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\magnolia.exe"
+          if (-not (Get-Item $alias -Force -ErrorAction SilentlyContinue)) { Write-Error 'The package has no magnolia.exe alias'; exit 1 }
+          Start-Process -FilePath $alias
+          Start-Sleep -Seconds 30
+          $p = Get-Process magnolia -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\target\msix\layout\*' }
+          if (-not $p) { Write-Error 'Magnolia (MSIX) quit at startup, or did not start'; exit 1 }
+          "Magnolia (MSIX) is running: $($p[0].Path)"
+          $p | Stop-Process -Force
+          Get-AppxPackage *Magnolia* | Remove-AppxPackage
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: magnolia-msix
+          path: release/store/*.msix
+          if-no-files-found: ignore
+
   # Install the build on a clean Windows machine, as a user would (silently,
   # per user, no admin), start it, and check it's still running a little
   # later: a missing DLL or a crash at startup ends it before then.
@@ -80,6 +118,36 @@ jobs:
           Start-Sleep -Seconds 30
           if ($p.HasExited) { Write-Error "Magnolia quit at startup (exit code $($p.ExitCode))"; exit 1 }
           "Magnolia is running."
+          Stop-Process -Id $p.Id -Force
+
+      # The MSI as an IT team deploys it: for every user, silently, with
+      # updates turned off. (Test builds have no MSI.) The per-user copy
+      # installed above stays: the MSI must still go into Program Files,
+      # not the folder that install recorded (policy.wxs).
+      - name: Install the MSI
+        shell: pwsh
+        run: |
+          if (-not (Test-Path .\Magnolia-win-x64.msi)) { 'No MSI in this build.'; exit 0 }
+          $p = Start-Process msiexec.exe -ArgumentList '/i', 'Magnolia-win-x64.msi', '/qn', 'DISABLEUPDATES=1', '/l*v', 'msi.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 60; Write-Error "msiexec exited with $($p.ExitCode)"; exit 1 }
+          $exe = Get-ChildItem "$env:ProgramFiles\Magnolia" -Filter '*.exe' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^magnolia' } | Select-Object -First 1
+          if (-not $exe) { Select-String -Path msi.log -Pattern 'INSTALLDIR' | Select-Object -Last 10; Write-Error 'Magnolia is not in Program Files'; exit 1 }
+          $policy = Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Magnolia' -Name DisableUpdates -ErrorAction SilentlyContinue
+          if ($policy.DisableUpdates -ne 1) { Write-Error 'DISABLEUPDATES=1 did not write the policy'; exit 1 }
+          "Installed for every user: $($exe.FullName), updates off."
+          # The Group Policy template: both files are there and parse, and
+          # the policy writes the value Magnolia reads.
+          Expand-Archive Magnolia-win-policy-templates.zip -DestinationPath admx
+          [xml]$admx = Get-Content admx\magnolia.admx -Raw
+          [xml]$adml = Get-Content admx\en-US\magnolia.adml -Raw
+          $policy = $admx.policyDefinitions.policies.policy
+          if ($policy.key -ne 'SOFTWARE\Policies\Magnolia' -or $policy.valueName -ne 'DisableUpdates') { Write-Error 'The ADMX policy writes the wrong value'; exit 1 }
+          "Group Policy template: $($adml.policyDefinitionResources.resources.stringTable.string.Count) strings, policy $($policy.name)."
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 30
+          if ($p.HasExited) { Write-Error "Magnolia (MSI) quit at startup (exit code $($p.ExitCode))"; exit 1 }
+          "Magnolia (MSI) is running."
           Stop-Process -Id $p.Id -Force
 
   upload:
