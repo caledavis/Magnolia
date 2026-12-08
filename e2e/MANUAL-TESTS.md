@@ -167,9 +167,11 @@ since its last change.
     `C:\Windows\PolicyDefinitions` (admin rights). In `gpedit.msc`, under
     `Computer Configuration` → `Administrative Templates` → `Magnolia`,
     `Turn off Magnolia's updates` appears with its explanation. Enable it
-    and open Magnolia: Preferences says the organisation manages updates,
-    and the menus have no `Check for Updates`. Set it to `Disabled` and
-    reopen Magnolia: updates are offered again.
+    and open Magnolia: Preferences says the organisation manages updates.
+    Set it to `Disabled` and reopen Magnolia (the policy is read once per
+    launch): updates are offered again. Nothing to check in the menus —
+    Windows draws no menu bar, so Preferences is the only place the item
+    appears.
 
 ## Microsoft Store (MSIX)
 
@@ -179,8 +181,7 @@ since its last change.
     - Its icon is crisp in the Start menu and the taskbar.
     - Double-clicking a `.qdpx` file opens it in Magnolia.
     - `Preferences` → Software Updates says the Microsoft Store keeps
-      Magnolia up to date, and has no `Check for Updates` button. The
-      menus have no `Check for Updates` either.
+      Magnolia up to date, and has no `Check for Updates` button.
     - In `Preferences`, add Magnolia to Claude Desktop. In Claude's
       settings file, the `command` is
       `…\AppData\Local\Microsoft\WindowsApps\magnolia.exe`, not a path in
@@ -196,3 +197,5 @@ since its last change.
 
 | Date | System | Items | Result |
 | --- | --- | --- | --- |
+| 2026-12-08 | Windows 11 Pro 10.0.26200, 2.4.0 release build | 17 | Passed, except one clause that can't be checked on Windows. `magnolia.admx` + the `en-US` folder copied into `C:\Windows\PolicyDefinitions`; `Turn off Magnolia's updates` appeared under `Magnolia` in `gpedit.msc` with its explanation. **Enabled** (`HKLM\SOFTWARE\Policies\Magnolia\DisableUpdates=1`): `magnolia.log` recorded `[policy] updates are disabled on this computer`, and Preferences -> Software Updates said updates are managed by the organisation, with no Check for Updates button. **Disabled** (value `0`; needs a restart, as the policy is read once per launch): no policy line, the startup check ran without error, and Check for Updates was back in Preferences. The step also asks that "the menus have no `Check for Updates`" — not observable on Windows, which has no visible menu bar (the main window is built `decorations(false)`, so the menu `menu.rs` attaches to it is never drawn; menus are a macOS/Linux thing by design). Preferences is the only place the item shows on Windows. |
+| 2026-12-08 | Windows 11 Pro 10.0.26200, 2.4.0 MSIX (`CaleDavis.Magnolia_2.4.0.0_x64__awbz07sxc3g4p`, registered with `-Register`) | 18 | **Failed** on the `.qdpx` check — and the failure is not MSIX-specific. Everything else so far passed: package registered, alias at `%LOCALAPPDATA%\Microsoft\WindowsApps\magnolia.exe`, `.qdpx` *and* `.qdc` associations both resolving to the package, `[policy] installed from the Microsoft Store, which updates it` in the log, and `%APPDATA%` writes not virtualized (`unvirtualizedResources`). But opening a `.qdpx` while Magnolia sits on the **Welcome screen hangs the app**: `open_main` must create the main window from inside the single-instance callback, which runs in the plugin's `WM_COPYDATA` handler on the main thread; that thread then blocks (`IsHungAppWindow` true, no reply to `WM_NULL`, main thread in Wait/UserRequest), so `on_page_load` never fires to show the window and the welcome window's `destroy()` never completes — two hidden windows and a dead UI needing a kill. Reproduced on the plain `target\release\magnolia.exe`, so the shipped NSIS and MSI builds have it too. A cold launch with a path works, and so does handing a file to an instance that already has a project open. **Fixed** on `fix/single-instance-open-hang`: the callback now leaves the main thread before handing the work to the event loop (`run_on_main_thread` by itself runs inline when the caller is already the main thread, so it changes nothing). All four cases — cold open, hand-over on Welcome, hand-over with a project open, bare relaunch — now end with a visible, responsive window. Icon, Preferences and the two Claude Desktop checks not yet done. |
