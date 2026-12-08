@@ -234,15 +234,14 @@ fn connector_command() -> Result<String, String> {
     // at the next update. The package's command-line alias stays put, and
     // starts the installed version (src-tauri/windows/msix/AppxManifest.xml).
     #[cfg(target_os = "windows")]
-    if crate::policy::installed_from_store() {
-        if let Some(alias) = dirs::data_local_dir()
+    if crate::policy::installed_from_store()
+        && let Some(alias) = dirs::data_local_dir()
             .map(|d| d.join(r"Microsoft\WindowsApps\magnolia.exe"))
             // An alias is a reparse point that only CreateProcess follows,
             // so look at the link itself.
             .filter(|p| std::fs::symlink_metadata(p).is_ok())
-        {
-            return Ok(alias.to_string_lossy().into_owned());
-        }
+    {
+        return Ok(alias.to_string_lossy().into_owned());
     }
     std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).map_err(|e| e.to_string())
 }
