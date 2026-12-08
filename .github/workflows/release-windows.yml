@@ -84,11 +84,18 @@ jobs:
           Stop-Process -Id $p.Id -Force
 
       # The MSI as an IT team deploys it: for every user, silently, with
-      # updates turned off. (Test builds have no MSI.)
+      # updates turned off. (Test builds have no MSI.) The per-user copy
+      # installed above comes off first, as the manual's IT page says: the
+      # MSI reuses the folder a per-user install recorded for this account
+      # (Tauri's MSI template), so it would go there, not Program Files.
       - name: Install the MSI
         shell: pwsh
         run: |
           if (-not (Test-Path .\Magnolia-win-x64.msi)) { 'No MSI in this build.'; exit 0 }
+          $dir = Split-Path $env:MAGNOLIA_EXE
+          # _?= runs the uninstaller in place, so -Wait waits for it.
+          $u = Start-Process -FilePath (Join-Path $dir 'uninstall.exe') -ArgumentList '/S', "_?=$dir" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { Write-Error "The per-user uninstaller exited with $($u.ExitCode)"; exit 1 }
           $p = Start-Process msiexec.exe -ArgumentList '/i', 'Magnolia-win-x64.msi', '/qn', 'DISABLEUPDATES=1', '/l*v', 'msi.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 60; Write-Error "msiexec exited with $($p.ExitCode)"; exit 1 }
           $exe = Get-ChildItem "$env:ProgramFiles\Magnolia" -Filter '*.exe' -ErrorAction SilentlyContinue |
