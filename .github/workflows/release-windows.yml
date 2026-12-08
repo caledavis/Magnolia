@@ -1,5 +1,6 @@
 # Builds Magnolia's Windows release (the NSIS installer, which is also the
-# update payload, and the MSI for institutions' managed machines) on GitHub's
+# update payload, the MSI for institutions' managed machines, and the MSIX
+# package for the Microsoft Store, kept as this run's artifact) on GitHub's
 # Windows machines and uploads it to the draft
 # release for package.json's version, so no Windows PC is needed.
 #
@@ -51,6 +52,42 @@ jobs:
           name: magnolia-windows
           path: release/Magnolia-win-*
           if-no-files-found: error
+
+      # The Microsoft Store's package (scripts/build-msix.ps1). It's unsigned
+      # (the Store signs it), so it isn't uploaded to the GitHub release:
+      # download it from this run and upload it to Partner Center.
+      # Until the package has been through the Store once, a problem with it
+      # doesn't hold up the rest of the release.
+      - name: MSIX package for the Microsoft Store
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/build-msix.ps1
+
+      # Install it from its folder (Developer Mode, so unsigned is fine),
+      # start it by its command-line alias, as the AI connector does, and
+      # check it's still running a little later.
+      - name: Try the MSIX package
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          if (-not (Test-Path release\store\Magnolia-x64.msix)) { 'No MSIX in this build.'; exit 0 }
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+          ./scripts/build-msix.ps1 -Register
+          $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\magnolia.exe"
+          if (-not (Get-Item $alias -Force -ErrorAction SilentlyContinue)) { Write-Error 'The package has no magnolia.exe alias'; exit 1 }
+          Start-Process -FilePath $alias
+          Start-Sleep -Seconds 30
+          $p = Get-Process magnolia -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\target\msix\layout\*' }
+          if (-not $p) { Write-Error 'Magnolia (MSIX) quit at startup, or did not start'; exit 1 }
+          "Magnolia (MSIX) is running: $($p[0].Path)"
+          $p | Stop-Process -Force
+          Get-AppxPackage Magnolia* | Remove-AppxPackage
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: magnolia-msix
+          path: release/store/*.msix
+          if-no-files-found: ignore
 
   # Install the build on a clean Windows machine, as a user would (silently,
   # per user, no admin), start it, and check it's still running a little

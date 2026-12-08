@@ -236,6 +236,19 @@ time.
   versions are numbers only, so pre-releases (`2.5.0-beta.1`) build no MSI.
 - The window has no native title bar, so Magnolia draws its own
   **minimise / maximise / close** buttons in the toolbar.
+- The **MSIX package** is for the Microsoft Store. The workflow also builds
+  `release/store/Magnolia-x64.msix` with `scripts/build-msix.ps1` and
+  `src-tauri/windows/msix`. It starts the package once by its command-line
+  alias and keeps it as the run's `magnolia-msix` artifact. It is not
+  uploaded to the GitHub release, because it is unsigned: the Store signs
+  it. To publish it, download the artifact from the run and upload it to
+  Partner Center as a new submission. The Store then updates every Store
+  install, and Magnolia doesn't check for updates itself when installed
+  that way (`policy::installed_from_store`). Until
+  `src-tauri/windows/msix/identity.json` holds the identity Partner Center
+  gave Magnolia, the package has a test identity that the Store refuses.
+  Pre-releases build no MSIX. An MSIX problem doesn't stop the rest of the
+  release (the steps are `continue-on-error`).
 
 ---
 

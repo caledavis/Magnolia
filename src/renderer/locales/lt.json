@@ -152,6 +152,8 @@
       "notificationTitle": "Yra Magnolia naujinimas",
       "managedTitle": "Naujinimus valdo jūsų organizacija",
       "managedMessage": "Magnolia šiame kompiuteryje neieško naujinimų. Jei jums reikia naujesnės versijos, kreipkitės į savo IT skyrių.",
+      "storeTitle": "Naujinimai gaunami iš „Microsoft Store“",
+      "storeMessage": "Magnolia įdiegta iš „Microsoft Store“, kuri ją nuolat atnaujina. Jei naujesnės versijos reikia iš karto, ieškokite naujinimų „Microsoft Store“.",
       "notificationBody": "Yra {{version}} versija."
     },
     "print": {
@@ -1470,6 +1472,7 @@
     "softwareUpdates": "Programos naujinimai",
     "updatesText": "Magnolia automatiškai ieško naujinimų fone. Jei jūsų kompiuteryje tai neveikia (pavyzdžiui, valdomame ar ribotame kompiuteryje), naujos versijos bet kada galite ieškoti čia.",
     "updatesManaged": "Magnolia naujinimus šiame kompiuteryje valdo jūsų organizacija, todėl Magnolia jų neieško. Jei jums reikia naujesnės versijos, kreipkitės į savo IT skyrių.",
+    "updatesStore": "Magnolia įdiegta iš „Microsoft Store“, kuri ją nuolat atnaujina, todėl Magnolia pati naujinimų neieško.",
     "currentVersion": "Dabartinė versija",
     "newVersion": "Yra nauja versija",
     "newVersionNumbered": "Yra nauja versija ({{version}})",

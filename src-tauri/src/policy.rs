@@ -11,6 +11,10 @@
 //! - Linux: `"DisableUpdates": true` in `/etc/magnolia/policy.json`.
 //! - Anywhere: the environment variable `MAGNOLIA_DISABLE_UPDATES=1`.
 //!
+//! The Microsoft Store's MSIX package turns them off too
+//! (`installed_from_store`): the Store updates it, and a package can't
+//! replace its own files anyway.
+//!
 //! With updates disabled, Magnolia never contacts GitHub about updates: no
 //! check at startup, no Check for Updates in the menus, and Preferences
 //! says that the organisation manages them.
@@ -25,12 +29,40 @@ const KEY: &str = "DisableUpdates";
 pub fn updates_disabled() -> bool {
     static DISABLED: OnceLock<bool> = OnceLock::new();
     *DISABLED.get_or_init(|| {
+        if installed_from_store() {
+            log::info!("[policy] installed from the Microsoft Store, which updates it");
+            return true;
+        }
         let disabled = from_env() || from_system();
         if disabled {
             log::info!("[policy] updates are disabled on this computer");
         }
         disabled
     })
+}
+
+/// Whether this is the MSIX package (the Microsoft Store's), which has a
+/// package identity; the NSIS and MSI installs don't. The package is the
+/// only way Magnolia is installed from the Store.
+pub fn installed_from_store() -> bool {
+    static PACKAGED: OnceLock<bool> = OnceLock::new();
+    *PACKAGED.get_or_init(has_package_identity)
+}
+
+#[cfg(target_os = "windows")]
+fn has_package_identity() -> bool {
+    use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+    use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+    // With no buffer, a packaged process gets ERROR_INSUFFICIENT_BUFFER
+    // (and the name's length) and any other gets APPMODEL_ERROR_NO_PACKAGE.
+    let mut len = 0u32;
+    let result = unsafe { GetCurrentPackageFullName(&mut len, None) };
+    result != APPMODEL_ERROR_NO_PACKAGE
+}
+
+#[cfg(not(target_os = "windows"))]
+fn has_package_identity() -> bool {
+    false
 }
 
 fn from_env() -> bool {

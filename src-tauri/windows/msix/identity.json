@@ -1,0 +1,6 @@
+{
+  "//": "From Partner Center, once Magnolia's name is reserved: Product management > Product identity. Package/Identity/Name goes in name, Package/Identity/Publisher in publisher (CN=…), Package/Properties/PublisherDisplayName in publisherDisplayName. Until then scripts/build-msix.ps1 builds a test package that the Store won't take.",
+  "name": "",
+  "publisher": "",
+  "publisherDisplayName": "Cale Davis"
+}

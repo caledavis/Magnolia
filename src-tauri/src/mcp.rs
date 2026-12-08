@@ -229,6 +229,21 @@ fn connector_command() -> Result<String, String> {
     if let Some(appimage) = std::env::var_os("APPIMAGE").filter(|p| std::path::Path::new(p).is_file()) {
         return Ok(appimage.to_string_lossy().into_owned());
     }
+    // The Microsoft Store's package lives in a folder named for its version
+    // (C:\Program Files\WindowsApps\Magnolia_2.4.0.0_x64__…), which goes
+    // at the next update. The package's command-line alias stays put, and
+    // starts the installed version (packaging/msix/AppxManifest.xml).
+    #[cfg(target_os = "windows")]
+    if crate::policy::installed_from_store() {
+        if let Some(alias) = dirs::data_local_dir()
+            .map(|d| d.join(r"Microsoft\WindowsApps\magnolia.exe"))
+            // An alias is a reparse point that only CreateProcess follows,
+            // so look at the link itself.
+            .filter(|p| std::fs::symlink_metadata(p).is_ok())
+        {
+            return Ok(alias.to_string_lossy().into_owned());
+        }
+    }
     std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).map_err(|e| e.to_string())
 }
 

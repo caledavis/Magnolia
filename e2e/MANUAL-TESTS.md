@@ -160,6 +160,27 @@ since its last change.
     version, downloads and installs it, and Magnolia restarts into it.
     (Its archive library was replaced in this release.)
 
+## Microsoft Store (MSIX)
+
+13. (Windows) **The MSIX package**: with Developer Mode on, build Magnolia
+    (`npm run tauri build`), then `pwsh scripts/build-msix.ps1 -Register`.
+    Start Magnolia from the Start menu. Then check each of these:
+    - Its icon is crisp in the Start menu and the taskbar.
+    - Double-clicking a `.qdpx` file opens it in Magnolia.
+    - `Preferences` → Software Updates says the Microsoft Store keeps
+      Magnolia up to date, and has no `Check for Updates` button. The
+      menus have no `Check for Updates` either.
+    - In `Preferences`, add Magnolia to Claude Desktop. In Claude's
+      settings file, the `command` is
+      `…\AppData\Local\Microsoft\WindowsApps\magnolia.exe`, not a path in
+      `WindowsApps\Magnolia_…` or `target`. Restart Claude Desktop and
+      check that it can list the open project's codes.
+    - Repeat the step above with no `claude_desktop_config.json` yet
+      (rename it first). The file must be created where Claude reads it,
+      not in `%LOCALAPPDATA%\Packages\Magnolia…`.
+    Remove the package afterwards with
+    `Get-AppxPackage *Magnolia* | Remove-AppxPackage`.
+
 ## Results
 
 | Date | System | Items | Result |

@@ -152,6 +152,8 @@
       "notificationTitle": "Magnolia का अपडेट उपलब्ध है",
       "managedTitle": "अपडेट आपका संगठन प्रबंधित करता है",
       "managedMessage": "Magnolia इस कंप्यूटर पर अपडेट की जाँच नहीं करता। यदि आपको नया संस्करण चाहिए, तो अपनी IT टीम से पूछें।",
+      "storeTitle": "अपडेट Microsoft Store से आते हैं",
+      "storeMessage": "Magnolia को Microsoft Store से इंस्टॉल किया गया है, जो इसे अपडेट रखता है। तुरंत नया संस्करण पाने के लिए Microsoft Store में अपडेट की जाँच करें।",
       "notificationBody": "संस्करण {{version}} उपलब्ध है।"
     },
     "print": {
@@ -1380,6 +1382,7 @@
     "softwareUpdates": "सॉफ़्टवेयर अपडेट",
     "updatesText": "Magnolia पृष्ठभूमि में अपने आप अपडेट की जाँच करता है। यदि यह आपके कंप्यूटर पर काम नहीं करता (जैसे किसी प्रबंधित या प्रतिबंधित मशीन पर), तो आप यहाँ किसी भी समय नए संस्करण की जाँच कर सकते हैं।",
     "updatesManaged": "इस कंप्यूटर पर Magnolia के अपडेट आपका संगठन प्रबंधित करता है, इसलिए Magnolia उनकी जाँच नहीं करता। यदि आपको नया संस्करण चाहिए, तो अपनी IT टीम से पूछें।",
+    "updatesStore": "Magnolia को Microsoft Store से इंस्टॉल किया गया है, जो इसे अपडेट रखता है, इसलिए Magnolia स्वयं अपडेट की जाँच नहीं करता।",
     "currentVersion": "वर्तमान संस्करण",
     "newVersion": "नया संस्करण उपलब्ध है",
     "newVersionNumbered": "नया संस्करण ({{version}}) उपलब्ध है",

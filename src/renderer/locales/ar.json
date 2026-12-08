@@ -152,6 +152,8 @@
       "notificationTitle": "يتوفر تحديث لـ Magnolia",
       "managedTitle": "تدير مؤسستك التحديثات",
       "managedMessage": "لا يتحقق Magnolia من وجود تحديثات على هذا الجهاز. إذا احتجت إلى إصدار أحدث، فاطلبه من فريق تقنية المعلومات.",
+      "storeTitle": "تصل التحديثات من Microsoft Store",
+      "storeMessage": "ثُبّت Magnolia من Microsoft Store، الذي يحافظ على تحديثه. للحصول على إصدار أحدث على الفور، تحقق من وجود تحديثات في Microsoft Store.",
       "notificationBody": "الإصدار {{version}} متوفر."
     },
     "print": {
@@ -1560,6 +1562,7 @@
     "softwareUpdates": "تحديثات البرنامج",
     "updatesText": "يتحقق Magnolia من وجود تحديثات تلقائيًا في الخلفية. إذا لم ينجح ذلك على جهازك (مثلًا على جهاز مُدار أو مقيّد)، يمكنك التحقق من وجود إصدار جديد من هنا في أي وقت.",
     "updatesManaged": "تدير مؤسستك تحديثات Magnolia على هذا الجهاز، لذا لا يتحقق Magnolia من وجودها. إذا احتجت إلى إصدار أحدث، فاطلبه من فريق تقنية المعلومات.",
+    "updatesStore": "ثُبّت Magnolia من Microsoft Store، الذي يحافظ على تحديثه، لذا لا يتحقق Magnolia من وجود تحديثات بنفسه.",
     "currentVersion": "الإصدار الحالي",
     "newVersion": "يتوفر إصدار جديد",
     "newVersionNumbered": "يتوفر إصدار جديد ({{version}})",

@@ -152,6 +152,8 @@
       "notificationTitle": "En oppdatering av Magnolia er tilgjengelig",
       "managedTitle": "Oppdateringer styres av organisasjonen din",
       "managedMessage": "Magnolia ser ikke etter oppdateringer på denne datamaskinen. Hvis du trenger en nyere versjon, kan du spørre IT-avdelingen.",
+      "storeTitle": "Oppdateringer kommer fra Microsoft Store",
+      "storeMessage": "Magnolia er installert fra Microsoft Store, som holder det oppdatert. Hvis du vil ha en nyere versjon med en gang, kan du se etter oppdateringer i Microsoft Store.",
       "notificationBody": "Versjon {{version}} er tilgjengelig."
     },
     "print": {
@@ -1380,6 +1382,7 @@
     "softwareUpdates": "Programvareoppdateringer",
     "updatesText": "Magnolia ser automatisk etter oppdateringer i bakgrunnen. Hvis det ikke virker på datamaskinen din (for eksempel på en administrert eller begrenset maskin), kan du når som helst se etter en ny versjon her.",
     "updatesManaged": "Organisasjonen din styrer oppdateringer av Magnolia på denne datamaskinen, så Magnolia ser ikke etter dem selv. Hvis du trenger en nyere versjon, kan du spørre IT-avdelingen.",
+    "updatesStore": "Magnolia er installert fra Microsoft Store, som holder det oppdatert, så Magnolia ser ikke etter oppdateringer selv.",
     "currentVersion": "Gjeldende versjon",
     "newVersion": "En ny versjon er tilgjengelig",
     "newVersionNumbered": "En ny versjon ({{version}}) er tilgjengelig",

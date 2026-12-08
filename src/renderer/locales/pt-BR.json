@@ -152,6 +152,8 @@
       "notificationTitle": "Atualização do Magnolia disponível",
       "managedTitle": "As atualizações são gerenciadas pela sua organização",
       "managedMessage": "O Magnolia não busca atualizações neste computador. Se você precisar de uma versão mais recente, fale com a equipe de TI.",
+      "storeTitle": "As atualizações vêm da Microsoft Store",
+      "storeMessage": "O Magnolia foi instalado pela Microsoft Store, que o mantém atualizado. Para obter uma versão mais recente agora mesmo, procure atualizações na Microsoft Store.",
       "notificationBody": "A versão {{version}} está disponível."
     },
     "print": {
@@ -1425,6 +1427,7 @@
     "softwareUpdates": "Atualizações de software",
     "updatesText": "O Magnolia busca atualizações automaticamente em segundo plano. Se isso não funcionar no seu computador (por exemplo, em uma máquina gerenciada ou restrita), você pode buscar uma nova versão aqui a qualquer momento.",
     "updatesManaged": "Sua organização gerencia as atualizações do Magnolia neste computador, então o Magnolia não as busca. Se você precisar de uma versão mais recente, fale com a equipe de TI.",
+    "updatesStore": "O Magnolia foi instalado pela Microsoft Store, que o mantém atualizado, então o Magnolia não busca atualizações por conta própria.",
     "currentVersion": "Versão atual",
     "newVersion": "Há uma nova versão disponível",
     "newVersionNumbered": "Há uma nova versão ({{version}}) disponível",

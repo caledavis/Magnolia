@@ -611,6 +611,8 @@ export interface UpdateBadgeState {
   currentVersion: string
   /** IT has turned updates off on this computer (src-tauri/src/policy.rs). */
   managed?: boolean
+  /** It's the Microsoft Store's package, which the Store updates (managed is true too). */
+  store?: boolean
 }
 
 /** A document whose binary content (PDF/image/audio/video) is declared in

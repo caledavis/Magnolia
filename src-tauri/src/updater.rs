@@ -36,7 +36,8 @@
 //!
 //! When IT has turned updates off (`policy::updates_disabled`), none of
 //! this runs: no check at startup or from the menus, and the badge says
-//! `managed` so Preferences can say who looks after updates.
+//! `managed` so Preferences can say who looks after updates — and `store`
+//! when that's the Microsoft Store (`policy::installed_from_store`).
 //!
 //! Publishing is described in RELEASING.md.
 
@@ -148,6 +149,7 @@ pub fn badge_state(app: &AppHandle) -> Value {
                 "latestVersion": null,
                 "currentVersion": current_version(app),
                 "managed": policy::updates_disabled(),
+                "store": policy::installed_from_store(),
             })
         })
 }
@@ -159,6 +161,7 @@ fn set_badge(app: &AppHandle, latest: Option<&str>) {
         "latestVersion": latest,
         "currentVersion": current_version(app),
         "managed": policy::updates_disabled(),
+        "store": policy::installed_from_store(),
     });
     *BADGE.lock().unwrap() = Some(state.clone());
     windows::emit_to(app, MAIN, "update:badge", state);
@@ -169,7 +172,7 @@ fn send_status(app: &AppHandle, state: &str, version: Option<&str>, message: Opt
         app,
         MAIN,
         "update:status",
-        json!({ "state": state, "version": version, "message": message }),
+        json!({ "state": state, "version": version, "message": message, "store": policy::installed_from_store() }),
     );
 }
 
@@ -290,6 +293,9 @@ pub fn check_manually(app: &AppHandle, source: Source) {
     if policy::updates_disabled() {
         match source {
             Source::Preferences => send_status(app, "managed", None, None),
+            _ if policy::installed_from_store() => {
+                show(app, error_view(&t("update.storeTitle"), &t("update.storeMessage")))
+            }
             _ => show(app, error_view(&t("update.managedTitle"), &t("update.managedMessage"))),
         }
         return;

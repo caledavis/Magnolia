@@ -152,6 +152,8 @@
       "notificationTitle": "Hi ha una actualització del Magnolia",
       "managedTitle": "La vostra organització gestiona les actualitzacions",
       "managedMessage": "El Magnolia no cerca actualitzacions en aquest ordinador. Si necessiteu una versió més recent, demaneu-la al vostre equip informàtic.",
+      "storeTitle": "Les actualitzacions arriben de la Microsoft Store",
+      "storeMessage": "El Magnolia s’ha instal·lat des de la Microsoft Store, que el manté actualitzat. Per obtenir una versió més recent ara mateix, cerqueu actualitzacions a la Microsoft Store.",
       "notificationBody": "La versió {{version}} està disponible."
     },
     "print": {
@@ -1425,6 +1427,7 @@
     "softwareUpdates": "Actualitzacions de programari",
     "updatesText": "El Magnolia cerca actualitzacions automàticament en segon pla. Si això no funciona a l’ordinador (per exemple, en una màquina gestionada o restringida), podeu cercar una versió nova aquí en qualsevol moment.",
     "updatesManaged": "La vostra organització gestiona les actualitzacions del Magnolia en aquest ordinador, de manera que el Magnolia no les cerca. Si necessiteu una versió més recent, demaneu-la al vostre equip informàtic.",
+    "updatesStore": "El Magnolia s’ha instal·lat des de la Microsoft Store, que el manté actualitzat, de manera que el Magnolia no cerca actualitzacions pel seu compte.",
     "currentVersion": "Versió actual",
     "newVersion": "Hi ha una versió nova",
     "newVersionNumbered": "Hi ha una versió nova ({{version}})",
