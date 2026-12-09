@@ -4,6 +4,14 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.4.1]
+
+### Fixed
+- **Windows: opening a project no longer hangs Magnolia.** Double-clicking a `.qdpx` while Magnolia sat on the welcome screen left two windows nobody could see and a process that had to be killed. Every Windows build had it, not only the Store's.
+- **Windows: charts read in the same letters as the rest of the app.** The word tree, the phrase network, Code Frequencies and Code Orders came out unicase — "Because" as "BeCaUSe", every letter at cap height — because the font Windows falls back to for chart text reads the interface font's stylistic sets as unicase. Exported SVGs were never affected.
+- **Windows: a project opens when double-clicked after moving to the Microsoft Store version.** Installing the Store version over the one from the installer, then uninstalling that, left `.qdpx` and `.qdc` opening with a program Windows no longer had: a double-click did nothing whatever, not even offering to open the file with something else. Magnolia now clears a file type left pointing at a Magnolia that has gone, each time it starts, so the project opens in the Magnolia installed now.
+- **"Add Magnolia to Claude Desktop" keeps Claude's settings as they first were.** The copy it leaves beside them, `claude_desktop_config.json.before-magnolia`, is the settings as they were before Magnolia was ever added; pressing the button again (after reinstalling, or for the Store version over the installer's) wrote over that copy with the settings Magnolia had already added itself to, so the originals were gone.
+
 ## [2.4.0]
 
 ### Added
@@ -27,8 +35,6 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Opening a file with things Magnolia can’t keep names them.** Under each kind the warning now lists what they’re in or on (the variables, memos or documents), so they can be found before saving.
 
 ### Fixed
-- **Windows: a project opens when double-clicked after moving to the Microsoft Store version.** Installing the Store version over the one from the installer, then uninstalling that, left `.qdpx` and `.qdc` opening with a program Windows no longer had: a double-click did nothing whatever, not even offering to open the file with something else. Magnolia now clears a file type left pointing at a Magnolia that has gone, each time it starts, so the project opens in the Magnolia installed now.
-- **"Add Magnolia to Claude Desktop" keeps Claude's settings as they first were.** The copy it leaves beside them, `claude_desktop_config.json.before-magnolia`, is the settings as they were before Magnolia was ever added; pressing the button again (after reinstalling, or for the Store version over the installer's) wrote over that copy with the settings Magnolia had already added itself to, so the originals were gone.
 - **An analysis tool's Document Selector that selects nothing counts nothing.** When the boxes wired to Result matched no documents, Codes in Documents, Code Frequencies and the other tools counted every document instead; they now show none, as a query does.
 - **A number clicked with the main window hidden.** Clicking a number in a popped-out analysis while the main window was wholly behind other windows started its query but never finished it, until the main window was shown. It now runs straight away.
 - **Edit Query shows the query you just ran.** Once a Query Builder tab had been opened with Edit Query, pressing it again after another Find or query brought back that tab as it was, showing the earlier query, or nothing. It now loads the current query; a tab with changes you haven't run or saved is kept, and a new one opens.

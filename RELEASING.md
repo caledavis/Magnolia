@@ -244,9 +244,10 @@ time.
   it. To publish it, download the artifact from the run and upload it to
   Partner Center as a new submission. The Store then updates every Store
   install, and Magnolia doesn't check for updates itself when installed
-  that way (`policy::installed_from_store`). Until
-  `src-tauri/windows/msix/identity.json` holds the identity Partner Center
-  gave Magnolia, the package has a test identity that the Store refuses.
+  that way (`policy::installed_from_store`). `src-tauri/windows/msix/identity.json` holds the identity
+  Partner Center gave Magnolia (`CaleDavis.Magnolia`, `CN=4D86BD38-…`);
+  without it the script falls back to a test identity, warns, and builds a
+  package the Store refuses.
   Pre-releases build no MSIX. An MSIX problem doesn't stop the rest of the
   release (the steps are `continue-on-error`).
 
