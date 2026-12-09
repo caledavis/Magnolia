@@ -314,10 +314,13 @@
     // From here the tools speak for themselves; the query pane is in the way.
     await closeQueryPane()
 
-    // 3. Code co-occurrences, Visual mode: who they back against their reasons.
+    // 3. Code co-occurrences, Visual mode: every code against every other,
+    //    which is the shape the tool is for — a two-row strip left most of
+    //    the view empty and most of its cells with nothing in them.
+    const coocCodes = ['Backs Queensland', 'Backs New South Wales', 'Home advantage', 'Squad depth', 'Key players', 'History and tradition', 'Media coverage']
     await openTool('code-cooccurrences', 'Code Co-Occurrences', {
-      rowCodeGuids: [code['Backs Queensland'], code['Backs New South Wales']],
-      colCodeGuids: [code['Home advantage'], code['Squad depth'], code['Key players'], code['History and tradition'], code['Media coverage']],
+      rowCodeGuids: coocCodes.map((n) => code[n]),
+      colCodeGuids: coocCodes.map((n) => code[n]),
       docFilter: {},
       guid: 'cooc-shot',
       name: 'Who they back, and why'
@@ -384,6 +387,23 @@
     await shot('survey-overview')
 
     // 7. The Framework Matrix, opened as the saved analysis.
+    // The right-hand panes cost the matrix its last column, so they go
+    // first: closing one after the tool is open re-mounts the tab from
+    // what the project file holds, and the matrix comes back as an
+    // unsaved analysis with no name beside its heading. Closing one also
+    // re-renders the rest, so the buttons found before it went are stale:
+    // look again after each.
+    let rightPanes = 0
+    for (let i = 0; i < 5; i++) {
+      const next = [...document.querySelectorAll('.panel-header-close')]
+        .filter((b) => visible(b) && b.getBoundingClientRect().left > window.innerWidth * 0.75)[0]
+      if (!next) break
+      press(next)
+      rightPanes++
+      await sleep(900)
+    }
+    await log('INFO closed right panes: ' + rightPanes)
+    await sleep(1200)
     await openTool('framework-matrix', 'Framework Matrix', {
       rows: [
         { kind: 'tag', tagGuid: stateTag.Queensland, name: 'Queensland' },
@@ -397,11 +417,6 @@
       guid: matrixGuid,
       name: 'What each state says'
     }, matrixGuid)
-    // The right-hand panes cost the matrix its third column.
-    const rightPanes = [...document.querySelectorAll('.panel-header-close')]
-      .filter((b) => visible(b) && b.getBoundingClientRect().left > window.innerWidth * 0.75)
-    for (const b of rightPanes.reverse()) { press(b); await sleep(700) }
-    await log('INFO closed right panes: ' + rightPanes.length)
     await sleep(1500)
     await shot('framework-matrix')
   } catch (e) {

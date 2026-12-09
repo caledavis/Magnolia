@@ -30,7 +30,9 @@ export const CODES = [
 
 // Each interview: where it was recorded, the text, and the phrases to
 // code. A phrase with two codes gives the co-occurrence tool something
-// real to count.
+// real to count, so a reason is coded with the side the participant backs
+// wherever it is that participant's reason for backing them: that is what
+// fills the Code Co-Occurrences shot.
 export const INTERVIEWS = [
   { place: 'Brisbane', participant: 'Participant 02', text:
       'Interviewer: Who do you think will win the series?\n' +
@@ -39,7 +41,7 @@ export const INTERVIEWS = [
       'They have good players, but they change the team every year. We keep ours together and that is why it works.',
     codes: [
       ['I think Queensland will win because we always find a way when nobody expects it', ['Backs Queensland', 'History and tradition']],
-      ['The crowd at Suncorp does half the work', ['Home advantage']],
+      ['The crowd at Suncorp does half the work', ['Home advantage', 'Backs Queensland']],
       ['they change the team every year', ['Squad depth']]
     ] },
   { place: 'Townsville', participant: 'Participant 07', text:
@@ -50,7 +52,7 @@ export const INTERVIEWS = [
     codes: [
       ['I think Queensland will win because the forwards are meaner this year', ['Backs Queensland', 'Key players']],
       ['People down south write us off every series', ['Media coverage', 'History and tradition']],
-      ['Playing at home in front of our own crowd is worth ten points before kick-off', ['Home advantage']]
+      ['Playing at home in front of our own crowd is worth ten points before kick-off', ['Home advantage', 'Backs Queensland']]
     ] },
   { place: 'Cairns', participant: 'Participant 11', text:
       'Interviewer: Tell me about the rivalry.\n' +
@@ -59,7 +61,7 @@ export const INTERVIEWS = [
       'If we lost two of the big men to injury. The spine is what wins it and ours is settled.',
     codes: [
       ['I think Queensland will win again, the way we did when everyone had us beaten in the decider', ['Backs Queensland', 'History and tradition']],
-      ['The spine is what wins it and ours is settled', ['Key players']]
+      ['The spine is what wins it and ours is settled', ['Key players', 'Squad depth', 'Backs Queensland']]
     ] },
   { place: 'Toowoomba', participant: 'Participant 15', text:
       'Interviewer: Who takes the series?\n' +
@@ -68,8 +70,8 @@ export const INTERVIEWS = [
       'Because this side plays better when it is dismissed. That has been true my whole life.',
     codes: [
       ['I think Queensland will take it in two', ['Backs Queensland']],
-      ['Every Sydney paper has the Blues favourite', ['Media coverage']],
-      ['this side plays better when it is dismissed', ['History and tradition']]
+      ['Every Sydney paper has the Blues favourite', ['Media coverage', 'Backs Queensland']],
+      ['this side plays better when it is dismissed', ['History and tradition', 'Media coverage']]
     ] },
   { place: 'Rockhampton', participant: 'Participant 19', text:
       'Interviewer: Your prediction?\n' +
@@ -78,8 +80,8 @@ export const INTERVIEWS = [
       'At home we are very hard to beat. That is where the series gets decided.',
     codes: [
       ['I think Queensland will win the series, but only just', ['Backs Queensland']],
-      ['The depth is not what it was', ['Squad depth']],
-      ['At home we are very hard to beat', ['Home advantage']]
+      ['The depth is not what it was', ['Squad depth', 'Backs Queensland']],
+      ['At home we are very hard to beat', ['Home advantage', 'Backs Queensland']]
     ] },
   { place: 'Sydney', participant: 'Participant 23', text:
       'Interviewer: Who wins?\n' +
@@ -88,7 +90,7 @@ export const INTERVIEWS = [
       'People talk about Queensland spirit as if it is a tactic. It is not. The better side wins over three games.',
     codes: [
       ['I think the Blues will win because the squad is deeper than it has been for years', ['Backs New South Wales', 'Squad depth']],
-      ['Every position has somebody in form', ['Squad depth']],
+      ['Every position has somebody in form', ['Squad depth', 'Key players']],
       ['People talk about Queensland spirit as if it is a tactic', ['History and tradition', 'Media coverage']]
     ] },
   { place: 'Newcastle', participant: 'Participant 27', text:
@@ -98,8 +100,8 @@ export const INTERVIEWS = [
       'The travel is the annoying part, not the crowd. Get through that week and we are fine.',
     codes: [
       ['I think the Blues will take it three nil', ['Backs New South Wales']],
-      ['Our halves are playing the best football of their careers', ['Key players', 'Squad depth']],
-      ['The travel is the annoying part, not the crowd', ['Home advantage']]
+      ['Our halves are playing the best football of their careers', ['Key players', 'Squad depth', 'Backs New South Wales']],
+      ['The travel is the annoying part, not the crowd', ['Home advantage', 'Backs New South Wales']]
     ] },
   { place: 'Wollongong', participant: 'Participant 31', text:
       'Interviewer: Who do you back?\n' +
@@ -108,7 +110,7 @@ export const INTERVIEWS = [
       'Only the usual one. We have lost deciders we should have had, and that sits with you.',
     codes: [
       ['I think the Blues will win because we finally kept the same side together', ['Backs New South Wales', 'Squad depth']],
-      ['We have lost deciders we should have had', ['History and tradition']]
+      ['We have lost deciders we should have had', ['History and tradition', 'Backs New South Wales']]
     ] },
   { place: 'Dubbo', participant: 'Participant 35', text:
       'Interviewer: How does it look from out here?\n' +
@@ -117,7 +119,7 @@ export const INTERVIEWS = [
       'Not often. It is six hours to the ground, so we watch it at the club.',
     codes: [
       ['I think the Blues will win, though nobody out here would say it loudly', ['Backs New South Wales']],
-      ['The country players in this team are the ones I watch', ['Key players']]
+      ['The country players in this team are the ones I watch', ['Key players', 'Backs New South Wales']]
     ] },
   { place: 'Albury', participant: 'Participant 39', text:
       'Interviewer: Your prediction for the series?\n' +
@@ -127,7 +129,7 @@ export const INTERVIEWS = [
     codes: [
       ['I think the Blues will win because of the forward pack', ['Backs New South Wales', 'Key players']],
       ['Queensland have the better story but we have the better team', ['History and tradition', 'Squad depth']],
-      ['All the talk is about Brisbane', ['Media coverage']]
+      ['All the talk is about Brisbane', ['Media coverage', 'Backs New South Wales']]
     ] }
 ]
 
