@@ -310,13 +310,18 @@
       return !!target
     }
 
-    // 1. A coded PDF, scrolled to where the codings gather.
+    // 1. A coded PDF, scrolled to where the codings gather, with a
+    //    query's results in the pane beneath it — which is where a
+    //    reader works: the passage on the page, every other passage like
+    //    it underneath.
     docs.getState().openToolTab(pdfSource.guid)
     await sleep(4000)
+    queries.getState().runSavedQuery(queryGuid('Backs either side'))
+    const found = await until(() => (queries.getState().results ?? []).length || null, 20000)
+    await log((found ? 'INFO query results: ' + found : 'WARN the query found nothing'))
     // Section 2, where the passages carry a mix of codes rather than one
     // repeated down the margin.
     await log('INFO pdf scrolled: ' + scrollMain(430))
-    await closeQueryPane()
     await shot('coded-pdf', 2000)
 
     // 2. The graphical query builder, on a query that matches.
@@ -327,10 +332,9 @@
     })
     docs.getState().openToolTab(qbTab)
     await sleep(3200)
-    await shot('query-builder')
-
-    // From here the tools speak for themselves; the query pane is in the way.
+    // The builder wants the room the results pane is taking.
     await closeQueryPane()
+    await shot('query-builder')
 
     // 3. Code co-occurrences, Visual mode: every code against every other,
     //    which is the shape the tool is for — a two-row strip left most of
