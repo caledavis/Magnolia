@@ -53,6 +53,7 @@ which is how 1, 3, 4, 5, 6 and 8 were recorded on 2026-12-08:
 node scripts/store-screenshots/shots.mjs --spec checks.js   # items 1, 3, 4, 5, 8
 node scripts/store-screenshots/shots.mjs --spec item6.js    # item 6, at three widths
 node scripts/store-screenshots/shots.mjs --spec charts.js   # SVG text in Code Frequencies / Code Orders
+node scripts/store-screenshots/shots.mjs --spec geo.js      # items 14, 15, 16: locations, the box, the Results Map
 ```
 
 Each reports `CHECK ok` / `CHECK FAIL` and captures the views worth looking
@@ -60,12 +61,22 @@ at. Two things they can't stand in for: item 2 needs real typing (the
 webview's own undo stack is only filled by keystrokes), and item 5's PDF,
 picture and video halves need real pointer work.
 
-Three traps, in case a check ever looks like a bug:
+`geo.js` reaches OpenStreetMap for real — Nominatim for the search,
+OpenFreeMap for the tiles — so the machine has to be online, and a run
+with no network proves nothing. The Results Map is a window of its own,
+which no script here runs in: it is asked about itself with
+`automation_eval`, and the script it runs there reports through the same
+log as everything else.
+
+Four traps, in case a check ever looks like a bug:
 
 - a context menu is `position: fixed`, so `offsetParent` is null and the
   usual "is it visible" test always says no — measure it instead
 - `Ctrl+<n>` only codes when a code has that hotkey (`code.hotkey`)
 - `Ctrl+C` only picks up something inside a `[draggable="true"]`
+- each map hands its MapLibre instance to its container element in a
+  development build (`GeoMap.tsx`), and `queryRenderedFeatures` is the
+  honest question to ask it: a layer is there whether or not it draws
 
 ## Changing what's in them
 
