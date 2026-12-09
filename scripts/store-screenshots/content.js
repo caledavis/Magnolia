@@ -184,9 +184,38 @@ export const PDF_CODES = [
   ['This mirrored sense of grievance appears to be a durable feature of the rivalry', ['History and tradition']]
 ]
 
-// Framework Matrix: the two states against the reasons they give.
+// Framework Matrix: the two states against the reasons they give. The
+// Queensland row is opened in the shot, so its five interviews each have
+// their own cells; `members` holds those, by the place interviewed.
 export const MATRIX = {
   columns: ['Home advantage', 'Squad depth', 'History and tradition'],
+  members: {
+    Brisbane: {
+      'Home advantage': 'Suncorp "does half the work" — audible from the car park, and counted as part of the result.',
+      'Squad depth': 'A settled side is the difference: the Blues "change the team every year".',
+      'History and tradition': 'Queensland "always find a way when nobody expects it".'
+    },
+    Townsville: {
+      'Home advantage': 'Playing at home is "worth ten points before kick-off".',
+      'Squad depth': 'Strength put in the forwards rather than in numbers.',
+      'History and tradition': 'Being written off down south "never seems to teach them anything".'
+    },
+    Cairns: {
+      'Home advantage': 'Not raised: the rivalry runs all year, wherever the game is played.',
+      'Squad depth': 'The spine is settled; two injuries to the big men would change the call.',
+      'History and tradition': 'The decider everyone had them losing is the reference point.'
+    },
+    Toowoomba: {
+      'Home advantage': 'Not raised. The Sydney papers matter more than the venue does.',
+      'Squad depth': '"Travelling nicely", with no detail offered.',
+      'History and tradition': 'The side "plays better when it is dismissed" — true his whole life.'
+    },
+    Rockhampton: {
+      'Home advantage': 'At home they are "very hard to beat", and that is where the series is decided.',
+      'Squad depth': 'The one doubt: depth "is not what it was", one injury to the halves from trouble.',
+      'History and tradition': 'Predicts a win "but only just", with no appeal to past series.'
+    }
+  },
   summaries: {
     Queensland: {
       'Home advantage': 'Treated as a cause of results, not a venue. The Brisbane crowd is described as doing part of the work, "worth ten points before kick-off".',

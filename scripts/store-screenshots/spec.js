@@ -208,6 +208,27 @@
         summaries['tag:' + stateTag[stateName] + '|' + code[codeName]] = text
       }
     }
+    // The interviews inside the Queensland row, each with cells of its
+    // own: the shot opens that row, and a group whose members are blank
+    // says nothing about what the tool is for.
+    for (const [placeName, byCode] of Object.entries(MATRIX.members)) {
+      if (!docGuid[placeName]) { log('WARN no document for ' + placeName); continue }
+      for (const [codeName, text] of Object.entries(byCode)) {
+        summaries['doc:' + docGuid[placeName] + '|' + code[codeName]] = text
+      }
+    }
+    // Each state row is its interviews: the tag is on the survey's
+    // respondents too, and ten of those opening underneath would bury
+    // them. `sourceGuids` is the same limit the app sets when a matrix is
+    // opened from a grid that left some of a group out.
+    const stateDocs = { Queensland: [], 'New South Wales': [] }
+    for (const [placeName, place] of Object.entries(PLACES)) {
+      if (docGuid[placeName]) stateDocs[place.state].push(docGuid[placeName])
+    }
+    const matrixRows = [
+      { kind: 'tag', tagGuid: stateTag.Queensland, name: 'Queensland', sourceGuids: stateDocs.Queensland },
+      { kind: 'tag', tagGuid: stateTag['New South Wales'], name: 'New South Wales', sourceGuids: stateDocs['New South Wales'] }
+    ]
     const matrixGuid = 'a1b2c3d4-0000-4000-8000-00000000f00d'
     project.getState().setSavedAnalyses([
       ...(project.getState().savedAnalyses ?? []),
@@ -217,10 +238,7 @@
         name: 'What each state says',
         createdDateTime: new Date().toISOString(),
         config: {
-          rows: [
-            { kind: 'tag', tagGuid: stateTag.Queensland, name: 'Queensland' },
-            { kind: 'tag', tagGuid: stateTag['New South Wales'], name: 'New South Wales' }
-          ],
+          rows: matrixRows,
           codeGuids: matrixCodeGuids,
           summaries
         }
@@ -405,15 +423,13 @@
     await log('INFO closed right panes: ' + rightPanes)
     await sleep(1200)
     await openTool('framework-matrix', 'Framework Matrix', {
-      rows: [
-        { kind: 'tag', tagGuid: stateTag.Queensland, name: 'Queensland' },
-        { kind: 'tag', tagGuid: stateTag['New South Wales'], name: 'New South Wales' }
-      ],
+      rows: matrixRows,
       codeGuids: matrixCodeGuids,
       summaries,
-      // Collapsed: the two state rows carry the writing; their members
-      // would add a dozen mostly-empty rows under each.
-      collapsed: ['tag:' + stateTag.Queensland, 'tag:' + stateTag['New South Wales']],
+      // Queensland open, so the shot shows both halves of the tool: a
+      // group's summary, and the interview behind each line of it. New
+      // South Wales stays shut, which is how a matrix is usually read.
+      collapsed: ['tag:' + stateTag['New South Wales']],
       guid: matrixGuid,
       name: 'What each state says'
     }, matrixGuid)
