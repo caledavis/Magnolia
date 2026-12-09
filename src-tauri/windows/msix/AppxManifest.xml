@@ -16,6 +16,9 @@
     private copy of AppData where Claude never reads it. It also keeps
     Magnolia's own settings in the same place as the other installs. The
     Store asks why at submission; this is the answer.
+  - The languages (Resources) are Magnolia's translations, one for each
+    file in src/renderer/locales, English first. The Store lists them on
+    Magnolia's page, and Partner Center offers a Store listing for each.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -40,7 +43,7 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="en-us" />
+{{RESOURCES}}
   </Resources>
 
   <Applications>

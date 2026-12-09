@@ -63,17 +63,25 @@ Copy-Item $exe $layout
 Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'THIRD-PARTY-LICENSES.txt') $layout
 Copy-Item (Join-Path $msix 'Assets') $layout -Recurse
 
+# Magnolia's languages, from its translations (en.json is en-US, and the
+# Store's default, so it comes first).
+$languages = @('en-US') + (Get-ChildItem (Join-Path $root 'src\renderer\locales') -Filter '*.json' |
+  ForEach-Object { $_.BaseName } | Where-Object { $_ -ne 'en' } | Sort-Object)
+$resources = ($languages | ForEach-Object { "    <Resource Language=`"$_`" />" }) -join "`r`n"
+
 $manifest = (Get-Content (Join-Path $msix 'AppxManifest.xml') -Raw).
   Replace('{{NAME}}', $identity.name).
   Replace('{{PUBLISHER}}', [Security.SecurityElement]::Escape($identity.publisher)).
   Replace('{{PUBLISHER_DISPLAY_NAME}}', [Security.SecurityElement]::Escape($identity.publisherDisplayName)).
-  Replace('{{VERSION}}', "$version.0")
+  Replace('{{VERSION}}', "$version.0").
+  Replace('{{RESOURCES}}', $resources)
 Set-Content (Join-Path $layout 'AppxManifest.xml') $manifest -Encoding utf8
 
 # resources.pri lets Windows pick the right size of each image (the
-# Assets' scale-200 and targetsize-NN versions).
+# Assets' scale-200 and targetsize-NN versions). It names the same
+# languages as the manifest, which the images serve for all of them.
 $priconfig = Join-Path $work 'priconfig.xml'
-& $makepri createconfig /cf $priconfig /dq en-US /o | Out-Null
+& $makepri createconfig /cf $priconfig /dq ($languages -join '_') /o | Out-Null
 if ($LASTEXITCODE) { throw "makepri createconfig failed ($LASTEXITCODE)" }
 & $makepri new /pr $layout /cf $priconfig /of (Join-Path $layout 'resources.pri') /o | Out-Null
 if ($LASTEXITCODE) { throw "makepri new failed ($LASTEXITCODE)" }
