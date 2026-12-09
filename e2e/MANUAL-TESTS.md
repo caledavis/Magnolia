@@ -203,14 +203,18 @@ since its last change.
     - Repeat the step above with no `claude_desktop_config.json` yet
       (rename it first). The file must be created where Claude reads it,
       not in `%LOCALAPPDATA%\Packages\Magnolia…`.
-    - The way a real user comes to the Store build: with the NSIS install
+    - The way a real user comes to the Store build: with an NSIS install
       still there, register the package, then uninstall the NSIS one (it
-      owns `.qdpx`, and leaves the file type pointing at the ProgID it has
-      just deleted). Start Magnolia from the Start menu once, and
-      `magnolia.log` says `[associations] .qdpx opened with QDPX Project,
-      which is gone: cleared`; a double-click on a `.qdpx` then opens it in
-      the package. Before this, the double-click did nothing whatever, with
-      nothing to say why (`src-tauri/src/associations.rs`).
+      owns `.qdpx`). Start Magnolia from the Start menu once, then
+      double-click a `.qdpx`: it opens in the package. On 2026-12-08 this
+      path left `.qdpx` naming the ProgID the uninstaller had just
+      deleted, and the double-click then did nothing whatever, with
+      nothing to say why — `associations.rs` clears such a name at
+      launch and says so in `magnolia.log`. On 2026-12-09 the same
+      journey, with the real 2.3.1 installer and in both orderings, left
+      nothing dead: the uninstaller cleared the default itself and the
+      package took the file type over. So expect no `[associations]`
+      line; what matters is that the double-click opens the package.
     Remove the package afterwards with
     `Get-AppxPackage *Magnolia* | Remove-AppxPackage`.
 
@@ -233,3 +237,4 @@ since its last change.
 | 2026-12-09 | Windows 11 Pro 10.0.26200, 2.4.0 development build | 16 | **Passed as far as a script can drive it.** Three documents with locations, two of them in Brisbane: `Show Map` in Query Results opened the Results Map window, which said `6 results with a location` and `7 results without a location` and drew two dots, the Brisbane one labelled 2 (captured). Zoomed out to zoom 1 the dots merged into one; clicking the merged dot zoomed to 2.00 and they parted again. A second query changed the window to `2 results with a location` and `1 result without a location`, so the map follows the query. The window was asked about itself with `automation_eval`, and reports through the same log as the rest. The rest was **run by hand the same day and passed**: popping Query Results out and back, each window coming forward scrolled to the document's results with its header flashing, and the saved query dragged into a report with `Include Map` showing the map under its results in the preview and the exported PDF. Item 16 passes whole. |
 | 2026-12-09 | Windows 11 Pro 10.0.26200, 2.4.0 development build | 9 | **Passed for what was tried.** Cale imported a Word (`.docx`), an RTF and an ODT file by hand: each opened as a PDF that looked like the original. An **Arabic** Word file was imported too, later the same day, and read the right way round — the half most likely to break, since it goes through Typst's typesetting (`crates/magnolia-core/src/convert/typeset.rs`) and nothing automated covers it. **Not exercised:** selecting and coding the imported text — long-standing behaviour that has never failed for him, but not looked at this time — and a file carrying a table and a picture. |
 | 2026-12-09 | Windows 11 Pro 10.0.26200, 2.4.0 development build | 10 | **Passed for `.mp4` and `.mp3`.** Cale imported one of each into the sample project and reported them working, having been asked for the three things the step wants: they play, they seek, and the waveform draws. **Not tried:** `.mov` and `.m4a`, which go through the same WebView2 codecs on Windows and so usually stand or fall with these. The long-recording half of this (a 60 min WAV) passed on 2026-11-30. |
+| 2026-12-09 | Windows 11 Pro 10.0.26200, 2.4.0 MSIX (`CaleDavis.Magnolia_2.4.0.0_x64__awbz07sxc3g4p`, built from the 20:56 release build and registered with `-Register`) | 18 | **Passed.** Package registered; alias at `%LOCALAPPDATA%\Microsoft\WindowsApps\magnolia.exe`; icon crisp in the Start menu and taskbar, and Preferences gave the Store wording with no Check for Updates (Cale looked at both); `[policy] installed from the Microsoft Store, which updates it` logged at each launch. A `.qdpx` opened from the shell started the package's `magnolia.exe`. **Claude Desktop:** `command` was the alias with `args: ["--mcp"]`, Claude's own settings (`coworkUserFilesPath`, the whole `preferences` block) were left alone, nothing was written under the package's redirected AppData, and after a restart Claude listed the open project's codes. Pressing the button a **second** time left `claude_desktop_config.json.before-magnolia` untouched — still dated 2026-12-08 20:40 — which is this morning's fix holding; note that this machine's copy of that file is itself a Magnolia-written config, since the old behaviour had already written over the original. **The NSIS → Store hand-over did not break this time.** It was run twice with the real 2.3.1 installer from the v2.3.1 release: once with the package registered first, once in the 2026-12-08 order (2.3.1 installed, package registered over it, 2.3.1 uninstalled). In both, 2.3.1's uninstaller cleared the `.qdpx` and `.qdc` defaults it owned, the `QDPX Project` ProgID went with it, and a double-click opened the package — no `[associations]` line, because nothing was dead. What left the default pointing at a deleted ProgID on 2026-12-08 is **still unexplained**; the fix is proven against that state (staged by hand on 2026-12-09, `associations.rs` tests) but was not needed by either journey today. **Loose end:** `Explorer\FileExts\.qdpx\UserChoiceLatest\ProgId` still names `AppX50cfdbqtvvpvy1remrv23xfjc9akepxn`, a package instance removed on 2026-12-08. Windows is not honouring it (the double-click works), and `associations.rs` deliberately leaves UserChoice alone — it is the user's own choice and Windows guards it. |
