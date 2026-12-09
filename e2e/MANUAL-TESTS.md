@@ -111,6 +111,9 @@ since its last change.
     holds a `.user-data-left…` marker once Claude has moved its data out,
     and `%APPDATA%\Claude`, from the installer before the package. The
     surest check is that Claude lists Magnolia's tools after a restart.
+    Then press the button a second time: the copy beside Claude's settings,
+    `claude_desktop_config.json.before-magnolia`, must still hold them as
+    they were before Magnolia was ever in them, not what Magnolia wrote.
 
 ## Geotags
 
@@ -193,6 +196,14 @@ since its last change.
     - Repeat the step above with no `claude_desktop_config.json` yet
       (rename it first). The file must be created where Claude reads it,
       not in `%LOCALAPPDATA%\Packages\Magnolia…`.
+    - The way a real user comes to the Store build: with the NSIS install
+      still there, register the package, then uninstall the NSIS one (it
+      owns `.qdpx`, and leaves the file type pointing at the ProgID it has
+      just deleted). Start Magnolia from the Start menu once, and
+      `magnolia.log` says `[associations] .qdpx opened with QDPX Project,
+      which is gone: cleared`; a double-click on a `.qdpx` then opens it in
+      the package. Before this, the double-click did nothing whatever, with
+      nothing to say why (`src-tauri/src/associations.rs`).
     Remove the package afterwards with
     `Get-AppxPackage *Magnolia* | Remove-AppxPackage`.
 

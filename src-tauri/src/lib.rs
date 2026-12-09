@@ -3,6 +3,8 @@
 
 pub mod mcp;
 mod access;
+#[cfg(target_os = "windows")]
+mod associations;
 mod automation;
 mod commands;
 mod geocode;
@@ -260,6 +262,10 @@ pub fn run() {
             // Before anything that might have something to report: until
             // now log::warn! and friends go nowhere (logging.rs).
             logging::init(&app.package_info().version.to_string());
+            // Double-clicking a project opens it, even where an earlier
+            // Magnolia left the file type pointing at itself.
+            #[cfg(target_os = "windows")]
+            associations::repair_dead_defaults();
             i18n::init_from_preferences(&storage::load_preferences());
             // AI apps on this computer may use Magnolia (Preferences → AI
             // Assistance): listen for them.

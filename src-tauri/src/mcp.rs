@@ -324,9 +324,7 @@ pub async fn mcp_add_to_claude_desktop() -> Result<String, String> {
     if !config.is_object() {
         return Err("badClaudeSettings".into());
     }
-    if path.exists() {
-        let _ = std::fs::copy(&path, path.with_extension("json.before-magnolia"));
-    }
+    keep_the_settings_as_they_were(&path);
     if !config["mcpServers"].is_object() {
         config["mcpServers"] = json!({});
     }
@@ -334,6 +332,20 @@ pub async fn mcp_add_to_claude_desktop() -> Result<String, String> {
     let text = serde_json::to_string_pretty(&config).map_err(|e| e.to_string())?;
     std::fs::write(&path, text).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().into_owned())
+}
+
+/// Keep a copy of an AI app's settings as they were before Magnolia was
+/// ever added, beside them as `…json.before-magnolia`.
+///
+/// Only the first copy: pressing the button again — after a reinstall, or
+/// for the Store build over the NSIS one — would otherwise write over it
+/// the settings Magnolia has already added itself to, and the only copy of
+/// the originals would be gone.
+fn keep_the_settings_as_they_were(path: &std::path::Path) {
+    let before = path.with_extension("json.before-magnolia");
+    if path.exists() && !before.exists() {
+        let _ = std::fs::copy(path, &before);
+    }
 }
 
 /// Whether Claude Desktop is on this computer (its settings folder exists).
@@ -448,6 +460,26 @@ fn forward(session: &str, client: &str, name: &str, input: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_settings_as_they_were_are_kept_only_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("claude_desktop_config.json");
+        let before = dir.path().join("claude_desktop_config.json.before-magnolia");
+        // Nothing there yet: nothing to keep.
+        keep_the_settings_as_they_were(&path);
+        assert!(!before.exists());
+
+        std::fs::write(&path, r#"{"mcpServers":{"theirs":{}}}"#).unwrap();
+        keep_the_settings_as_they_were(&path);
+        assert_eq!(std::fs::read_to_string(&before).unwrap(), r#"{"mcpServers":{"theirs":{}}}"#);
+
+        // Pressing the button again, with Magnolia now in the settings:
+        // the copy is still the settings as they were before it.
+        std::fs::write(&path, r#"{"mcpServers":{"theirs":{},"magnolia":{}}}"#).unwrap();
+        keep_the_settings_as_they_were(&path);
+        assert_eq!(std::fs::read_to_string(&before).unwrap(), r#"{"mcpServers":{"theirs":{}}}"#);
+    }
 
     #[test]
     fn introduces_itself_and_lists_the_tools() {

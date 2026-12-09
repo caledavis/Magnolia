@@ -56,8 +56,16 @@ objc2-web-kit = { version = "0.3", features = ["WKWebView", "objc2-app-kit"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_Storage_Packaging_Appx"] }
-# IT policy (policy.rs): HKLM\SOFTWARE\Policies\Magnolia.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_System_Com",
+  "Win32_Storage_Packaging_Appx",
+  # SHChangeNotify, to tell Explorer a file type's default has changed
+  # (associations.rs).
+  "Win32_UI_Shell",
+] }
+# IT policy (policy.rs): HKLM\SOFTWARE\Policies\Magnolia, and the
+# .qdpx / .qdc associations (associations.rs).
 windows-registry = "0.6"
 
 [target.'cfg(target_os = "linux")'.dependencies]
