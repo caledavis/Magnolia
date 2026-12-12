@@ -122,13 +122,12 @@ Of course, there are some features in Magnolia which the QDPX format does not su
 - Video: .mp4, .mov
 - Surveys: .csv, .xlsx
 
-## No AI, no cloud, no subscription
+## AI, but in an "it's there if you want it" way
+AI in qualitative research is controversial. Some people love it, others hate it, some are ambivalent.
 
-Magnolia does not contain any AI features. There's no AI analysis, and no AI transcription. You are the researcher!
+Magnolia does allow you to use your desktop AI app to suggest codes and codings, but that's it (in other words, it has an MCP server). There's no in-built chat feature and you have to use your own AI subscription. So it's there if you want it, and if you don't, you probably won't notice it.
 
-There's no cloud, so you can save your data where you want: locally, or on a network drive (multiple simultaneous users are not yet supported).
-
-There is nothing in Magnolia which requires a subscription. 
+If your AI app does suggest a code or coding, you have to manually approve it. These additions are then marked to identify that they were added by you and the AI, so you can remember what the AI helped you with. Magnolia also records this to your project's logbook.
 
 ## Troubleshooting
 
