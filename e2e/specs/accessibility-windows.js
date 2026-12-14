@@ -31,6 +31,9 @@ async function spec(t) {
   const labels = ['codebook', 'memos', 'logbook', 'query-results']
   for (const label of labels) localStorage.removeItem('e2e-axe:' + label)
   const script = (label) => `(async () => {
+    // Asked again while a slow run is still going: let that one finish.
+    if (window.__e2eAxeRunning) return
+    window.__e2eAxeRunning = true
     const done = (r) => localStorage.setItem('e2e-axe:${label}', JSON.stringify(r))
     try {
       await new Promise((ok, no) => { const s = document.createElement('script'); s.src = location.origin + '/@fs__E2E_ROOT__/node_modules/axe-core/axe.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s) })
@@ -50,11 +53,19 @@ async function spec(t) {
       done({ ok: true, found })
     } catch (e) { done({ ok: false, error: String(e) }) }
   })()`
-  for (const label of labels) {
+  const ask = async (label) => {
     try { await t.call('automation_eval', { label, script: script(label) }) } catch (e) { t.log(`${label}: ${e}`) }
   }
+  for (const label of labels) await ask(label)
   for (const label of labels) {
-    const raw = await t.until(() => localStorage.getItem('e2e-axe:' + label), 60000, 200)
+    // A window still loading on a slow runner loses the script (the Query
+    // Results one did, now and then, on Linux), so ask again until it
+    // answers.
+    let raw = null
+    for (let attempt = 0; attempt < 4 && !raw; attempt++) {
+      if (attempt) { t.log(`${label}: no answer yet, asking again`); await ask(label) }
+      raw = await t.until(() => localStorage.getItem('e2e-axe:' + label), 15000, 200)
+    }
     const r = raw ? JSON.parse(raw) : null
     if (r?.found) for (const f of r.found) t.log(`  ${label}: ${f}`)
     t.check(`the ${label} window passes axe in every theme`, !!r && r.ok && r.found.length === 0, r ? (r.error || `${r.found.length} findings: ${r.found.join(' | ').slice(0, 1200)}`) : 'no result')
