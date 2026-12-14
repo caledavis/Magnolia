@@ -2201,7 +2201,7 @@
       "addToClaude": "Magnolia toevoegen aan Claude Desktop",
       "added": "Toegevoegd. Sluit Claude Desktop af en open het opnieuw; Magnolia staat dan tussen de connectors.",
       "noClaude": "Claude Desktop is niet geïnstalleerd op deze computer.",
-      "noSettingsYet": "Claude Desktop heeft zijn instellingenbestand nog niet aangemaakt. Kies in Claude Desktop Settings → Developer → Edit Config en klik dan opnieuw op deze knop.",
+      "noSettingsYet": "Claude Desktop heeft zijn instellingenbestand nog niet aangemaakt. Open de instellingen van Claude Desktop en kies Edit config bij de lokale MCP-servers; klik dan opnieuw op deze knop.",
       "badSettings": "Magnolia kon het instellingenbestand van Claude Desktop niet lezen en heeft het daarom ongewijzigd gelaten. Voeg Magnolia handmatig toe (zie Andere apps).",
       "addFailed": "Magnolia kon de instellingen van Claude Desktop niet wijzigen ({{detail}}).",
       "otherApps": "Andere apps",

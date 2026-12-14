@@ -2387,7 +2387,7 @@
       "addToClaude": "Přidat aplikaci Magnolia do Claude Desktop",
       "added": "Přidáno. Ukončete a znovu otevřete Claude Desktop a Magnolia se objeví mezi jeho konektory.",
       "noClaude": "Claude Desktop není na tomto počítači nainstalován.",
-      "noSettingsYet": "Claude Desktop zatím nevytvořil svůj soubor s nastavením. V Claude Desktop zvolte Settings → Developer → Edit Config a pak znovu stiskněte toto tlačítko.",
+      "noSettingsYet": "Claude Desktop zatím nevytvořil svůj soubor s nastavením. Otevřete nastavení Claude Desktop a u místních serverů MCP zvolte Edit config; pak znovu stiskněte toto tlačítko.",
       "badSettings": "Aplikace Magnolia nemohla přečíst soubor nastavení Claude Desktop, a proto ho nechala beze změny. Přidejte aplikaci Magnolia ručně (viz Další aplikace).",
       "addFailed": "Aplikace Magnolia nemohla změnit nastavení Claude Desktop ({{detail}}).",
       "otherApps": "Další aplikace",

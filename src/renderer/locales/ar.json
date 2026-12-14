@@ -2573,7 +2573,7 @@
       "addToClaude": "إضافة Magnolia إلى Claude Desktop",
       "added": "تمت الإضافة. أغلق Claude Desktop ثم افتحه من جديد، وسيظهر Magnolia بين موصّلاته.",
       "noClaude": "Claude Desktop غير مثبّت على هذا الحاسوب.",
-      "noSettingsYet": "لم ينشئ Claude Desktop ملف إعداداته بعد. في Claude Desktop، اختر Settings → Developer → Edit Config، ثم اضغط هذا الزر مرة أخرى.",
+      "noSettingsYet": "لم ينشئ Claude Desktop ملف إعداداته بعد. افتح إعدادات Claude Desktop واختر Edit config لخوادم MCP المحلية، ثم اضغط هذا الزر مرة أخرى.",
       "badSettings": "تعذّر على Magnolia قراءة ملف إعدادات Claude Desktop، فتركه كما هو. أضف Magnolia يدويًا (انظر «تطبيقات أخرى»).",
       "addFailed": "تعذّر على Magnolia تغيير إعدادات Claude Desktop ‏({{detail}}).",
       "otherApps": "تطبيقات أخرى",

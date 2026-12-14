@@ -2387,7 +2387,7 @@
       "addToClaude": "Pridėti Magnolia prie Claude Desktop",
       "added": "Pridėta. Išeikite iš Claude Desktop ir vėl jį atverkite – Magnolia atsiras tarp jo jungčių.",
       "noClaude": "Claude Desktop šiame kompiuteryje neįdiegtas.",
-      "noSettingsYet": "Claude Desktop dar nesukūrė savo nustatymų failo. Claude Desktop pasirinkite Settings → Developer → Edit Config, tada dar kartą paspauskite šį mygtuką.",
+      "noSettingsYet": "Claude Desktop dar nesukūrė savo nustatymų failo. Atverkite Claude Desktop nustatymus ir prie vietinių MCP serverių pasirinkite Edit config, tada dar kartą paspauskite šį mygtuką.",
       "badSettings": "Magnolia nepavyko perskaityti Claude Desktop nuostatų failo, todėl jis paliktas nepakeistas. Pridėkite Magnolia rankiniu būdu (žr. „Kitos programos“).",
       "addFailed": "Magnolia nepavyko pakeisti Claude Desktop nuostatų ({{detail}}).",
       "otherApps": "Kitos programos",

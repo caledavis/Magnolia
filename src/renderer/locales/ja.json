@@ -2108,7 +2108,7 @@
       "addToClaude": "Magnolia を Claude Desktop に追加",
       "added": "追加しました。Claude Desktop を終了してから開き直すと、Magnolia がコネクタの一覧に表示されます。",
       "noClaude": "このコンピュータには Claude Desktop がインストールされていません。",
-      "noSettingsYet": "Claude Desktop がまだ設定ファイルを作成していません。Claude Desktop で Settings → Developer → Edit Config を選び、もう一度このボタンを押してください。",
+      "noSettingsYet": "Claude Desktop がまだ設定ファイルを作成していません。Claude Desktop の設定を開き、ローカル MCP サーバーの Edit config を選んでから、もう一度このボタンを押してください。",
       "badSettings": "Claude Desktop の設定ファイルを読み込めなかったため、Magnolia はファイルを変更していません。Magnolia を手動で追加してください（「ほかのアプリ」を参照）。",
       "addFailed": "Magnolia は Claude Desktop の設定を変更できませんでした（{{detail}}）。",
       "otherApps": "ほかのアプリ",
