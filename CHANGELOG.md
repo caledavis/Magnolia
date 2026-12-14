@@ -7,7 +7,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ## [2.4.1]
 
 ### Changed
-- **Microsoft Store version: Magnolia keeps to Windows' sandbox for packaged apps.** Its settings are kept in the package's own folder, and go when it is uninstalled. "Add Magnolia to Claude Desktop" still adds Magnolia to Claude's settings, but if Claude Desktop hasn't made its settings file yet, Magnolia asks you to have Claude make it (Settings → Developer → Edit Config) rather than making it somewhere Claude wouldn't look.
+- **Microsoft Store version: Magnolia keeps to Windows' sandbox for packaged apps.** On a computer that has not run Magnolia before, its settings are kept in the package's own folder and go when it is uninstalled; where an earlier Magnolia left settings behind, those stay where they are and go on being used. "Add Magnolia to Claude Desktop" still adds Magnolia to Claude's settings, but if Claude Desktop hasn't made its settings file yet, Magnolia asks you to have Claude make it (its settings' Edit config, for local MCP servers) rather than making it somewhere Claude wouldn't look.
 
 ### Fixed
 - **Windows: opening a project no longer hangs Magnolia.** Double-clicking a `.qdpx` while Magnolia sat on the welcome screen left two windows nobody could see and a process that had to be killed. Every Windows build had it, not only the Store's.

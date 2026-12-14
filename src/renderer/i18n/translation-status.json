@@ -1,6 +1,191 @@
 {
   "about": "Written by npm run i18n:sync; see scripts/i18n-sync.mjs. \"english\" is en.json at the last sync; \"pending\" lists, per language, the messages waiting for a translator.",
-  "pending": {},
+  "pending": {
+    "ar": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "ca": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "cs": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "da": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "de": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "el": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "es": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "fi": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "fr": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "he": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "hi": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "it": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "ja": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "lt": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "nb": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "nl": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "pt-BR": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "pt-PT": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "ru": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "sv": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "tr": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "uk": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    },
+    "zh-Hans": {
+      "ai.apps.added": {
+        "was": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors."
+      },
+      "ai.apps.noSettingsYet": {
+        "was": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again."
+      }
+    }
+  },
   "english": {
     "language.name.en": "English",
     "language.name.es": "Español",
@@ -1912,9 +2097,9 @@
     "ai.review.back": "Back to Review",
     "ai.apps.allow": "Let AI apps on this computer use Magnolia",
     "ai.apps.addToClaude": "Add Magnolia to Claude Desktop",
-    "ai.apps.added": "Added. Quit and reopen Claude Desktop, and Magnolia appears among its connectors.",
+    "ai.apps.added": "Added. Quit and reopen Claude Desktop. Magnolia will appear among its connectors.",
     "ai.apps.noClaude": "Claude Desktop isn't installed on this computer.",
-    "ai.apps.noSettingsYet": "Claude Desktop hasn't made its settings file yet. In Claude Desktop, choose Settings → Developer → Edit Config, then press this button again.",
+    "ai.apps.noSettingsYet": "Claude Desktop hasn't made its settings file yet. Open Claude Desktop's settings and choose Edit config for its local MCP servers, then press this button again.",
     "ai.apps.badSettings": "Magnolia couldn't read Claude Desktop's settings file, so it left it as it was. Add Magnolia by hand (see Other apps).",
     "ai.apps.addFailed": "Magnolia couldn't change Claude Desktop's settings ({{detail}}).",
     "ai.apps.otherApps": "Other apps",
