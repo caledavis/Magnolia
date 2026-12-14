@@ -4,7 +4,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
-## [2.4.1]
+## [2.4.2]
 
 ### Changed
 - **Microsoft Store version: Magnolia keeps to Windows' sandbox for packaged apps.** On a computer that has not run Magnolia before, its settings are kept in the package's own folder and go when it is uninstalled; where an earlier Magnolia left settings behind, those stay where they are and go on being used. "Add Magnolia to Claude Desktop" still adds Magnolia to Claude's settings, but if Claude Desktop hasn't made its settings file yet, Magnolia asks you to have Claude make it (its settings' Edit config, for local MCP servers) rather than making it somewhere Claude wouldn't look.
