@@ -35,7 +35,7 @@ export function AiAssistanceSettings<P extends Prefs>({ prefs, save }: { prefs: 
       setStatus({ ok: true, text: t('ai.apps.added') })
     } catch (err) {
       const code = String(err)
-      setStatus({ ok: false, text: code.includes('badClaudeSettings') ? t('ai.apps.badSettings') : code.includes('noClaudeDesktop') ? t('ai.apps.noClaude') : t('ai.apps.addFailed', { detail: code }) })
+      setStatus({ ok: false, text: code.includes('badClaudeSettings') ? t('ai.apps.badSettings') : code.includes('claudeSettingsMissing') ? t('ai.apps.noSettingsYet') : code.includes('noClaudeDesktop') ? t('ai.apps.noClaude') : t('ai.apps.addFailed', { detail: code }) })
     }
   }
   return (

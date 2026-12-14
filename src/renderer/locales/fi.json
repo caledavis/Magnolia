@@ -2201,6 +2201,7 @@
       "addToClaude": "Lisää Magnolia Claude Desktopiin",
       "added": "Lisätty. Sulje Claude Desktop ja avaa se uudelleen, niin Magnolia näkyy kohdassa Connectors.",
       "noClaude": "Claude Desktop ei ole asennettuna tähän tietokoneeseen.",
+      "noSettingsYet": "Claude Desktop ei ole vielä luonut asetustiedostoaan. Valitse Claude Desktopissa Settings → Developer → Edit Config ja paina sitten tätä painiketta uudelleen.",
       "badSettings": "Magnolia ei voinut lukea Claude Desktopin asetustiedostoa, joten se jätti tiedoston ennalleen. Lisää Magnolia käsin (katso Muut sovellukset).",
       "addFailed": "Magnolia ei voinut muuttaa Claude Desktopin asetuksia ({{detail}}).",
       "otherApps": "Muut sovellukset",

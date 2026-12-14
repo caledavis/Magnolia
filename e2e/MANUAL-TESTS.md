@@ -199,10 +199,22 @@ since its last change.
       settings file, the `command` is
       `…\AppData\Local\Microsoft\WindowsApps\magnolia.exe`, not a path in
       `WindowsApps\Magnolia_…` or `target`. Restart Claude Desktop and
-      check that it can list the open project's codes.
+      check that it can list the open project's codes. The package runs
+      with file-system virtualisation on (the Store refused
+      `unvirtualizedResources` on 2026-12-14), so this is the check that
+      changing a file already there reaches Claude's real settings: there
+      must be no `claude_desktop_config.json` under
+      `%LOCALAPPDATA%\Packages\CaleDavis.Magnolia_…\LocalCache`, and
+      Claude's own settings in the file must still be there.
     - Repeat the step above with no `claude_desktop_config.json` yet
-      (rename it first). The file must be created where Claude reads it,
-      not in `%LOCALAPPDATA%\Packages\Magnolia…`.
+      (rename it first). Magnolia must not create one: it says Claude
+      hasn't made its settings file yet and to choose Settings →
+      Developer → Edit Config in Claude Desktop. Do that, press the button
+      again, and it adds itself to the file Claude made.
+    - Magnolia's own settings and `magnolia.log` are now in
+      `%LOCALAPPDATA%\Packages\CaleDavis.Magnolia_…\LocalCache\Roaming\Magnolia`,
+      and the connector Claude starts (through the alias) still finds the
+      running Magnolia: that is the step above passing.
     - The way a real user comes to the Store build: with an NSIS install
       still there, register the package, then uninstall the NSIS one (it
       owns `.qdpx`). Start Magnolia from the Start menu once, then

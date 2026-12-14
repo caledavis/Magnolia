@@ -2108,6 +2108,7 @@
       "addToClaude": "将 Magnolia 添加到 Claude Desktop",
       "added": "已添加。退出并重新打开 Claude Desktop 后，Magnolia 会出现在其连接器中。",
       "noClaude": "这台电脑上没有安装 Claude Desktop。",
+      "noSettingsYet": "Claude Desktop 尚未创建其设置文件。请在 Claude Desktop 中选择 Settings → Developer → Edit Config，然后再次按下此按钮。",
       "badSettings": "Magnolia 无法读取 Claude Desktop 的设置文件，因此未做任何更改。请手动添加 Magnolia（见“其他应用”）。",
       "addFailed": "Magnolia 无法更改 Claude Desktop 的设置（{{detail}}）。",
       "otherApps": "其他应用",

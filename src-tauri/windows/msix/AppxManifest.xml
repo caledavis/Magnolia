@@ -10,12 +10,15 @@
   - The package's folder is named for its version, so the AI connector is
     given the command-line alias magnolia.exe below, which stays put
     (src-tauri/src/mcp.rs, connector_command).
-  - File-system write virtualisation is off (and so the restricted
-    capability unvirtualizedResources): Magnolia writes Claude Desktop's
-    settings file, which a packaged app would otherwise write into its own
-    private copy of AppData where Claude never reads it. It also keeps
-    Magnolia's own settings in the same place as the other installs. The
-    Store asks why at submission; this is the answer.
+  - File-system write virtualisation is on, as Windows has it for any
+    packaged app: the Store refused the restricted capability
+    (unvirtualizedResources) that turns it off. Magnolia's own settings
+    are in the package's private AppData, and go when it is uninstalled.
+    Adding Magnolia to Claude Desktop changes Claude's settings file in
+    place, which Windows lets a packaged app do to a file that's already
+    there; a file the package creates would land in its private AppData,
+    where Claude never reads it, so the package won't create Claude's
+    (src-tauri/src/mcp.rs, mcp_add_to_claude_desktop).
   - The languages (Resources) are Magnolia's translations, one for each
     file in src/renderer/locales, English first. The Store lists them on
     Magnolia's page, and Partner Center offers a Store listing for each.
@@ -25,9 +28,8 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 desktop desktop6 rescap">
+  IgnorableNamespaces="uap uap3 desktop rescap">
 
   <Identity Name="{{NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
 
@@ -35,7 +37,6 @@
     <DisplayName>Magnolia</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>
 
   <Dependencies>
@@ -83,6 +84,5 @@
   <Capabilities>
     <Capability Name="internetClient" />
     <rescap:Capability Name="runFullTrust" />
-    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
 </Package>
