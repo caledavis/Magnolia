@@ -315,6 +315,15 @@ pub async fn mcp_add_to_claude_desktop() -> Result<String, String> {
     if !dir.exists() {
         return Err("noClaudeDesktop".into());
     }
+    // The Store package writes with Windows' file-system virtualisation on
+    // (the Store refused the capability that turns it off). Changing a file
+    // already in another app's AppData folder reaches the real file, but a
+    // file it creates goes to the package's private copy of AppData, where
+    // Claude never looks. So the package changes Claude's settings only
+    // once Claude has made them, and asks the user to have it do so.
+    if crate::policy::installed_from_store() && !path.exists() {
+        return Err("claudeSettingsMissing".into());
+    }
     let mut config: Value = match std::fs::read_to_string(&path) {
         Ok(text) if !text.trim().is_empty() => {
             serde_json::from_str(&text).map_err(|_| "badClaudeSettings".to_string())?
@@ -335,7 +344,9 @@ pub async fn mcp_add_to_claude_desktop() -> Result<String, String> {
 }
 
 /// Keep a copy of an AI app's settings as they were before Magnolia was
-/// ever added, beside them as `…json.before-magnolia`.
+/// ever added, beside them as `…json.before-magnolia`. (The Store
+/// package's copy, being a new file, goes to its private AppData under
+/// `%LOCALAPPDATA%\Packages\<package>\LocalCache`, and goes with it.)
 ///
 /// Only the first copy: pressing the button again — after a reinstall, or
 /// for the Store build over the NSIS one — would otherwise write over it

@@ -2294,6 +2294,7 @@
       "addToClaude": "הוספת Magnolia ל-Claude Desktop",
       "added": "נוסף. יש לצאת מ-Claude Desktop ולפתוח אותו מחדש, ו-Magnolia תופיע בין המחברים שלו.",
       "noClaude": "‏Claude Desktop לא מותקן במחשב הזה.",
+      "noSettingsYet": "Claude Desktop עדיין לא יצר את קובץ ההגדרות שלו. ב-Claude Desktop בחרו Settings → Developer → Edit Config, ואז לחצו על הכפתור הזה שוב.",
       "badSettings": "‏Magnolia לא הצליחה לקרוא את קובץ ההגדרות של Claude Desktop, ולכן השאירה אותו כמו שהוא. יש להוסיף את Magnolia ידנית (פרטים ב\"אפליקציות אחרות\").",
       "addFailed": "‏Magnolia לא הצליחה לשנות את ההגדרות של Claude Desktop ({{detail}}).",
       "otherApps": "אפליקציות אחרות",

@@ -2294,6 +2294,7 @@
       "addToClaude": "Afegeix el Magnolia a Claude Desktop",
       "added": "Afegit. Tanqueu i torneu a obrir Claude Desktop, i el Magnolia apareixerà entre els seus connectors.",
       "noClaude": "Claude Desktop no està instal·lat en aquest ordinador.",
+      "noSettingsYet": "Claude Desktop encara no ha creat el seu fitxer de configuració. A Claude Desktop, trieu Settings → Developer → Edit Config i torneu a prémer aquest botó.",
       "badSettings": "El Magnolia no ha pogut llegir el fitxer de configuració de Claude Desktop, així que l’ha deixat com estava. Afegiu el Magnolia a mà (vegeu Altres aplicacions).",
       "addFailed": "El Magnolia no ha pogut canviar la configuració de Claude Desktop ({{detail}}).",
       "otherApps": "Altres aplicacions",
