@@ -30,7 +30,7 @@ features:
     link: /guide/analysis
     linkText: See every tool
   - title: Information for IT Admins
-    details: Information on installing Magnolia on managed computers from the Microsoft App Store.
+    details: Information on installing Magnolia on managed computers from the Microsoft Store.
     link: /guide/itadmins
     linkText: For IT administrators
 ---
