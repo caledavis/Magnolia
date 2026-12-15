@@ -10,6 +10,7 @@
 
 - [macOS — Apple Silicon](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-mac-arm64.dmg)
 - [macOS — Intel](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-mac-x64.dmg)
+- [Windows — Microsoft Store](https://apps.microsoft.com/store/detail/9N8JRC790QDX) (signed by Microsoft, and updated by the Store)
 - [Windows](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-win-x64.exe) (installs for your user account — no admin rights needed, so it works on managed or work computers)
 - [Windows — MSI](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-win-x64.msi) (for IT teams installing Magnolia on managed computers: see [For IT administrators](https://caledavis.github.io/Magnolia/guide/itadmins))
 - [Linux — AppImage](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-linux-x86_64.AppImage) (see [Troubleshooting](#troubleshooting) if it fails to launch)

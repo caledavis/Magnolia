@@ -1,6 +1,6 @@
 # For IT administrators
 
-This page is for IT teams installing Magnolia on computers their organisation manages. It covers how to install Magnolia silently, how to stop it from updating itself, and what Magnolia connects to over the internet.
+This page is for IT teams installing Magnolia on computers their organisation manages. It covers the Microsoft Store version, how to install Magnolia silently, how to stop it from updating itself, and what Magnolia connects to over the internet.
 
 Magnolia is free and open-source, and needs no licence key, account or server. Projects are saved as files on the computer, or wherever the user chooses to save them, and are never uploaded anywhere.
 
@@ -10,6 +10,7 @@ Every version of Magnolia is published on the [GitHub releases page](https://git
 
 | Platform | File | Installs |
 | --- | --- | --- |
+| Windows | [Microsoft Store](https://apps.microsoft.com/store/detail/9N8JRC790QDX) (Store ID `9N8JRC790QDX`) | For each user who installs it. Signed by Microsoft, and updated by the Store. |
 | Windows | [`Magnolia-win-x64.msi`](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-win-x64.msi) | For every user, into `Program Files`. Needs admin rights. |
 | Windows | [`Magnolia-win-x64.exe`](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-win-x64.exe) | For one user, into their own account. Needs no admin rights. |
 | macOS (Apple Silicon) | [`Magnolia-mac-arm64.dmg`](https://github.com/caledavis/Magnolia/releases/latest/download/Magnolia-mac-arm64.dmg) | Into `Applications`. |
@@ -19,7 +20,15 @@ Every version of Magnolia is published on the [GitHub releases page](https://git
 
 ### Windows
 
-Use the MSI to deploy Magnolia with Intune, Configuration Manager, Group Policy or any other tool that installs MSI packages.
+**From the Microsoft Store.** Magnolia is in the Microsoft Store, signed by Microsoft. In Intune, add it as a `Microsoft Store app (new)` by searching for Magnolia, and assign it like any other Store app. It can also be installed from the command line:
+
+```
+winget install --id 9N8JRC790QDX --source msstore
+```
+
+The Store keeps this version up to date, so Magnolia never checks for updates itself and the `DisableUpdates` setting has no effect on it. Store updates can arrive a few days after a new version is released on GitHub.
+
+**With the MSI.** Use the MSI to deploy Magnolia with Intune, Configuration Manager, Group Policy or any other tool that installs MSI packages.
 
 **To install Magnolia silently, with updates turned off:**
 
@@ -40,7 +49,7 @@ msiexec /x Magnolia-win-x64.msi /qn
 Uninstalling leaves the update setting in place, so a later reinstall keeps updates turned off.
 
 ::: info
-Magnolia's Windows installers are not yet code-signed. If your organisation uses App Control for Business (WDAC) or AppLocker, you will need to allow Magnolia by its file hash or path.
+Magnolia's Windows installers on GitHub (the MSI and the `.exe`) are not code-signed; only the Microsoft Store version is. If your organisation uses App Control for Business (WDAC) or AppLocker, either deploy the Store version or allow Magnolia by its file hash or path.
 :::
 
 ::: tip
@@ -57,7 +66,7 @@ Install the `.deb` or `.rpm` with your usual package tools, for example `apt ins
 
 ## Turning off updates
 
-Magnolia checks GitHub for a new version shortly after it opens, and offers to install it. On a managed computer you will usually want to roll out new versions yourself instead. When updates are turned off, Magnolia:
+Magnolia checks GitHub for a new version shortly after it opens, and offers to install it. (The Microsoft Store version doesn't: the Store updates it.) On a managed computer you will usually want to roll out new versions yourself instead. When updates are turned off, Magnolia:
 
 - never checks for updates, and never contacts GitHub;
 - has no `Check for Updates` menu item; and,
@@ -132,7 +141,7 @@ Magnolia works offline. It only connects to the internet for the following:
 
 | Address | What for | When |
 | --- | --- | --- |
-| `github.com` and `*.githubusercontent.com` | Checking for and downloading updates | Shortly after Magnolia opens, and when the user clicks `Check for Updates`. Never when updates are turned off. |
+| `github.com` and `*.githubusercontent.com` | Checking for and downloading updates | Shortly after Magnolia opens, and when the user clicks `Check for Updates`. Never when updates are turned off, or in the Microsoft Store version. |
 | `nominatim.openstreetmap.org` | Finding a place's location | When the user searches for a place in [Edit Location](/guide/locations). |
 | `tiles.openfreemap.org` and `fonts.openmaptiles.org` | Map images and labels | When the user opens a map: `Edit Location`, or the `Map` view in an analysis tool. |
 
@@ -150,7 +159,7 @@ Each user's preferences, list of recent projects and log file are kept in:
 
 | Platform | Folder |
 | --- | --- |
-| Windows | `%APPDATA%\Magnolia` |
+| Windows | `%APPDATA%\Magnolia`. The Microsoft Store version uses its own copy, under `%LOCALAPPDATA%\Packages\CaleDavis.Magnolia_awbz07sxc3g4p\LocalCache\Roaming\Magnolia`, unless the user already had `%APPDATA%\Magnolia` from another install. |
 | macOS | `~/Library/Application Support/Magnolia` |
 | Linux | `~/.config/Magnolia` |
 
