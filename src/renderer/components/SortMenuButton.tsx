@@ -59,6 +59,7 @@ export function SortMenuButton<S extends PaneSort>({ title, ...choice }: SortCho
       <button
         ref={buttonRef}
         className="panel-header-sort"
+        data-sorted={choice.sort === 'manual' ? undefined : ''}
         onClick={() => setOpen(!open)}
         title={title}
         aria-label={title}
