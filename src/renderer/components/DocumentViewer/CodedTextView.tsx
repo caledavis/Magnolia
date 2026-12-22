@@ -280,6 +280,11 @@ function CodedTextViewImpl({
   // re-rendered in between (key repeat).
   const caretRef = useRef<Caret | null>(null)
   const setCaret = useCallback((c: Caret | null) => { caretRef.current = c; setCaretState(c) }, [])
+  // The caret last brought into view (see the effect that draws it).
+  const revealedCaret = useRef<Caret | null>(null)
+  // The mouse puts the caret where the reader is already looking, so it
+  // never moves the view.
+  const setCaretByMouse = useCallback((c: Caret) => { revealedCaret.current = c; setCaret(c) }, [setCaret])
   const [caretBox, setCaretBox] = useState<{ left: number; top: number; height: number } | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const hintId = useId()
@@ -485,7 +490,7 @@ function CodedTextViewImpl({
       // A click puts the keyboard's caret there.
       if (!editable && sel && sel.rangeCount > 0) {
         const cp = resolveCpInContainer(containerRef.current, sel.anchorNode!, sel.anchorOffset)
-        if (cp !== null) setCaret({ anchor: cp, focus: cp })
+        if (cp !== null) setCaretByMouse({ anchor: cp, focus: cp })
       }
       return
     }
@@ -497,13 +502,13 @@ function CodedTextViewImpl({
     const endCp = resolveCpInContainer(container, range.endContainer, range.endOffset)
     if (startCp === null || endCp === null) return
     // The keyboard carries on from a mouse selection.
-    if (!editable) setCaret({ anchor: startCp, focus: endCp })
+    if (!editable) setCaretByMouse({ anchor: startCp, focus: endCp })
 
     if (startCp < endCp) {
       const selectedText = [...text].slice(startCp, endCp).join('')
       onTextSelected(startCp, endCp, selectedText)
     }
-  }, [text, onTextSelected, editable, onSelectionCleared, setCaret])
+  }, [text, onTextSelected, editable, onSelectionCleared, setCaretByMouse])
 
   // ── The keyboard's caret (read-only text) ──
   const textCps = useMemo(() => [...text], [text])
@@ -547,12 +552,11 @@ function CodedTextViewImpl({
   }, [caret, editable])
 
   // Draw a collapsed caret where it is, while the text has the focus, and
-  // keep it in view when it moves. Only when it moves: the text getting the
+  // keep it in view when a key moves it. Only then: the text getting the
   // focus back leaves the view be. After Find or a result moved the view,
   // the caret is still where it was last put, often far off; a click to
   // focus the text again scrolled back there, so the click landed on
   // another page (#41).
-  const revealedCaret = useRef<Caret | null>(null)
   useLayoutEffect(() => {
     const el = containerRef.current
     if (editable || !caret || !el || !textFocused) { setCaretBox(null); return }

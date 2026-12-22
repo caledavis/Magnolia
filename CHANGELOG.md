@@ -13,6 +13,9 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ### Changed
 - **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
 
+### Fixed
+- **Clicking in a PDF no longer moves the view.** After coding a selection with a new code, clicking between two lines of a PDF jumped to the top of the page, and clicking beside the page went back to the selection. A click now leaves the view where it is, and one between two lines puts the caret in the nearest text.
+
 ## [2.4.2]
 
 ### Changed

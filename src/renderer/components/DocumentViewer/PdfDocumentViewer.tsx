@@ -102,6 +102,27 @@ function resolveCp(node: Node, offset: number): number | null {
   return null
 }
 
+/** The codepoint nearest to a point on `page`, for a click that missed the
+ *  text itself: between two lines, or beside one. There the browser's own
+ *  answer is the start of the page's text, however far off that is. */
+function nearestCp(page: HTMLElement, x: number, y: number): number | null {
+  let best: { span: HTMLElement; rect: DOMRect; distance: number } | null = null
+  for (const span of page.querySelectorAll<HTMLElement>('[data-cpoffset]')) {
+    const rect = span.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) continue
+    const dx = Math.max(rect.left - x, 0, x - rect.right)
+    const dy = Math.max(rect.top - y, 0, y - rect.bottom)
+    const distance = Math.hypot(dx, dy)
+    if (!best || distance < best.distance) best = { span, rect, distance }
+  }
+  if (!best) return null
+  const { span, rect } = best
+  const length = [...(span.textContent || '')].length
+  const along = Math.min(1, Math.max(0, (x - rect.left) / rect.width))
+  const fromStart = getComputedStyle(span).direction === 'rtl' ? 1 - along : along
+  return parseInt(span.dataset.cpoffset!, 10) + Math.round(fromStart * length)
+}
+
 interface Props {
   source: TextSource
   content: string
@@ -176,6 +197,11 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
   const [pdfCaret, setPdfCaretState] = useState<Caret | null>(null)
   const pdfCaretRef = useRef<Caret | null>(null)
   const setPdfCaret = useCallback((c: Caret | null) => { pdfCaretRef.current = c; setPdfCaretState(c) }, [])
+  // The caret last brought into view (see the effect that draws it).
+  const revealedCaret = useRef<Caret | null>(null)
+  // The mouse puts the caret where the reader is already looking, so it
+  // never moves the view.
+  const setCaretByMouse = useCallback((c: Caret) => { revealedCaret.current = c; setPdfCaret(c) }, [setPdfCaret])
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; context: CodingRightClickContext } | null>(null)
   const [menuHighlight, setMenuHighlight] = useState<{ startCp: number; endCp: number } | null>(null)
   const [hoveredRange, setHoveredRange] = useState<{ startCp: number; endCp: number } | null>(null)
@@ -453,7 +479,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     [source.selections, source.guid, addCodingToSelection, t, addSelection]
   )
 
-  const handleMouseUp = useCallback(() => {
+  const handleMouseUp = useCallback((e: React.MouseEvent) => {
     const sel = window.getSelection()
     if (!sel || sel.rangeCount === 0) return
     const range = sel.getRangeAt(0)
@@ -461,10 +487,15 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     // the keyboard carries on from where you clicked (not from a selection
     // pages back).
     if (sel.isCollapsed) {
-      const cp = resolveCp(range.startContainer, range.startOffset)
+      const page = findPageEl(e.target)
+      const hit = range.startContainer.parentElement?.closest('[data-cpoffset]')?.getBoundingClientRect()
+      const onText = !!hit && e.clientX >= hit.left && e.clientX <= hit.right && e.clientY >= hit.top && e.clientY <= hit.bottom
+      const cp = onText || !page
+        ? resolveCp(range.startContainer, range.startOffset)
+        : nearestCp(page, e.clientX, e.clientY)
       if (cp === null) return
       const { start } = toText(cp, cp)
-      setPdfCaret({ anchor: start, focus: start })
+      setCaretByMouse({ anchor: start, focus: start })
       return
     }
 
@@ -477,8 +508,8 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     setPendingSelection({ startCp: lo, endCp: hi, selectedText: textOf(lo, hi) })
     // The keyboard carries on from a mouse selection.
     const { start, end } = toText(lo, hi)
-    setPdfCaret({ anchor: start, focus: end })
-  }, [textOf, toText, setPdfCaret])
+    setCaretByMouse({ anchor: start, focus: end })
+  }, [textOf, toText, setCaretByMouse, findPageEl])
 
   // ── The keyboard's caret (as in a text document: utils/text-caret.ts) ──
   // It moves through the PDF's text; its selection is drawn on the page
@@ -540,11 +571,10 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
   }, [selectionMode, pendingBoxSelection, docCps, docLineStarts, textMap, t, setPdfCaret])
 
   // Draw the caret's selection on the page, or the caret itself, and keep
-  // it in view when it moves. Only when it moves: the text getting the
+  // it in view when a key moves it. Only then: the text getting the
   // focus back leaves the view be. After Find or a result moved the view,
   // the caret is still where it was last put, often pages away, and a
   // click to focus the text again scrolled back there (GitHub #41).
-  const revealedCaret = useRef<typeof pdfCaret>(null)
   useLayoutEffect(() => {
     const sc = scrollContainerRef.current
     if (!sc || !pdfCaret || !caretFocused) { setCaretBox(null); return }
@@ -950,7 +980,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
             setBoxDrag(null)
             return
           }
-          if (selectionMode === 'text') handleMouseUp()
+          if (selectionMode === 'text') handleMouseUp(e)
         }}
         onMouseDown={(e) => {
           if (selectionMode === 'box' && e.button === 0) {
