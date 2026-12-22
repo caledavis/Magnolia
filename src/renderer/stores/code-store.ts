@@ -6,6 +6,7 @@ import { useDocumentStore } from './document-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteBulkReset } from './empty-save-guard'
 import { flattenCodes } from '../utils/code-tree'
+import { childCodeColour } from '../utils/code-colours'
 
 interface CodeState {
   codes: Code[]
@@ -15,6 +16,9 @@ interface CodeState {
   removeCode: (guid: string) => void
   renameCode: (guid: string, name: string) => void
   recolorCode: (guid: string, color: string) => void
+  /** Give every code under this one a lighter shade of its colour, lighter
+   *  again at each level down. */
+  recolorChildCodes: (guid: string) => void
   moveCode: (guid: string, newParentGuid: string | null) => void
   /** Insert code before or after a sibling (same parent level) */
   moveCodeNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
@@ -132,6 +136,17 @@ export const useCodeStore = create<CodeState>((set, get) => ({
   recolorCode: (guid, color) => {
     set((state) => ({
       codes: updateInTree(state.codes, guid, (c) => ({ ...c, color }))
+    }))
+    useProjectStore.getState().markDirty()
+  },
+
+  recolorChildCodes: (guid) => {
+    const parent = get().findCode(guid)
+    if (!parent || parent.children.length === 0) return
+    const shade = (list: Code[], depth: number): Code[] =>
+      list.map((c) => ({ ...c, color: childCodeColour(parent.color, depth), children: shade(c.children, depth + 1) }))
+    set((state) => ({
+      codes: updateInTree(state.codes, guid, (c) => ({ ...c, children: shade(c.children, 1) }))
     }))
     useProjectStore.getState().markDirty()
   },

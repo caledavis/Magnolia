@@ -4,6 +4,15 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- **Sort the Codes pane.** A new button at the top of the Codes pane lists codes alphabetically, reverse alphabetically or by code frequency (the number beside each code, highest first). Subcodes stay under their parent, sorted among themselves. **Manual Order** goes back to the order you've dragged them into, which sorting never changes.
+- **Sort the Documents pane.** The same button at the top of the Documents pane lists documents and folders alphabetically or reverse alphabetically, with folders above documents as before. A notebook's notes aren't affected: they stay newest first.
+- **Sort one code's subcodes, or one folder.** Right-click a code that has subcodes, or a folder, and point at **Sort** for the same orders, applied only to what's directly inside it. Choosing an order with the button at the top of the pane applies it to everything again.
+- **Recolour child codes.** Right-click a code that has subcodes and choose **Recolour Child Codes** to give them all a lighter shade of its colour, lighter again at each level down.
+
+### Changed
+- **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
+
 ## [2.4.2]
 
 ### Changed

@@ -19,6 +19,10 @@ import { isNotebook, noteData, sortNotes } from '../../utils/notes'
 import { makeNotebookTabId } from '../../utils/tab-ids'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../i18n'
+import { sortForPane } from '../../utils/document-sort'
+import { NAME_SORTS, sortUnder, usePaneSort } from '../../utils/pane-sort'
+import { SortMenuButton, SortMenuItems } from '../SortMenuButton'
+import { Submenu } from '../Submenu'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -284,6 +288,7 @@ function FolderItem({
         }}
         onContextMenu={(e) => onContextMenuFolder(e, folder.guid)}
         data-notebook-guid={notebook ? folder.guid : undefined}
+        data-folder-guid={folder.guid}
         role="treeitem"
         aria-level={depth + 1}
         aria-expanded={effectiveExpanded}
@@ -2262,8 +2267,17 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
   // FolderItem/DocItem/SurveyItem need no filtering logic of their own —
   // their existing guid-based `.filter()` calls just naturally see fewer
   // items when a search is active.
-  const visibleSources = matchingSourceGuids ? sources.filter((s) => matchingSourceGuids.has(s.guid)) : sources
-  const visibleFolders = visibleFolderGuids ? folders.filter((f) => visibleFolderGuids.has(f.guid)) : folders
+  // They're in the pane's chosen order too, so each level is as well (but
+  // a notebook's notes are always newest first).
+  const { sort, setSort, childSorts, setChildSort } = usePaneSort('magnolia-documents-sort', NAME_SORTS)
+  const visibleSources = useMemo(
+    () => sortForPane(matchingSourceGuids ? sources.filter((s) => matchingSourceGuids.has(s.guid)) : sources, (s) => sourceFolder[s.guid] ?? null, sort, childSorts),
+    [sources, matchingSourceGuids, sourceFolder, sort, childSorts]
+  )
+  const visibleFolders = useMemo(
+    () => sortForPane(visibleFolderGuids ? folders.filter((f) => visibleFolderGuids.has(f.guid)) : folders, (f) => f.parentGuid, sort, childSorts),
+    [folders, visibleFolderGuids, sort, childSorts]
+  )
 
   // Build a flat ordered list of all visible source guids (for shift-click range selection)
   const lastClickedRef = useRef<string | null>(null)
@@ -2615,12 +2629,16 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
   const handleReorderDoc = useCallback((draggedGuids: string[], siblingGuid: string, position: 'before' | 'after') => {
     // Move each dragged doc near the sibling, preserving their relative order
     const ordered = position === 'before' ? draggedGuids : [...draggedGuids].reverse()
+    const folderOf = (guid: string) => useDocumentStore.getState().sourceFolder[guid] ?? null
     for (const guid of ordered) {
-      if (guid !== siblingGuid) {
-        moveSourceNear(guid, siblingGuid, position)
-      }
+      if (guid === siblingGuid) continue
+      // While sorted, dropping beside a document can still move one to that
+      // folder, but reordering documents already there would change the
+      // project's own order without anything showing it.
+      if (sortUnder(folderOf(siblingGuid), sort, childSorts) !== 'manual' && folderOf(guid) === folderOf(siblingGuid)) continue
+      moveSourceNear(guid, siblingGuid, position)
     }
-  }, [moveSourceNear])
+  }, [moveSourceNear, sort, childSorts])
 
   const handleContextMenuDoc = useCallback(
     (e: React.MouseEvent, guid: string) => {
@@ -2762,6 +2780,9 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
           >
             <Icon icon={docSearchOpen ? faXmark : faMagnifyingGlass} />
           </button>
+        )}
+        {(sources.length > 0 || folders.length > 0) && (
+          <SortMenuButton sorts={NAME_SORTS} sort={sort} onChange={setSort} title={t('documents.sort')} />
         )}
         <button
           className="panel-header-add"
@@ -3498,6 +3519,18 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
                 {t('documents.newNotebook')}
               </div>
             </>
+          )}
+          {!menuNotebook && (folders.some((f) => f.parentGuid === contextMenu.folderGuid) || sources.some((s) => sourceFolder[s.guid] === contextMenu.folderGuid)) && (
+            <Submenu label={t('paneSort.sortChildren')}>
+              <SortMenuItems
+                sorts={NAME_SORTS}
+                sort={sortUnder(contextMenu.folderGuid, sort, childSorts)}
+                onChange={(s) => {
+                  closeContextMenu()
+                  setChildSort(contextMenu.folderGuid!, s)
+                }}
+              />
+            </Submenu>
           )}
           {menuFolder?.parentGuid && (
             <div

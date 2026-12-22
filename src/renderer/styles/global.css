@@ -145,7 +145,8 @@
   color: #000000;
 }
 :root[data-theme="high-contrast"] .context-menu-item:hover,
-:root[data-theme="high-contrast"] .context-menu-item:focus {
+:root[data-theme="high-contrast"] .context-menu-item:focus,
+:root[data-theme="high-contrast"] .context-menu-item[data-submenu-open] {
   color: #000000;
 }
 
@@ -831,6 +832,7 @@ textarea:focus {
 .panel-header-close,
 .panel-header-popout,
 .panel-header-add,
+.panel-header-sort,
 .panel-header-search {
   background: none;
   border: none;
@@ -845,6 +847,7 @@ textarea:focus {
 .panel-header-close:hover,
 .panel-header-popout:hover,
 .panel-header-add:hover,
+.panel-header-sort:hover,
 .panel-header-search:hover {
   color: var(--text-primary);
   background: none;
@@ -1410,6 +1413,11 @@ div:hover > .folder-row-add,
    * danger stays danger); the variable indirection from the base
    * rule above is still in place so per-state overrides can be added
    * later without touching call sites. */
+  background: var(--selection-bg);
+}
+
+/* The item whose submenu is open stays marked while the pointer is in it. */
+.context-menu-item[data-submenu-open] {
   background: var(--selection-bg);
 }
 

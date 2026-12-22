@@ -54,6 +54,18 @@ export function nextCodeColour(presets: readonly string[], lastColour: string | 
   return presets[(idx + 1) % presets.length]
 }
 
+/** The colour for a code `depth` levels below one coloured `colour`: a
+ *  lighter shade of it, each level 30% of the way from the last to white.
+ *  It stops getting lighter at the third level, so a deeply nested code
+ *  still shows on a white page. */
+export function childCodeColour(colour: string | undefined, depth = 1): string {
+  const hex = colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : '#888888'
+  const share = Math.pow(0.7, Math.min(depth, 3))
+  const channel = (at: number): string =>
+    Math.round(255 - (255 - parseInt(hex.slice(at, at + 2), 16)) * share).toString(16).padStart(2, '0')
+  return `#${channel(1)}${channel(3)}${channel(5)}`
+}
+
 /** How much of its colour a Visual-view box takes: a light tint at the
  *  smallest count, the full colour at the largest. */
 function visualStrength(ratio: number): number {

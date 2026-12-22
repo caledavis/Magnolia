@@ -49,7 +49,7 @@ export type MemoUpdate = Memo & { _isNew?: boolean }
 /** The Codebook window → the main window. */
 export interface CodebookMessages {
   'rename-code': [guid: string, name: string]
-  'recolor-code': [guid: string, color: string]
+  'recolor-child-codes': [guid: string]
   /** A "New Code" under this one, which the Codebook then opens for renaming. */
   'add-child-code': [parentGuid: string]
   'move-code-to-top': [guid: string]
@@ -62,7 +62,7 @@ export interface CodebookMessages {
 }
 
 /** The Codebook's right-click actions on a code: each carries just its guid. */
-export type CodeMenuAction = 'show-in-all-documents' | 'show-in-active-document' | 'add-child-code' | 'move-code-to-top' | 'delete-code'
+export type CodeMenuAction = 'show-in-all-documents' | 'show-in-active-document' | 'recolor-child-codes' | 'add-child-code' | 'move-code-to-top' | 'delete-code'
 
 /** The logbook window → the main window. */
 export interface LogbookMessages {

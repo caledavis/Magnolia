@@ -102,6 +102,7 @@ import {
   WholeWord,
   Sparkles,
   ArrowUp,
+  ArrowDownUp,
   Square,
   createLucideIcon
 } from 'lucide-react'
@@ -260,6 +261,8 @@ export const faCheck = Check
 /** AI Assistance. */
 export const faSparkles = Sparkles
 export const faArrowUp = ArrowUp
+/** The Codes and Documents panes' sort menus. */
+export const faArrowDownUp = ArrowDownUp
 export const faStop = Square
 export const faUser = User
 export const faUsers = Users

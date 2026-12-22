@@ -13,6 +13,9 @@
  *    already closes);
  *  - an item the mouse is over is the focused one, so mouse and keyboard
  *    never disagree about which is current.
+ * A submenu (components/Submenu.tsx, `data-submenu`) is a menu too, but takes
+ * the focus only when it's opened from the keyboard, and answers Escape
+ * itself, closing alone.
  * Shift+F10 (or the context-menu key) opens the menu of what has focus, as
  * a right-click on it would.
  *
@@ -53,6 +56,7 @@ function enhance(menu: HTMLElement): void {
   if (openers.has(menu)) return
   const active = document.activeElement as HTMLElement | null
   openers.set(menu, active && !menu.contains(active) ? active : null)
+  if (menu.hasAttribute('data-submenu')) return
   // Once it's laid out (it may be positioned after its first render).
   requestAnimationFrame(() => {
     if (!menu.isConnected || menu.contains(document.activeElement)) return
@@ -199,6 +203,7 @@ function onKeyDown(e: KeyboardEvent): void {
       return
     case 'Escape':
     case 'Tab':
+      if (e.key === 'Escape' && menu.hasAttribute('data-submenu')) return
       e.preventDefault()
       e.stopPropagation()
       close(menu)

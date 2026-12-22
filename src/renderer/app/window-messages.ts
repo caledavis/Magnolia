@@ -76,7 +76,7 @@ export function useCodebookMessages(): void {
       if (!fromOpenProject(from)) return
       const { action, args } = message as typeof message & { projectPath?: string }
       const cs = useCodeStore.getState()
-      const lockedMutation = ['rename-code', 'recolor-code', 'add-child-code', 'move-code-to-top', 'delete-code'].includes(action)
+      const lockedMutation = ['rename-code', 'recolor-child-codes', 'add-child-code', 'move-code-to-top', 'delete-code'].includes(action)
       if (lockedMutation && checkoutLockedByNow()) {
         useProjectStore.getState().promptCheckoutConflict()
         return
@@ -88,9 +88,9 @@ export function useCodebookMessages(): void {
           sendCodebookData()
           break
         }
-        case 'recolor-code': {
-          const [guid, color] = args
-          cs.recolorCode(guid, color)
+        case 'recolor-child-codes': {
+          const [guid] = args
+          cs.recolorChildCodes(guid)
           sendCodebookData()
           break
         }

@@ -394,13 +394,10 @@ export function CodebookWindow() {
   const codeTree = useTreeKeyboard(t('panes.codes'))
   const [codes, setCodes] = useState<Code[]>([])
   const [codeCounts, setCodeCounts] = useState<Record<string, number>>({})
-  // The right-click menu, the code being renamed in place and the code
-  // whose colour is being chosen: the same menu as the Codes pane's.
+  // The right-click menu, the code being renamed in place: the same menu as the Codes pane's.
   const [contextMenu, setContextMenu] = useState<{ guid: string; x: number; y: number } | null>(null)
   const [renamingGuid, setRenamingGuid] = useState<string | null>(null)
-  const [colourGuid, setColourGuid] = useState<string | null>(null)
   const menuPos = useClampedMenuPosition(contextMenu)
-  const colourPresets = useCodeColourPresets()
   const [editingCodeGuid, setEditingCodeGuid] = useState<string | null>(null)
   const [selectedCodeGuid, setSelectedCodeGuid] = useState<string | null>(null)
 
@@ -548,8 +545,10 @@ export function CodebookWindow() {
             <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onClick={() => setContextMenu(null)} onContextMenu={(e) => { e.preventDefault(); setContextMenu(null) }} />
             <div ref={menuPos.ref} className="context-menu" style={{ left: menuPos.x, top: menuPos.y, zIndex: 100 }} onClick={(e) => e.stopPropagation()}>
               <div className="context-menu-item" onClick={() => { setContextMenu(null); setRenamingGuid(guid) }}>{t('common.rename')}</div>
-              <div className="context-menu-item" onClick={() => { setContextMenu(null); setColourGuid(guid) }}>{t('codes.changeColor')}</div>
               <div className="context-menu-item" onClick={() => { setContextMenu(null); setEditingCodeGuid(guid) }}>{t('codes.editCode')}</div>
+              {!!findCode(guid)?.children.length && (
+                <div className="context-menu-item" onClick={() => send('recolor-child-codes')}>{t('codes.recolorChildren')}</div>
+              )}
               <div className="context-menu-separator" />
               <div className="context-menu-item" onClick={() => send('show-in-all-documents')}>{t('codes.showInAll')}</div>
               <div className="context-menu-item" onClick={() => send('show-in-active-document')}>{t('codes.showInActive')}</div>
@@ -560,40 +559,6 @@ export function CodebookWindow() {
               <div className="context-menu-item" style={{ color: 'var(--menu-fg-danger)' }} onClick={() => send('delete-code')}>{t('common.delete')}</div>
             </div>
           </>
-        )
-      })()}
-
-      {colourGuid && (() => {
-        const code = findCode(colourGuid)
-        if (!code) return null
-        const recolor = (color: string) => sendCodebookUpdate('recolor-code', colourGuid, color)
-        return (
-          <div className="modal-overlay" onClick={() => setColourGuid(null)} style={{ position: 'fixed' }}>
-            <div className="modal" onClick={(e) => e.stopPropagation()} style={{ minWidth: 250 }}>
-              <h2>{t('codes.chooseColorHeading')}</h2>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-                {colourPresets.map((c) => (
-                  <div
-                    key={c}
-                    {...keyActivate({ label: `${t('codes.changeColor')} ${c}` })}
-                    onClick={() => { recolor(c); setColourGuid(null) }}
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: '50%',
-                      background: c,
-                      cursor: 'pointer',
-                      border: c === code.color ? '2px solid white' : '2px solid transparent'
-                    }}
-                  />
-                ))}
-              </div>
-              <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
-                <label style={{ fontSize: 12 }}>{t('codes.custom')}</label>
-                <input type="color" defaultValue={code.color || '#888888'} onChange={(e) => recolor(e.target.value)} />
-              </div>
-            </div>
-          </div>
         )
       })()}
 

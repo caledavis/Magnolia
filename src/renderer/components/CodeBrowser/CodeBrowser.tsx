@@ -15,6 +15,10 @@ import { codeColourPresetsFor, useCodeColourPresets } from '../../utils/code-col
 import { CODES_DRAG_TYPE, codeGuidsFromJson } from '../../utils/code-drag'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
+import { parentGuidOf, sortCodeTree } from '../../utils/code-tree'
+import { PANE_SORTS, sortUnder, usePaneSort, type PaneSort } from '../../utils/pane-sort'
+import { SortMenuButton, SortMenuItems } from '../SortMenuButton'
+import { Submenu } from '../Submenu'
 
 interface Props {
   onNewCode: () => void
@@ -90,8 +94,8 @@ function CodeTreeItem({
   onToggleSelect,
   onRename,
   onDelete,
-  onRecolor,
   onAddChild,
+  childSort,
   onMoveCode,
   onMoveCodeNear,
   onMergeInto,
@@ -110,8 +114,9 @@ function CodeTreeItem({
   onToggleSelect: (guid: string, e: React.MouseEvent) => void
   onRename: (guid: string, name: string) => void
   onDelete: (guid: string) => void
-  onRecolor: (guid: string, color: string) => void
   onAddChild: (parentGuid: string) => void
+  /** The order of a code's subcodes, and how to give them their own. */
+  childSort: { of: (guid: string) => PaneSort; set: (guid: string, sort: PaneSort) => void }
   onMoveCode: (guid: string, newParentGuid: string | null) => void
   onMoveCodeNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
   onMergeInto: (sourceGuid: string, targetGuid: string) => void
@@ -137,13 +142,11 @@ function CodeTreeItem({
   const lockedBy = useCheckoutLockedBy()
   const promptCheckoutLocked = () => useProjectStore.getState().promptCheckoutConflict()
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null)
-  const colourPresets = useCodeColourPresets()
   const menuPos = useClampedMenuPosition(contextMenu)
   const isEditingFromParent = editingGuid === code.guid
   const [editingLocal, setEditingLocal] = useState(false)
   const editing = editingLocal || isEditingFromParent
   const [editName, setEditName] = useState(code.name)
-  const [showColorPicker, setShowColorPicker] = useState(false)
   const [expanded, setExpanded] = useState(true)
   const searchActive = searchQuery.length > 0
   const isSearchMatch = !searchActive || isEditingFromParent || code.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -496,8 +499,8 @@ function CodeTreeItem({
             onToggleSelect={onToggleSelect}
             onRename={onRename}
             onDelete={onDelete}
-            onRecolor={onRecolor}
             onAddChild={onAddChild}
+            childSort={childSort}
             onMoveCode={onMoveCode}
             onMoveCodeNear={onMoveCodeNear}
             onMergeInto={onMergeInto}
@@ -537,22 +540,37 @@ function CodeTreeItem({
             onClick={() => {
               setContextMenu(null)
               if (lockedBy) { promptCheckoutLocked(); return }
-              setShowColorPicker(true)
-            }}
-          >
-            {t('codes.changeColor')}
-          </div>
-          <div
-            className="context-menu-item"
-            title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
-            onClick={() => {
-              setContextMenu(null)
-              if (lockedBy) { promptCheckoutLocked(); return }
               onEditMemo(code.guid)
             }}
           >
             {t('codes.editCode')}
           </div>
+          {/* From the store: a filter may be hiding this code's children. */}
+          {!!useCodeStore.getState().findCode(code.guid)?.children.length && (
+            <div
+              className="context-menu-item"
+              title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+              onClick={() => {
+                setContextMenu(null)
+                if (lockedBy) { promptCheckoutLocked(); return }
+                useCodeStore.getState().recolorChildCodes(code.guid)
+              }}
+            >
+              {t('codes.recolorChildren')}
+            </div>
+          )}
+          {!!useCodeStore.getState().findCode(code.guid)?.children.length && (
+            <Submenu label={t('paneSort.sortChildren')}>
+              <SortMenuItems
+                sorts={PANE_SORTS}
+                sort={childSort.of(code.guid)}
+                onChange={(s) => {
+                  setContextMenu(null)
+                  childSort.set(code.guid, s)
+                }}
+              />
+            </Submenu>
+          )}
           <div className="context-menu-separator" />
           <div
             className="context-menu-item"
@@ -610,49 +628,6 @@ function CodeTreeItem({
           </div>
         </div>,
         document.body
-      )}
-
-      {showColorPicker && (
-        <div
-          className="modal-overlay"
-          onClick={() => setShowColorPicker(false)}
-        >
-          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ minWidth: 250 }}>
-            <h2>{t('codes.chooseColorHeading')}</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-              {colourPresets.map((c) => (
-                <div {...keyActivate({ label: `${t('codes.changeColor')} ${c}` })}
-                  key={c}
-                  onClick={() => {
-                    onRecolor(code.guid, c)
-                    setShowColorPicker(false)
-                  }}
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: '50%',
-                    background: c,
-                    cursor: 'pointer',
-                    border: c === code.color ? '2px solid white' : '2px solid transparent'
-                  }}
-                />
-              ))}
-            </div>
-            <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
-              <label style={{ fontSize: 12 }}>{t('codes.custom')}</label>
-              <input
-                type="color"
-                value={code.color || '#888888'}
-                onInput={(e) => {
-                  onRecolor(code.guid, (e.target as HTMLInputElement).value)
-                }}
-                onChange={(e) => {
-                  onRecolor(code.guid, e.target.value)
-                }}
-              />
-            </div>
-          </div>
-        </div>
       )}
     </div>
   )
@@ -856,6 +831,11 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
     setSearchQuery('')
   }, [])
   const lastClickedRef = useRef<string | null>(null)
+  const { sort, setSort, childSorts, setChildSort } = usePaneSort('magnolia-codes-sort', PANE_SORTS)
+  const childSort = useMemo(
+    () => ({ of: (guid: string) => sortUnder(guid, sort, childSorts), set: setChildSort }),
+    [sort, childSorts, setChildSort]
+  )
 
   // Compute code occurrence counts across all documents
   const codeCounts = useMemo(() => {
@@ -872,8 +852,8 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
 
   const trimmedSearch = searchQuery.trim()
   const filteredCodes = useMemo(
-    () => filterCodeTree(codes, trimmedSearch, editingCodeGuid),
-    [codes, trimmedSearch, editingCodeGuid]
+    () => sortCodeTree(filterCodeTree(codes, trimmedSearch, editingCodeGuid), sort, codeCounts, childSorts),
+    [codes, trimmedSearch, editingCodeGuid, sort, codeCounts, childSorts]
   )
 
   // Shift-click range selection and select-all operate over what's
@@ -1010,6 +990,7 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
             <Icon icon={searchOpen ? faXmark : faMagnifyingGlass} />
           </button>
         )}
+        {codes.length > 0 && <SortMenuButton sorts={PANE_SORTS} sort={sort} onChange={setSort} title={t('codes.sort')} />}
         <button
           className="panel-header-add"
           onClick={onNewCode}
@@ -1062,10 +1043,17 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
             onToggleSelect={handleToggleSelect}
             onRename={renameCode}
             onDelete={removeCode}
-            onRecolor={recolorCode}
             onAddChild={handleAddChild}
+            childSort={childSort}
             onMoveCode={moveCode}
-            onMoveCodeNear={moveCodeNear}
+            onMoveCodeNear={(guid, siblingGuid, position) => {
+              // While sorted, dropping beside a code can still move one to
+              // that level, but reordering codes already there would change
+              // the project's own order without anything showing it.
+              const parent = parentGuidOf(codes, siblingGuid)
+              if (sortUnder(parent, sort, childSorts) !== 'manual' && parentGuidOf(codes, guid) === parent) return
+              moveCodeNear(guid, siblingGuid, position)
+            }}
             onMergeInto={(sourceGuid, targetGuid) => {
               // Merging a code into one of its own subcodes would remove the
               // target along with it.

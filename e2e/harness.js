@@ -5,6 +5,15 @@
 ;(function () {
   if (window.top !== window || window.__e2e) return
   window.__e2e = true
+  // How the Codes and Documents panes are sorted is kept in web storage,
+  // which every development build on this computer shares: the specs running
+  // beside this one, and a developer's own copy. So each run has its own,
+  // starting unsorted. (This runs before the page's scripts.)
+  const own = new Map()
+  const isSort = (k) => /^magnolia-(codes|documents)-sort/.test(k)
+  const { getItem, setItem } = Storage.prototype
+  Storage.prototype.getItem = function (k) { return isSort(k) ? own.get(k) ?? null : getItem.call(this, k) }
+  Storage.prototype.setItem = function (k, v) { if (isSort(k)) own.set(k, String(v)); else setItem.call(this, k, v) }
   const call = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args)
   const log = (m) => call('automation_log', { message: String(m) })
 
