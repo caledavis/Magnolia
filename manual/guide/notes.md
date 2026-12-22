@@ -2,7 +2,7 @@
 
 The Notes feature allows you to write your own notes inside Magnolia, such as field notes, observations, or reflections, and to code them just as you would any other document. Think of it as a field notebook that sits alongside the rest of your data.
 
-Notes are kept in *notebooks*. Each note has a title and the date and time of the observation, and is named after them in the form `YYMMDD HH:MM - Title` (for example, `261104 14:30 - Library foyer`). Within a notebook, notes are always listed newest first.
+Notes are kept in *notebooks*. Each note has a title and the date and time of the observation, and is named after them in the form `YYMMDD HH:MM - Title` (for example, `261104 14:30 - Library foyer`). Within a notebook, notes are always listed newest first, even if you [sort your documents](/guide/importing#sorting-your-documents).
 
 <figure>
   <img src="./images/NotebookBrowser.png" alt="A notebook in the Document Browser.">

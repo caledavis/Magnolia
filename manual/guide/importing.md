@@ -11,6 +11,37 @@ The document appears in the Document Browser.
      <figcaption>The Document Browser.</figcaption>
 </figure>
 
+## Sorting your documents
+
+The sort button at the top of the Document Browser allows you to list your documents and folders by name.
+
+**To sort your documents:**
+
+1. Click the sort button (the two arrows) at the top of the Document Browser.
+
+2. Choose `Alphabetical`, `Reverse Alphabetical`, or `Manual Order`, which is the order you have dragged them into.
+
+   <figure>
+     <img src="./images/DocumentSortMenu.png" alt="The sort menu of the Document Browser">
+     <figcaption>Documents sorted alphabetically.</figcaption>
+   </figure>
+
+Folders are always listed above documents, and the documents inside each folder are sorted too. Numbers are sorted by their value, so `Interview 2` comes before `Interview 10`. The notes in a [notebook](/guide/notes) are not affected: they are always listed newest first.
+
+While your documents are sorted, the sort button is filled in. Sorting only changes how your documents are listed: choose `Manual Order` at any time to return to your own order.
+
+**To sort the contents of one folder:**
+
+1. Right-click the folder and point to `Sort`; and,
+
+2. Choose an order.
+
+If you then choose an order with the button at the top of the Document Browser, it applies to all of your documents again.
+
+::: info
+While your documents are sorted, you can still drag a document into another folder, but dragging it to a new position in the same folder does nothing. Choose `Manual Order` first if you would like to rearrange them.
+:::
+
 ## Importing from Zotero
 
 If you keep your literature in [Zotero](https://www.zotero.org), you can import it straight into Magnolia, with each item's details attached as tags. Think of it as bringing your reference library into your project, ready to code.

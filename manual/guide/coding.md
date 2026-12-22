@@ -48,6 +48,8 @@ You can also right-click a code and choose `Add Child Code` to create a new subc
 
 1. Drag a code to the top or bottom edge of another code. A line shows where it will go.
 
+This is your *manual order*. You can also have Magnolia [sort your codes](#sorting-codes) for you.
+
 **To move a subcode back to the top level:**
 
 1. Right-click the subcode and choose `Move to Top Level`; or,
@@ -55,6 +57,79 @@ You can also right-click a code and choose `Add Child Code` to create a new subc
 
 ::: tip
 You can select several codes with `⌘`-click or `⇧`-click and drag them together.
+:::
+
+## Sorting codes
+
+The sort button at the top of the Code Browser allows you to list your codes in a different order, such as when you are looking for a code in a long list, or want to see which codes you have used the most.
+
+**To sort your codes:**
+
+1. Click the sort button (the two arrows) at the top of the Code Browser.
+
+2. Choose an order. The current order has a tick beside it.
+
+   <figure>
+     <img src="./images/CodeSortMenu.png" alt="The sort menu of the Code Browser">
+     <figcaption>Codes sorted by code frequency.</figcaption>
+   </figure>
+
+| Order | What it does |
+|---|---|
+| `Manual Order` | Lists your codes in the order you have dragged them into. This is the default. |
+| `Alphabetical` | Lists your codes from A to Z. |
+| `Reverse Alphabetical` | Lists your codes from Z to A. |
+| `Code Frequency` | Lists the codes you have used the most first, going by the number beside each code. |
+
+Subcodes always stay under their parent code, and are sorted among themselves. The number beside a parent code does not include its subcodes, so a parent code with few coded segments of its own can appear low in the list, even if its subcodes are used often.
+
+While your codes are sorted, the sort button is filled in. Sorting only changes how your codes are listed: choose `Manual Order` at any time to return to your own order.
+
+::: info
+While your codes are sorted, dragging a code to the edge of another code at the same level does nothing. Choose `Manual Order` first if you would like to rearrange them. You can still drag a code onto another code to make it a subcode, or to merge them.
+:::
+
+**To sort the subcodes of one code:**
+
+1. Right-click the parent code and point to `Sort`; and,
+
+2. Choose an order.
+
+   <figure>
+     <img src="./images/CodeSortSubcodes.png" alt="The Sort menu for one code">
+     <figcaption>Sorting only the subcodes of Financial Pressure.</figcaption>
+   </figure>
+
+Only the codes directly beneath that code are sorted. If you then choose an order with the button at the top of the Code Browser, it applies to all of your codes again.
+
+## Changing the colour of codes
+
+**To change the colour of a code:**
+
+1. Right-click the code and choose `Edit Code`; and,
+
+2. Click the coloured circle beside the code's name, and choose a colour.
+
+You can also give all of a code's subcodes a lighter shade of its own colour, so that you can see at a glance which codes belong together.
+
+**To recolour the subcodes of a code:**
+
+1. Right-click the parent code and choose `Recolour Child Codes`.
+
+   <figure>
+     <img src="./images/CodeRecolourMenu.png" alt="Recolour Child Codes in the contextual menu">
+     <figcaption>The subcodes of Financial Pressure each have a colour of their own.</figcaption>
+   </figure>
+
+2. The subcodes take a lighter shade of the parent code's colour. If they have subcodes of their own, those are lighter again.
+
+   <figure>
+     <img src="./images/CodeRecoloured.png" alt="Subcodes in a lighter shade of their parent code">
+     <figcaption>The subcodes of Financial Pressure, recoloured.</figcaption>
+   </figure>
+
+::: info
+If you change the colour of the parent code later, its subcodes keep the colours they have. Choose `Recolour Child Codes` again to update them. Changed your mind? Press `⌘ + Z` to bring back their previous colours.
 :::
 
 ## Merging codes
