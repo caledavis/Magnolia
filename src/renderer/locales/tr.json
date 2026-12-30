@@ -1727,6 +1727,7 @@
     "dragOntoList": "Eklemek için listeye sürükleyin: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Bölüm başlığı",
+    "table": "Tablo",
     "totalsOnly": "Yalnızca toplamlar",
     "binary": "İkili",
     "visual": "Görsel",

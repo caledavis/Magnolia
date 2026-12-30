@@ -1727,6 +1727,7 @@
     "dragOntoList": "Sleep naar de lijst om toe te voegen: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Kop van de sectie",
+    "table": "Tabel",
     "totalsOnly": "Alleen totalen",
     "binary": "Binair",
     "visual": "Visueel",

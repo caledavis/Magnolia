@@ -1727,6 +1727,7 @@
     "dragOntoList": "जोड़ने के लिए सूची पर खींचें: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "अनुभाग शीर्षक",
+    "table": "तालिका",
     "totalsOnly": "केवल कुल",
     "binary": "द्विआधारी",
     "visual": "दृश्यात्मक",

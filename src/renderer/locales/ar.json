@@ -1999,6 +1999,7 @@
     "dragOntoList": "اسحب إلى القائمة لإضافة: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "عنوان القسم",
+    "table": "الجدول",
     "totalsOnly": "المجاميع فقط",
     "binary": "ثنائي",
     "visual": "مرئي",

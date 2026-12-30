@@ -1491,6 +1491,7 @@
     "reports.dragOntoList": "Drag onto the list to add: {{block}}",
     "reports.headingLevel": "{{label}} (H{{level}})",
     "reports.sectionHeading": "Section heading",
+    "reports.table": "Table",
     "reports.totalsOnly": "Totals only",
     "reports.binary": "Binary",
     "reports.visual": "Visual",

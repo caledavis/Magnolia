@@ -52,6 +52,21 @@ async function spec(t) {
   barBox.click()
   t.check('it can have the bar chart too', !!(await t.until(() => blocks()[1].querySelectorAll('svg.wf-viz').length === 2, 8000)))
 
+  // The table can be left out, but only for a chart.
+  const tick = (label, i) => [...document.querySelectorAll('label')].filter((l) => t.visible(l) && l.textContent === label).map((l) => l.querySelector('input'))[i]
+  const hasTable = (i) => !!blocks()[i].querySelector('table')
+  t.check('with no charts, the table can\'t be unticked', tick('Table', 0).checked && tick('Table', 0).disabled && hasTable(0))
+  tick('Table', 1).click()
+  t.check('unticking Table leaves the charts', !!(await t.until(() => !hasTable(1), 8000)) && blocks()[1].querySelectorAll('svg.wf-viz').length === 2)
+  tick('Bar chart', 1).click()
+  tick('Grid', 1).click()
+  t.check('it\'s back when they\'re all unticked', !!(await t.until(() => hasTable(1) && tick('Table', 1).checked && tick('Table', 1).disabled, 8000)))
+  tick('Bar chart', 1).click()
+  tick('Grid', 1).click()
+  await t.until(() => !hasTable(1), 8000)
+  tick('Table', 1).click()
+  await t.until(() => hasTable(1), 8000)
+
   // The Contents' links scroll the pane, and leave the page in place in it.
   const pane = [...document.querySelectorAll('[role="region"][aria-label="Preview"]')].find(t.visible)
   const left = () => document.querySelector('.rp-body').getBoundingClientRect().left
@@ -74,4 +89,13 @@ async function spec(t) {
     sizes.push(measure())
   }
   t.check('a wide table is shrunk to fit, whatever the preview\'s size', /scale/.test(wide().querySelector('table').style.transform) && sizes.every((s) => s.ok), sizes.map((s) => s.is).join(', '))
+
+  // Word Frequencies has the same choice.
+  const words = analysis('dddddddd-1111-4111-8111-dddddddddddd', 'Words', {})
+  Object.assign(words, { toolType: 'word-frequencies', config: { docFilter: emptyDocumentFilter() } })
+  project.getState().setSavedAnalyses([...project.getState().savedAnalyses, words])
+  const { renderAnalysisItemHtml } = await t.module('components/Analysis/report-analysis')
+  const html = (options) => renderAnalysisItemHtml({ id: 'w', kind: 'analysis', refGuid: words.guid, toolType: 'word-frequencies', options }, 'w')
+  const has = (options) => { const h = html(options); return `${/<table/.test(h)},${/<svg/.test(h)}` }
+  t.check('Word Frequencies too', has({ table: false, wordCloud: true }) === 'false,true' && has({ wordCloud: true }) === 'true,true' && has({ table: false }) === 'true,false', [has({ table: false, wordCloud: true }), has({ wordCloud: true }), has({ table: false })].join(' | '))
 }

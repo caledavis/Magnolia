@@ -1727,6 +1727,7 @@
     "dragOntoList": "Træk til listen for at tilføje: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Afsnitsoverskrift",
+    "table": "Tabel",
     "totalsOnly": "Kun totaler",
     "binary": "Binært",
     "visual": "Visuel",

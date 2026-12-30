@@ -49,6 +49,9 @@ export interface AnalysisItemOptions {
   binary?: boolean
   /** Visual (heatmap / boxes) instead of numeric cells. */
   visual?: boolean
+  /** Word and Code Frequencies: false leaves the table out, for the charts
+   *  alone (see showsTable). */
+  table?: boolean
   /** Word and Code Frequencies: also include a bar chart below the table. */
   barChart?: boolean
   /** Word Frequencies: also include a word cloud below the table. */

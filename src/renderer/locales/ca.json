@@ -1795,6 +1795,7 @@
     "dragOntoList": "Arrossegueu a la llista per afegir: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Títol de secció",
+    "table": "Taula",
     "totalsOnly": "Només totals",
     "binary": "Binari",
     "visual": "Visual",

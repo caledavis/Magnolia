@@ -1795,6 +1795,7 @@
     "dragOntoList": "גרירה לרשימה להוספה: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "כותרת הפרק",
+    "table": "טבלה",
     "totalsOnly": "סכומים בלבד",
     "binary": "בינארי",
     "visual": "חזותי",

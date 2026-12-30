@@ -1863,6 +1863,7 @@
     "dragOntoList": "Přetažením do seznamu přidáte: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Nadpis oddílu",
+    "table": "Tabulka",
     "totalsOnly": "Jen součty",
     "binary": "Binární",
     "visual": "Vizuální",

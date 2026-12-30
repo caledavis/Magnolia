@@ -334,6 +334,13 @@ export function codeFrequencyColumns(config: any): { id: string; label: string; 
 /** Whether a report shows a Code Frequencies analysis's Grid. */
 export const showsGrid = (config: any, options: AnalysisItemOptions): boolean => options.grid ?? config?.chartView === 'grid'
 
+/** Whether there are charts to include. (Only Code Frequencies saves a view called grid.) */
+export const showsCharts = (config: any, options: AnalysisItemOptions): boolean => !!options.barChart || !!options.wordCloud || showsGrid(config, options)
+
+/** The table is there unless it's been left out, which it can be only for
+ *  charts: without them there'd be nothing. */
+export const showsTable = (config: any, options: AnalysisItemOptions): boolean => options.table !== false || !showsCharts(config, options)
+
 function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string {
   const codeGuids: string[] = config?.codeGuids ?? []
   if (codeGuids.length === 0) return `<div class="empty">${escHtml(t('reports.noCodes'))}</div>`
@@ -390,7 +397,8 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
         }).join('')
       : `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
   }
-  return wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) + note + viz
+  const table = showsTable(config, options) ? wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) : ''
+  return table + note + viz
 }
 
 // ── Code Co-Occurrences ────────────────────────────────────────────
@@ -701,7 +709,7 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
   let viz = ''
   if (options.barChart) viz += `<div class="report-wf-viz">${wordBarChartSvg(ranked, series, seriesFreqs, maxFreq)}</div>`
   if (options.wordCloud) viz += `<div class="report-wf-viz">${wordCloudSvg(ranked, maxFreq)}</div>`
-  return table + viz
+  return (showsTable(config, options) ? table : '') + viz
 }
 
 // ── Word Combinations (phrases, associations or word tree) ────────────────────

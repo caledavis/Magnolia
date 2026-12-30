@@ -1727,6 +1727,7 @@
     "dragOntoList": "Dra til listen for å legge til: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Overskrift for del",
+    "table": "Tabell",
     "totalsOnly": "Bare summer",
     "binary": "Binært",
     "visual": "Visuell",

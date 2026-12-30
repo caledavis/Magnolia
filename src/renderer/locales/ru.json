@@ -1863,6 +1863,7 @@
     "dragOntoList": "Перетащите в список, чтобы добавить: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Заголовок раздела",
+    "table": "Таблица",
     "totalsOnly": "Только итоги",
     "binary": "Двоичные",
     "visual": "Визуально",

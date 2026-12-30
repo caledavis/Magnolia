@@ -1727,6 +1727,7 @@
     "dragOntoList": "Σύρετε στη λίστα για προσθήκη: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Επικεφαλίδα ενότητας",
+    "table": "Πίνακας",
     "totalsOnly": "Μόνο σύνολα",
     "binary": "Δυαδικό",
     "visual": "Οπτικό",

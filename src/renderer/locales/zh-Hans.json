@@ -1659,6 +1659,7 @@
     "dragOntoList": "拖到列表中以添加：{{block}}",
     "headingLevel": "{{label}}（H{{level}}）",
     "sectionHeading": "节标题",
+    "table": "表格",
     "totalsOnly": "仅合计",
     "binary": "二元",
     "visual": "图形",

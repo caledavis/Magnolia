@@ -12,7 +12,7 @@
  */
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react'
 import type { AnalysisInitData, AnalysisToolType } from '../../models/types'
-import { codeFrequencyColumns, showsGrid } from './report-analysis'
+import { codeFrequencyColumns, showsCharts, showsGrid, showsTable } from './report-analysis'
 import { percentOfConfig, type PercentOf } from './code-frequency-chart'
 import {
   Icon,
@@ -683,6 +683,7 @@ function ReportRow({
       {/* Analysis: display options. */}
       {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.grid) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
+          {(caps.barChart || caps.wordCloud || caps.grid) && <TableOption item={item} onSetOption={onSetOption} />}
           {caps.totalsOnly && (
             <OptionToggle label={t('reports.totalsOnly')} checked={!!item.options.totalsOnly} onChange={(v) => onSetOption('totalsOnly', v)} />
           )}
@@ -702,6 +703,20 @@ function ReportRow({
         </div>
       )}
     </div>
+  )
+}
+
+/** Whether to include the table with the charts. With none, it always is. */
+function TableOption({ item, onSetOption }: { item: Extract<ReportItem, { kind: 'analysis' }>; onSetOption: SetOption }) {
+  const { t } = useTranslation()
+  const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config)
+  return (
+    <OptionToggle
+      label={t('reports.table')}
+      checked={showsTable(config, item.options)}
+      disabled={!showsCharts(config, item.options)}
+      onChange={(v) => onSetOption('table', v)}
+    />
   )
 }
 
@@ -764,10 +779,10 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
   )
 }
 
-function OptionToggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function OptionToggle({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.6 : 1 }}>
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   )

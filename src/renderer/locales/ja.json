@@ -1659,6 +1659,7 @@
     "dragOntoList": "リストにドラッグして追加：{{block}}",
     "headingLevel": "{{label}}（H{{level}}）",
     "sectionHeading": "セクションの見出し",
+    "table": "表",
     "totalsOnly": "合計のみ",
     "binary": "2 値",
     "visual": "ビジュアル",

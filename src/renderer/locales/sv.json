@@ -1727,6 +1727,7 @@
     "dragOntoList": "Dra till listan för att lägga till: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Avsnittsrubrik",
+    "table": "Tabell",
     "totalsOnly": "Bara summor",
     "binary": "Binärt",
     "visual": "Visuell",

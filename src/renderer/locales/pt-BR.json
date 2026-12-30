@@ -1795,6 +1795,7 @@
     "dragOntoList": "Arraste para a lista para adicionar: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Título da seção",
+    "table": "Tabela",
     "totalsOnly": "Só totais",
     "binary": "Binário",
     "visual": "Visual",

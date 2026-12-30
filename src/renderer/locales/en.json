@@ -1727,6 +1727,7 @@
     "dragOntoList": "Drag onto the list to add: {{block}}",
     "headingLevel": "{{label}} (H{{level}})",
     "sectionHeading": "Section heading",
+    "table": "Table",
     "totalsOnly": "Totals only",
     "binary": "Binary",
     "visual": "Visual",
