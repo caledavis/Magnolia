@@ -4,6 +4,8 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.5.0]
+
 ### Added
 - **Clearer charts in Code Frequencies.** Switch the results between **Table**, **Visual**, **Bar Chart** and **Grid**, as in the other analysis tools. **Visual** draws each percentage in the table as a box, bigger and darker the higher it is. In the charts, choose a document or group, or **All**, from the list beside them. The Bar Chart shows its codes longest first (tick **Nest Subcodes** to have them beneath their parent codes); in the Grid, each code fills its share of a rectangle. Click a code to see its passages. **100% =** sets what the charts' percentages are of: **Codings**, where each code has a share and they add up to 100%, or **Document Length**, how much of the document each code covers. Analyses you saved in an earlier version stay on **Document Length**, so their figures don't change. All of them can be included in reports, and the charts exported as SVG.
 - **Graphs without their table in reports.** Untick **Table** beneath a Code Frequencies or Word Frequencies analysis to include only its charts.
