@@ -1103,8 +1103,6 @@
     "removeInput": "移除此输入",
     "addInput": "+ 添加输入",
     "recentre": "重新居中",
-    "statusSelected": "已选择 {{count}} 项——{{copy}} 拷贝 · {{paste}} 粘贴 · Delete 移除",
-    "statusHint": "将代码和运算符拖到画布上 · 拖动以选择 · {{altClick}} 多选",
     "statusError": "错误",
     "statusReady": "查询就绪",
     "statusConnect": "将节点连接到结果",
@@ -1285,7 +1283,6 @@
     "selectedDocuments": "已选文档",
     "noneSelected": "未选择文档。请将节点连接到结果。",
     "survey": "调查",
-    "statusHint": "将文档和标签拖到画布上 · 将节点连接到结果 · 将调查问题和受访者拖到此处以选择它们",
     "canvas": "文档选择",
     "categoryLabel": "类别",
     "valueLabel": "值",
@@ -1787,10 +1784,6 @@
   "queryValidate": {
     "sameSentence": "“同一句”必须直接连接到结果：它找到的句子不能用作其他框的输入，也不能用 NOT 取反。",
     "textOnlyOr": "纯文本输入只能用 OR 运算符组合。AND、EITHER/OR 和 BUT NOT 对多个文本输入无效。"
-  },
-  "platform": {
-    "altClickMac": "⌥-点按",
-    "shiftClick": "按住 Shift 点按"
   },
   "codedPdf": {
     "fileName": "{{name}}（已编码）",

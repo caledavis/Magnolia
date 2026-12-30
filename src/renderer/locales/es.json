@@ -1177,8 +1177,6 @@
     "removeInput": "Quitar esta entrada",
     "addInput": "+ Añadir entrada",
     "recentre": "Volver a centrar",
-    "statusSelected": "{{count}} seleccionados — {{copy}} copiar · {{paste}} pegar · Supr para eliminar",
-    "statusHint": "Arrastra códigos y operadores al lienzo · Arrastra para seleccionar · {{altClick}} para seleccionar varios",
     "statusError": "Error",
     "statusReady": "Consulta lista",
     "statusConnect": "Conecta los nodos a Resultado",
@@ -1375,7 +1373,6 @@
     "selectedDocuments": "Documentos seleccionados",
     "noneSelected": "No hay documentos seleccionados. Conecta los nodos a Resultado.",
     "survey": "Encuesta",
-    "statusHint": "Arrastra documentos y etiquetas al lienzo · Conecta los nodos a Resultado · Arrastra aquí preguntas y encuestados para elegirlos",
     "canvas": "Selección de documentos",
     "categoryLabel": "Categoría",
     "valueLabel": "Valor",
@@ -1927,10 +1924,6 @@
   "queryValidate": {
     "sameSentence": "Misma oración debe conectarse directamente a Resultado: las oraciones que encuentra no pueden usarse como entrada de otro cuadro ni negarse con NOT.",
     "textOnlyOr": "Las entradas solo de texto solo se pueden combinar con el operador OR. AND, XOR y NOT no son válidos para varias entradas de texto."
-  },
-  "platform": {
-    "altClickMac": "⌥+clic",
-    "shiftClick": "Mayús-clic"
   },
   "codedPdf": {
     "fileName": "{{name}} (codificado)",

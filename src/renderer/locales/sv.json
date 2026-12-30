@@ -1140,8 +1140,6 @@
     "removeInput": "Ta bort denna indata",
     "addInput": "+ Lägg till indata",
     "recentre": "Centrera",
-    "statusSelected": "{{count}} markerade – {{copy}} kopiera · {{paste}} klistra in · Delete för att ta bort",
-    "statusHint": "Dra koder och operatorer till arbetsytan · Dra för att markera · {{altClick}} för att markera flera",
     "statusError": "Fel",
     "statusReady": "Sökfrågan är klar",
     "statusConnect": "Koppla noderna till Resultat",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Valda dokument",
     "noneSelected": "Inga dokument valda. Koppla noderna till Resultat.",
     "survey": "Enkät",
-    "statusHint": "Dra dokument och taggar till arbetsytan · Koppla noderna till Resultat · Dra enkätfrågor och respondenter hit för att välja dem",
     "canvas": "Dokumenturval",
     "categoryLabel": "Kategori",
     "valueLabel": "Värde",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Samma mening måste kopplas direkt till Resultat: meningarna den hittar kan inte användas som indata till en annan ruta eller negeras med NOT.",
     "textOnlyOr": "Indata som bara är text kan bara kombineras med operatorn OR. AND, EITHER/OR och BUT NOT gäller inte för flera textindata."
-  },
-  "platform": {
-    "altClickMac": "⌥-klick",
-    "shiftClick": "Skift-klick"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodad)",

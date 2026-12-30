@@ -1214,8 +1214,6 @@
     "removeInput": "Odebrat tento vstup",
     "addInput": "+ Přidat vstup",
     "recentre": "Vycentrovat",
-    "statusSelected": "Vybráno: {{count}} – {{copy}} kopírovat · {{paste}} vložit · Delete odebere",
-    "statusHint": "Přetáhněte kódy a operátory na plátno · Tažením vybíráte · {{altClick}} pro vícenásobný výběr",
     "statusError": "Chyba",
     "statusReady": "Dotaz je připraven",
     "statusConnect": "Připojte uzly k výsledku",
@@ -1420,7 +1418,6 @@
     "selectedDocuments": "Vybrané dokumenty",
     "noneSelected": "Nejsou vybrány žádné dokumenty. Připojte uzly k výsledku.",
     "survey": "Průzkum",
-    "statusHint": "Přetáhněte dokumenty a štítky na plátno · Připojte uzly k výsledku · Přetažením otázek a respondentů průzkumu sem je vyberete",
     "canvas": "Výběr dokumentů",
     "categoryLabel": "Kategorie",
     "valueLabel": "Hodnota",
@@ -1997,10 +1994,6 @@
   "queryValidate": {
     "sameSentence": "Stejná věta musí být připojena přímo k výsledku: věty, které najde, nelze použít jako vstup jiného pole ani negovat pomocí NOT.",
     "textOnlyOr": "Čistě textové vstupy lze kombinovat jen operátorem OR. AND, EITHER/OR a BUT NOT nejsou pro více textových vstupů platné."
-  },
-  "platform": {
-    "altClickMac": "⌥-klepnutí",
-    "shiftClick": "Shift-kliknutí"
   },
   "codedPdf": {
     "fileName": "{{name}} (kódováno)",

@@ -1177,8 +1177,6 @@
     "removeInput": "Retirer cette entrée",
     "addInput": "+ Ajouter une entrée",
     "recentre": "Recentrer",
-    "statusSelected": "{{count}} sélectionné(s) — {{copy}} copier · {{paste}} coller · Suppr pour retirer",
-    "statusHint": "Faites glisser codes et opérateurs sur le canevas · Faites glisser pour sélectionner · {{altClick}} pour une sélection multiple",
     "statusError": "Erreur",
     "statusReady": "Requête prête",
     "statusConnect": "Reliez les nœuds au Résultat",
@@ -1375,7 +1373,6 @@
     "selectedDocuments": "Documents sélectionnés",
     "noneSelected": "Aucun document sélectionné. Reliez les nœuds au Résultat.",
     "survey": "Enquête",
-    "statusHint": "Faites glisser documents et étiquettes sur le canevas · Reliez les nœuds au Résultat · Faites glisser ici des questions et des répondants d’enquête pour les choisir",
     "canvas": "Sélection de documents",
     "categoryLabel": "Catégorie",
     "valueLabel": "Valeur",
@@ -1927,10 +1924,6 @@
   "queryValidate": {
     "sameSentence": "Même phrase doit être reliée directement au Résultat : les phrases qu’elle trouve ne peuvent pas servir d’entrée à une autre case ni être inversées avec NOT.",
     "textOnlyOr": "Les entrées de texte seules ne peuvent être combinées qu’avec l’opérateur OR. AND, EITHER/OR et BUT NOT ne sont pas valides pour plusieurs entrées de texte."
-  },
-  "platform": {
-    "altClickMac": "⌥-clic",
-    "shiftClick": "Maj-clic"
   },
   "codedPdf": {
     "fileName": "{{name}} (codé)",

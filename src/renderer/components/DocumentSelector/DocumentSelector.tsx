@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { Icon, faXmark } from '../Icon'
 import { PaletteGroup, PaletteDivider, PaletteButton } from '../NodePalette'
-import { addsToSelection, modKey } from '../../utils/platform'
+import { addsToSelection } from '../../utils/platform'
 import {
   resolveDocGraph,
   resolveDocScopes,
@@ -2193,12 +2193,6 @@ export function DocumentSelector({
       </div>
       </div>
 
-      {/* ── Status bar ── */}
-      <div style={{ marginTop: 6, fontSize: 10, color: 'var(--text-muted)' }}>
-        {selNodes.size > 1
-          ? t('queryBuilder.statusSelected', { count: selNodes.size, copy: modKey('C'), paste: modKey('V') })
-          : t('docSelector.statusHint')}
-      </div>
       {/* A box's menu: what its output can go to, its connections, delete. */}
       {nodeMenu && menuNode && (() => {
         const done = () => setNodeMenu(null)

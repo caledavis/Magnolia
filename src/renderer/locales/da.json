@@ -1140,8 +1140,6 @@
     "removeInput": "Fjern dette input",
     "addInput": "+ Tilføj input",
     "recentre": "Centrér",
-    "statusSelected": "{{count}} valgt – {{copy}} kopiér · {{paste}} indsæt · Delete for at fjerne",
-    "statusHint": "Træk koder og operatorer til lærredet · Træk for at markere · {{altClick}} for at markere flere",
     "statusError": "Fejl",
     "statusReady": "Forespørgslen er klar",
     "statusConnect": "Forbind noderne til Resultat",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Valgte dokumenter",
     "noneSelected": "Ingen dokumenter valgt. Forbind noderne til Resultat.",
     "survey": "Undersøgelse",
-    "statusHint": "Træk dokumenter og tags til lærredet · Forbind noderne til Resultat · Træk spørgsmål og respondenter fra undersøgelser hertil for at vælge dem",
     "canvas": "Dokumentvalg",
     "categoryLabel": "Kategori",
     "valueLabel": "Værdi",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Samme sætning skal forbindes direkte til Resultat: de sætninger, den finder, kan ikke bruges som input til en anden boks eller negeres med NOT.",
     "textOnlyOr": "Input, der kun består af tekst, kan kun kombineres med operatoren OR. AND, EITHER/OR og BUT NOT er ikke gyldige for flere tekstinput."
-  },
-  "platform": {
-    "altClickMac": "⌥-klik",
-    "shiftClick": "Skift-klik"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodet)",

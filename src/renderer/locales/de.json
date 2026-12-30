@@ -1140,8 +1140,6 @@
     "removeInput": "Diese Eingabe entfernen",
     "addInput": "+ Eingabe hinzufügen",
     "recentre": "Zentrieren",
-    "statusSelected": "{{count}} ausgewählt – {{copy}} kopieren · {{paste}} einsetzen · Entf zum Entfernen",
-    "statusHint": "Codes und Operatoren auf die Fläche ziehen · Ziehen zum Auswählen · {{altClick}} zur Mehrfachauswahl",
     "statusError": "Fehler",
     "statusReady": "Abfrage bereit",
     "statusConnect": "Knoten mit dem Ergebnis verbinden",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Ausgewählte Dokumente",
     "noneSelected": "Keine Dokumente ausgewählt. Verbinden Sie die Knoten mit dem Ergebnis.",
     "survey": "Umfrage",
-    "statusHint": "Dokumente und Tags auf die Fläche ziehen · Knoten mit dem Ergebnis verbinden · Fragen und Befragte einer Umfrage hierher ziehen, um sie auszuwählen",
     "canvas": "Dokumentauswahl",
     "categoryLabel": "Kategorie",
     "valueLabel": "Wert",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "„Gleicher Satz“ muss direkt mit dem Ergebnis verbunden sein: Die gefundenen Sätze können weder als Eingabe für ein anderes Feld dienen noch mit NOT verneint werden.",
     "textOnlyOr": "Reine Texteingaben können nur mit dem Operator OR verknüpft werden. AND, EITHER/OR und BUT NOT sind für mehrere Texteingaben nicht gültig."
-  },
-  "platform": {
-    "altClickMac": "⌥-Klick",
-    "shiftClick": "Umschalt-Klick"
   },
   "codedPdf": {
     "fileName": "{{name}} (codiert)",

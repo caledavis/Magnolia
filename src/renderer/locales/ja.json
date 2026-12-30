@@ -1103,8 +1103,6 @@
     "removeInput": "この入力を取り除く",
     "addInput": "+ 入力を追加",
     "recentre": "中央に戻す",
-    "statusSelected": "{{count}} 個を選択中 — {{copy}} でコピー · {{paste}} でペースト · Delete で削除",
-    "statusHint": "コードと演算子をキャンバスへドラッグ · ドラッグで選択 · {{altClick}} で複数選択",
     "statusError": "エラー",
     "statusReady": "クエリの準備ができました",
     "statusConnect": "ノードを「結果」につないでください",
@@ -1285,7 +1283,6 @@
     "selectedDocuments": "選択したドキュメント",
     "noneSelected": "ドキュメントが選択されていません。ノードを「結果」につないでください。",
     "survey": "アンケート",
-    "statusHint": "ドキュメントとタグをキャンバスへドラッグ · ノードを「結果」につなぐ · アンケートの質問や回答者をここへドラッグして選ぶ",
     "canvas": "文書の選択",
     "categoryLabel": "カテゴリ",
     "valueLabel": "値",
@@ -1787,10 +1784,6 @@
   "queryValidate": {
     "sameSentence": "「同じ文」は「結果」に直接つなぐ必要があります。見つかった文をほかのボックスの入力にしたり、NOT で否定したりすることはできません。",
     "textOnlyOr": "テキストのみの入力は OR 演算子でしか組み合わせられません。複数のテキスト入力に AND、EITHER/OR、BUT NOT は使えません。"
-  },
-  "platform": {
-    "altClickMac": "⌥-クリック",
-    "shiftClick": "Shift キーを押しながらクリック"
   },
   "codedPdf": {
     "fileName": "{{name}}（コード付き）",

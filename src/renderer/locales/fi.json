@@ -1140,8 +1140,6 @@
     "removeInput": "Poista tämä syöte",
     "addInput": "+ Lisää syöte",
     "recentre": "Keskitä",
-    "statusSelected": "{{count}} valittu – {{copy}} kopioi · {{paste}} sijoita · Delete poistaa",
-    "statusHint": "Vedä koodeja ja operaattoreita pohjalle · Valitse vetämällä · {{altClick}} valitsee useita",
     "statusError": "Virhe",
     "statusReady": "Haku valmis",
     "statusConnect": "Yhdistä solmut tulokseen",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Valitut dokumentit",
     "noneSelected": "Dokumentteja ei ole valittu. Yhdistä solmut tulokseen.",
     "survey": "Kysely",
-    "statusHint": "Vedä dokumentteja ja tunnisteita pohjalle · Yhdistä solmut tulokseen · Valitse kyselyn kysymyksiä ja vastaajia vetämällä ne tähän",
     "canvas": "Asiakirjojen valinta",
     "categoryLabel": "Luokka",
     "valueLabel": "Arvo",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "”Sama virke” on yhdistettävä suoraan tulokseen: sen löytämiä virkkeitä ei voi käyttää toisen laatikon syötteenä eikä kieltää NOT-operaattorilla.",
     "textOnlyOr": "Pelkkiä tekstisyötteitä voi yhdistää vain OR-operaattorilla. AND, EITHER/OR ja BUT NOT eivät kelpaa useille tekstisyötteille."
-  },
-  "platform": {
-    "altClickMac": "⌥-klikkaus",
-    "shiftClick": "Vaihto-osoitus"
   },
   "codedPdf": {
     "fileName": "{{name}} (koodattu)",

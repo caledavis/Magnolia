@@ -1177,8 +1177,6 @@
     "removeInput": "Treu aquesta entrada",
     "addInput": "+ Afegeix una entrada",
     "recentre": "Torna a centrar",
-    "statusSelected": "{{count}} seleccionats — {{copy}} copia · {{paste}} enganxa · Supr per treure",
-    "statusHint": "Arrossegueu codis i operadors al llenç · Arrossegueu per seleccionar · {{altClick}} per seleccionar-ne diversos",
     "statusError": "Error",
     "statusReady": "Consulta a punt",
     "statusConnect": "Connecteu els nodes a Resultat",
@@ -1375,7 +1373,6 @@
     "selectedDocuments": "Documents seleccionats",
     "noneSelected": "No hi ha cap document seleccionat. Connecteu els nodes a Resultat.",
     "survey": "Enquesta",
-    "statusHint": "Arrossegueu documents i etiquetes al llenç · Connecteu els nodes a Resultat · Arrossegueu aquí preguntes i enquestats per triar-los",
     "canvas": "Selecció de documents",
     "categoryLabel": "Categoria",
     "valueLabel": "Valor",
@@ -1927,10 +1924,6 @@
   "queryValidate": {
     "sameSentence": "Mateixa frase s’ha de connectar directament a Resultat: les frases que troba no es poden fer servir com a entrada d’un altre quadre ni negar amb NOT.",
     "textOnlyOr": "Les entrades només de text només es poden combinar amb l’operador OR. AND, EITHER/OR i BUT NOT no són vàlids per a diverses entrades de text."
-  },
-  "platform": {
-    "altClickMac": "⌥-clic",
-    "shiftClick": "Maj-clic"
   },
   "codedPdf": {
     "fileName": "{{name}} (codificat)",

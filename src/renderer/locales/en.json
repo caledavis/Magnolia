@@ -1140,8 +1140,6 @@
     "removeInput": "Remove this input",
     "addInput": "+ Add input",
     "recentre": "Re-centre",
-    "statusSelected": "{{count}} selected — {{copy}} copy · {{paste}} paste · Delete to remove",
-    "statusHint": "Drag codes & operators onto canvas · Drag to select · {{altClick}} to multi-select",
     "statusError": "Error",
     "statusReady": "Query ready",
     "statusConnect": "Connect nodes to Result",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Selected Documents",
     "noneSelected": "No documents selected. Connect nodes to Result.",
     "survey": "Survey",
-    "statusHint": "Drag documents & tags onto canvas · Connect nodes to Result · Drag survey questions & respondents here to choose them",
     "canvas": "Document selection",
     "categoryLabel": "Category",
     "valueLabel": "Value",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Same sentence must connect straight to Result: the sentences it finds can't be used as an input to another box or negated with NOT.",
     "textOnlyOr": "Text-only inputs can only be combined with the OR operator. AND, EITHER/OR, and BUT NOT are not valid for multiple text inputs."
-  },
-  "platform": {
-    "altClickMac": "⌥-click",
-    "shiftClick": "Shift-click"
   },
   "codedPdf": {
     "fileName": "{{name}} (coded)",

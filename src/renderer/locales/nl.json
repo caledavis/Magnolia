@@ -1140,8 +1140,6 @@
     "removeInput": "Deze invoer verwijderen",
     "addInput": "+ Invoer toevoegen",
     "recentre": "Opnieuw centreren",
-    "statusSelected": "{{count}} geselecteerd — {{copy}} kopiëren · {{paste}} plakken · Delete om te verwijderen",
-    "statusHint": "Sleep codes en operatoren naar het canvas · Sleep om te selecteren · {{altClick}} om meerdere te selecteren",
     "statusError": "Fout",
     "statusReady": "Query klaar",
     "statusConnect": "Verbind de knooppunten met Resultaat",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Geselecteerde documenten",
     "noneSelected": "Geen documenten geselecteerd. Verbind de knooppunten met Resultaat.",
     "survey": "Enquête",
-    "statusHint": "Sleep documenten en tags naar het canvas · Verbind de knooppunten met Resultaat · Sleep enquêtevragen en respondenten hierheen om ze te kiezen",
     "canvas": "Documentselectie",
     "categoryLabel": "Categorie",
     "valueLabel": "Waarde",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Dezelfde zin moet direct met Resultaat verbonden zijn: de zinnen die het vindt, kunnen geen invoer voor een ander vak zijn en niet met NOT worden ontkend.",
     "textOnlyOr": "Invoer met alleen tekst kan alleen met de operator OR worden gecombineerd. AND, XOR en NOT zijn niet geldig voor meerdere tekstinvoeren."
-  },
-  "platform": {
-    "altClickMac": "⌥-klik",
-    "shiftClick": "Shift-klik"
   },
   "codedPdf": {
     "fileName": "{{name}} (gecodeerd)",

@@ -1214,8 +1214,6 @@
     "removeInput": "Pašalinti šią įvestį",
     "addInput": "+ Pridėti įvestį",
     "recentre": "Centruoti",
-    "statusSelected": "Pažymėta: {{count}} – {{copy}} kopijuoti · {{paste}} įklijuoti · Delete – pašalinti",
-    "statusHint": "Tempkite kodus ir operatorius į drobę · Tempkite, kad pažymėtumėte · {{altClick}} – žymėti kelis",
     "statusError": "Klaida",
     "statusReady": "Užklausa paruošta",
     "statusConnect": "Prijunkite mazgus prie „Rezultato“",
@@ -1420,7 +1418,6 @@
     "selectedDocuments": "Pasirinkti dokumentai",
     "noneSelected": "Dokumentų nepasirinkta. Prijunkite mazgus prie „Rezultato“.",
     "survey": "Apklausa",
-    "statusHint": "Tempkite dokumentus ir žymas į drobę · Prijunkite mazgus prie „Rezultato“ · Nutempkite čia apklausos klausimus ir respondentus, kad juos pasirinktumėte",
     "canvas": "Dokumentų atranka",
     "categoryLabel": "Kategorija",
     "valueLabel": "Reikšmė",
@@ -1997,10 +1994,6 @@
   "queryValidate": {
     "sameSentence": "„Tas pats sakinys“ turi būti prijungtas tiesiai prie „Rezultato“: jo rastų sakinių negalima naudoti kaip kito bloko įvesties ar paneigti operatoriumi NOT.",
     "textOnlyOr": "Vien tekstines įvestis galima jungti tik operatoriumi OR. AND, EITHER/OR ir BUT NOT netinka kelioms tekstinėms įvestims."
-  },
-  "platform": {
-    "altClickMac": "⌥ ir spustelėjimas",
-    "shiftClick": "Spustelėjimas su Shift"
   },
   "codedPdf": {
     "fileName": "{{name}} (užkoduota)",

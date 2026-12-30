@@ -1140,8 +1140,6 @@
     "removeInput": "Bu girdiyi kaldır",
     "addInput": "+ Girdi ekle",
     "recentre": "Ortala",
-    "statusSelected": "{{count}} seçili — {{copy}} kopyala · {{paste}} yapıştır · kaldırmak için Delete",
-    "statusHint": "Kodları ve işleçleri tuvale sürükleyin · Seçmek için sürükleyin · Çoklu seçim için {{altClick}}",
     "statusError": "Hata",
     "statusReady": "Sorgu hazır",
     "statusConnect": "Düğümleri Sonuç’a bağlayın",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Seçilen belgeler",
     "noneSelected": "Belge seçilmedi. Düğümleri Sonuç’a bağlayın.",
     "survey": "Anket",
-    "statusHint": "Belgeleri ve etiketleri tuvale sürükleyin · Düğümleri Sonuç’a bağlayın · Seçmek için anket sorularını ve katılımcıları buraya sürükleyin",
     "canvas": "Belge seçimi",
     "categoryLabel": "Kategori",
     "valueLabel": "Değer",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Aynı cümle doğrudan Sonuç’a bağlanmalıdır: bulduğu cümleler başka bir kutuya girdi olarak kullanılamaz ya da NOT ile olumsuzlanamaz.",
     "textOnlyOr": "Yalnızca metin olan girdiler yalnızca OR işleciyle birleştirilebilir. AND, EITHER/OR ve BUT NOT birden çok metin girdisi için geçerli değildir."
-  },
-  "platform": {
-    "altClickMac": "⌥-tıklama",
-    "shiftClick": "Shift-tıklama"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodlanmış)",

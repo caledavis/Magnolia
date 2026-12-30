@@ -3,7 +3,7 @@ import type { CodeCondition, QueryGraphConn, QueryGraphLayout, QueryGraphLogical
 import { validateCondition } from '../../utils/query-validate'
 import { Icon, faExclamationTriangle, faCircle, faXmark } from '../Icon'
 import { PaletteGroup, PaletteDivider, PaletteButton } from '../NodePalette'
-import { addsToSelection, modKey, multiSelectClickHint } from '../../utils/platform'
+import { addsToSelection } from '../../utils/platform'
 import { useTranslation } from 'react-i18next'
 import { t } from '../../i18n'
 import { isLetterKey } from '../../utils/keys'
@@ -1967,18 +1967,13 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
       <div
         style={{
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           alignItems: 'center',
           marginTop: 6,
           fontSize: 10,
           color: 'var(--text-muted)'
         }}
       >
-        <span>
-          {selNodes.size > 1
-            ? t('queryBuilder.statusSelected', { count: selNodes.size, copy: modKey('C'), paste: modKey('V') })
-            : t('queryBuilder.statusHint', { altClick: multiSelectClickHint() })}
-        </span>
         <span
           style={{
             color: condition

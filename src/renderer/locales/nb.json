@@ -1140,8 +1140,6 @@
     "removeInput": "Fjern denne inndataen",
     "addInput": "+ Legg til inndata",
     "recentre": "Sentrer",
-    "statusSelected": "{{count}} merket – {{copy}} kopier · {{paste}} lim inn · Delete for å fjerne",
-    "statusHint": "Dra koder og operatorer til lerretet · Dra for å merke · {{altClick}} for å merke flere",
     "statusError": "Feil",
     "statusReady": "Spørringen er klar",
     "statusConnect": "Koble nodene til Resultat",
@@ -1330,7 +1328,6 @@
     "selectedDocuments": "Valgte dokumenter",
     "noneSelected": "Ingen dokumenter valgt. Koble nodene til Resultat.",
     "survey": "Undersøkelse",
-    "statusHint": "Dra dokumenter og etiketter til lerretet · Koble nodene til Resultat · Dra spørsmål og respondenter fra undersøkelser hit for å velge dem",
     "canvas": "Dokumentutvalg",
     "categoryLabel": "Kategori",
     "valueLabel": "Verdi",
@@ -1857,10 +1854,6 @@
   "queryValidate": {
     "sameSentence": "Samme setning må kobles rett til Resultat: setningene den finner, kan ikke brukes som inndata til en annen boks eller nektes med NOT.",
     "textOnlyOr": "Inndata som bare er tekst, kan bare kombineres med operatoren OR. AND, EITHER/OR og BUT NOT gjelder ikke for flere tekstinndata."
-  },
-  "platform": {
-    "altClickMac": "⌥-klikk",
-    "shiftClick": "Skift-klikk"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodet)",

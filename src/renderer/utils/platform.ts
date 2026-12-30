@@ -1,4 +1,3 @@
-import { t } from '../i18n'
 /**
  * True when running on macOS. Keyboard-shortcut hints elsewhere in the
  * renderer show the platform's actual modifier — the underlying handlers
@@ -30,9 +29,6 @@ export function modKey(key: string | number): string {
 export function addsToSelection(e: { altKey: boolean; ctrlKey?: boolean; metaKey: boolean; shiftKey: boolean }): boolean {
   return e.altKey || e.metaKey || (!isMac && (e.shiftKey || !!e.ctrlKey))
 }
-
-/** How to click to select several, in the interface language. */
-export const multiSelectClickHint = (): string => t(isMac ? 'platform.altClickMac' : 'platform.shiftClick')
 
 /** A recorded key combination (utils/keys.ts keyCombo) as this platform
  *  names its keys. The combination itself always calls the Command /
