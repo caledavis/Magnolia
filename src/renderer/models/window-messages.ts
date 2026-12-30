@@ -9,6 +9,7 @@
  * `'rename-code': [guid, name]` is sent as `send('rename-code', guid, name)`
  * and received as `{ action: 'rename-code', args: [guid, name] }`.
  */
+import type { CodeQueryScope } from '../utils/code-query'
 import type { Drill } from '../components/Analysis/intercoder/IntercoderResults'
 import type { ResultsView } from '../components/Analysis/intercoder/intercoder-tables'
 import type { Measure } from '../components/Analysis/intercoder/intercoder-model'
@@ -54,15 +55,14 @@ export interface CodebookMessages {
   'add-child-code': [parentGuid: string]
   'move-code-to-top': [guid: string]
   'delete-code': [guid: string]
-  'show-in-all-documents': [codeGuid: string]
-  'show-in-active-document': [codeGuid: string]
+  'query-code': [codeGuid: string, scope: CodeQueryScope, includeSubcodes: boolean]
   'save-code': [guid: string, name: string, color: string, description: string, hotkey: number | undefined]
   /** Codes imported from a codebook file. */
   'merge-codes': [imported: Code[]]
 }
 
-/** The Codebook's right-click actions on a code: each carries just its guid. */
-export type CodeMenuAction = 'show-in-all-documents' | 'show-in-active-document' | 'recolor-child-codes' | 'add-child-code' | 'move-code-to-top' | 'delete-code'
+/** The Codebook's right-click actions on a code that carry just its guid. */
+export type CodeMenuAction = 'recolor-child-codes' | 'add-child-code' | 'move-code-to-top' | 'delete-code'
 
 /** The logbook window → the main window. */
 export interface LogbookMessages {

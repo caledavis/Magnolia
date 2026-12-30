@@ -34,8 +34,8 @@ async function spec(t) {
   t.check('Codebook: child codes take a lighter shade of their parent', await t.until(() => codes.getState().findCode(child.guid)?.color === '#ed9581'))
   api.sendCodebookUpdate('delete-code', child.guid)
   t.check('Codebook: a code is deleted', await t.until(() => codes.getState().flatCodes().length === codeCount))
-  api.sendCodebookUpdate('show-in-all-documents', money.guid)
-  t.check('Codebook: Show in all documents runs the code’s query', await settled() && queries.getState().currentQuery?.codeCondition?.codeGuid === money.guid)
+  api.sendCodebookUpdate('query-code', money.guid, 'all', true)
+  t.check('Codebook: Query runs the code’s query, with its subcodes', await settled() && queries.getState().currentQuery?.codeCondition?.codeGuid === money.guid && queries.getState().currentQuery.codeCondition.includeSubcodes === true)
   queries.getState().clearQuery()
 
   // Memo windows: a draft's first save creates it; edits and deletes.

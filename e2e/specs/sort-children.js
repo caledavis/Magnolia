@@ -58,7 +58,7 @@ async function spec(t) {
   t.check('crossing the next item on the way to it keeps it open', !!sub())
   await move([r.left + 40, r.top + r.height / 2], [r.left + 40, n.top + 5])
   await t.sleep(30)
-  t.check('moving down to the next item closes it at once, and only it', !sub() && !!main())
+  t.check('moving down to the next item, Query, closes it at once and opens that one\'s', sortItem.getAttribute('aria-expanded') === 'false' && next.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('[data-submenu]').length <= 1 && !!main())
   t.check('and unmarks Sort', !marked(sortItem) && document.activeElement === next, sortItem.outerHTML.slice(0, 200))
   hover(sortItem)
   await t.until(() => subItems().length === 3, 3000)

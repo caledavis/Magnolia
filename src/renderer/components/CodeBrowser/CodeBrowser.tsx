@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { useCodeStore } from '../../stores/code-store'
 import { useDocumentStore } from '../../stores/document-store'
-import { useQueryStore } from '../../stores/query-store'
 import { MarkdownEditor } from '../MarkdownEditor'
 import { Icon, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faPlus, faMagnifyingGlass } from '../Icon'
 import type { Code } from '../../models/types'
@@ -18,6 +17,8 @@ import { keyActivate } from '../../utils/key-activate'
 import { PANE_SORTS, type PaneSort } from '../../utils/pane-sort'
 import { SortMenuButton, SortMenuItems } from '../SortMenuButton'
 import { Submenu } from '../Submenu'
+import { CodeQueryMenu } from '../CodeQueryMenu'
+import { queryCode } from '../../utils/code-query'
 
 interface Props {
   onNewCode: () => void
@@ -99,8 +100,6 @@ function CodeTreeItem({
   onMoveCodeNear,
   onMergeInto,
   onEditMemo,
-  onQueryAllDocs,
-  onQueryActiveDoc,
   editingGuid,
   onStopEditing,
   searchQuery
@@ -120,8 +119,6 @@ function CodeTreeItem({
   onMoveCodeNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
   onMergeInto: (sourceGuid: string, targetGuid: string) => void
   onEditMemo: (guid: string) => void
-  onQueryAllDocs: (codeGuid: string) => void
-  onQueryActiveDoc: (codeGuid: string) => void
   editingGuid: string | null
   onStopEditing: () => void
   /** Active search filter (trimmed, empty when no search is running). When
@@ -504,8 +501,6 @@ function CodeTreeItem({
             onMoveCodeNear={onMoveCodeNear}
             onMergeInto={onMergeInto}
             onEditMemo={onEditMemo}
-            onQueryAllDocs={onQueryAllDocs}
-            onQueryActiveDoc={onQueryActiveDoc}
             editingGuid={editingGuid}
             onStopEditing={onStopEditing}
             searchQuery={searchQuery}
@@ -570,24 +565,13 @@ function CodeTreeItem({
             </Submenu>
           )}
           <div className="context-menu-separator" />
-          <div
-            className="context-menu-item"
-            onClick={() => {
-              onQueryAllDocs(code.guid)
+          <CodeQueryMenu
+            hasSubcodes={!!useCodeStore.getState().findCode(code.guid)?.children.length}
+            onQuery={(scope, includeSubcodes) => {
               setContextMenu(null)
+              queryCode(code.guid, scope, includeSubcodes)
             }}
-          >
-            {t('codes.showInAll')}
-          </div>
-          <div
-            className="context-menu-item"
-            onClick={() => {
-              onQueryActiveDoc(code.guid)
-              setContextMenu(null)
-            }}
-          >
-            {t('codes.showInActive')}
-          </div>
+          />
           <div className="context-menu-separator" />
           <div
             className="context-menu-item"
@@ -911,22 +895,6 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
     [addCode, findCode, t]
   )
 
-  const handleQueryAllDocs = useCallback((codeGuid: string) => {
-    useQueryStore.getState().setComplexQuery({
-      documentFilter: {},
-      codeCondition: { type: 'code', codeGuid }
-    })
-  }, [])
-
-  const handleQueryActiveDoc = useCallback((codeGuid: string) => {
-    const viewedGuid = useDocumentStore.getState().viewedDocumentGuid
-    if (!viewedGuid) return
-    useQueryStore.getState().setComplexQuery({
-      documentFilter: { sourceGuids: [viewedGuid] },
-      codeCondition: { type: 'code', codeGuid }
-    })
-  }, [])
-
   return (
     <div
       className="panel"
@@ -1057,8 +1025,6 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
               setMergeConfirm({ sourceGuid, targetGuid })
             }}
             onEditMemo={setEditingMemoGuid}
-            onQueryAllDocs={handleQueryAllDocs}
-            onQueryActiveDoc={handleQueryActiveDoc}
             editingGuid={editingCodeGuid}
             onStopEditing={() => setEditingCodeGuid(null)}
             searchQuery={trimmedSearch}

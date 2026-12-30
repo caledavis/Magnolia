@@ -3,6 +3,7 @@ import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { Markdown, markdownToHtml } from '../Markdown'
 import { MarkdownEditor } from '../MarkdownEditor'
 import { Icon, faChevronDown, faChevronRight } from '../Icon'
+import { CodeQueryMenu } from '../CodeQueryMenu'
 import type { Code, CodebookInitData } from '../../models/types'
 import { noteWindowProject, sendCodebookUpdate } from '../to-main-window'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
@@ -550,8 +551,13 @@ export function CodebookWindow() {
                 <div className="context-menu-item" onClick={() => send('recolor-child-codes')}>{t('codes.recolorChildren')}</div>
               )}
               <div className="context-menu-separator" />
-              <div className="context-menu-item" onClick={() => send('show-in-all-documents')}>{t('codes.showInAll')}</div>
-              <div className="context-menu-item" onClick={() => send('show-in-active-document')}>{t('codes.showInActive')}</div>
+              <CodeQueryMenu
+                hasSubcodes={!!findCode(guid)?.children.length}
+                onQuery={(scope, includeSubcodes) => {
+                  setContextMenu(null)
+                  sendCodebookUpdate('query-code', guid, scope, includeSubcodes)
+                }}
+              />
               <div className="context-menu-separator" />
               <div className="context-menu-item" onClick={() => send('add-child-code')}>{t('codes.addChild')}</div>
               <div className="context-menu-item" onClick={() => send('move-code-to-top')}>{t('codes.moveToTop')}</div>

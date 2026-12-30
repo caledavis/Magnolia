@@ -3,6 +3,7 @@
  * each window sends it (each hook subscribes once and acts on the project's
  * stores), and what it keeps them up to date with.
  */
+import { queryCode } from '../utils/code-query'
 import { t } from '../i18n'
 import { useLatest } from '../utils/use-latest'
 import { codeAllResults } from './code-results'
@@ -116,16 +117,9 @@ export function useCodebookMessages(): void {
           sendCodebookData()
           break
         }
-        case 'show-in-all-documents': {
-          const [codeGuid] = args
-          useQueryStore.getState().setComplexQuery({ documentFilter: {}, codeCondition: { type: 'code', codeGuid } })
-          break
-        }
-        case 'show-in-active-document': {
-          const [codeGuid] = args
-          const viewedGuid = useDocumentStore.getState().viewedDocumentGuid
-          if (!viewedGuid) break
-          useQueryStore.getState().setComplexQuery({ documentFilter: { sourceGuids: [viewedGuid] }, codeCondition: { type: 'code', codeGuid } })
+        case 'query-code': {
+          const [codeGuid, scope, includeSubcodes] = args
+          queryCode(codeGuid, scope, includeSubcodes)
           break
         }
         case 'save-code': {

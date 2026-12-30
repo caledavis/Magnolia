@@ -13,6 +13,10 @@ const MARGIN = 16
 
 interface Point { x: number; y: number }
 
+/** Sent to an item when the submenu that was open beside it gives way to it:
+ *  if it has a submenu of its own, that opens. */
+const TAKE_OVER = 'magnolia-submenu-take-over'
+
 /** Whether a pointer going from one point to another is on its way to a box
  *  beside it: carried on, its path meets the box's near edge. */
 export function headingFor(from: Point, to: Point, box: { left: number; right: number; top: number; bottom: number }): boolean {
@@ -31,7 +35,7 @@ export function headingFor(from: Point, to: Point, box: { left: number; right: n
  * opposite arrow, or Escape, closes just the submenu. The keys within it are
  * every menu's (utils/keyboard-access.ts). Going to another item closes it at
  * once, unless the pointer is only crossing that item on its way to the
- * submenu.
+ * submenu. A menu can hold several of these; only one is open at a time.
  *
  * `children` are the submenu's `.context-menu-item`s; choosing one should
  * close the menu this item is in, which takes the submenu with it.
@@ -55,6 +59,18 @@ export function Submenu({ label, children }: { label: string; children: React.Re
     key === (getComputedStyle(itemRef.current!).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
 
   useEffect(() => {
+    const item = itemRef.current
+    const takeOver = () => setOpen(true)
+    item?.addEventListener(TAKE_OVER, takeOver)
+    return () => item?.removeEventListener(TAKE_OVER, takeOver)
+  }, [])
+
+  /** Another submenu of the same menu is open, and will give way (or not, if
+   *  the pointer is only passing). */
+  const besideOpen = () =>
+    [...(itemRef.current?.closest('.context-menu')?.querySelectorAll('[aria-expanded="true"]') ?? [])].some((el) => el !== itemRef.current)
+
+  useEffect(() => {
     if (!open) return
     if (enterRef.current) {
       enterRef.current = false
@@ -65,9 +81,13 @@ export function Submenu({ label, children }: { label: string; children: React.Re
     let byKey = false
     const close = () => setOpen(false)
     /** The item an event is on, if it's another item of this menu. */
-    const onAnother = (target: EventTarget | null): boolean => {
+    const onAnother = (target: EventTarget | null): Element | null => {
       const item = (target as Element | null)?.closest?.('.context-menu-item')
-      return !!item && item !== itemRef.current && !menuRef.current?.contains(item)
+      return item && item !== itemRef.current && !menuRef.current?.contains(item) ? item : null
+    }
+    const giveWay = (item: Element) => {
+      close()
+      item.dispatchEvent(new CustomEvent(TAKE_OVER))
     }
     const onPointer = (e: MouseEvent) => {
       byKey = false
@@ -76,10 +96,10 @@ export function Submenu({ label, children }: { label: string; children: React.Re
       const another = onAnother(e.target)
       if (another) {
         const box = menuRef.current?.getBoundingClientRect()
-        if (!box || !trail.length || !headingFor(trail[0], at, box)) { close(); return }
-        timer = setTimeout(close, LINGER_MS)
+        if (!box || !trail.length || !headingFor(trail[0], at, box)) { giveWay(another); return }
+        timer = setTimeout(() => giveWay(another), LINGER_MS)
       }
-      setCrossing(another)
+      setCrossing(!!another)
       if (e.type === 'mousemove') trail = [...trail, at].slice(-TRAIL)
     }
     const onKey = () => { byKey = true }
@@ -109,7 +129,7 @@ export function Submenu({ label, children }: { label: string; children: React.Re
         aria-haspopup="menu"
         aria-expanded={open}
         data-submenu-open={open && !crossing ? '' : undefined}
-        onMouseEnter={() => setOpen(true)}
+        onMouseEnter={() => { if (!besideOpen()) setOpen(true) }}
         // A click from the keyboard (Enter, Space) has no detail.
         onClick={(e) => (e.detail === 0 ? enter() : setOpen(true))}
         onKeyDown={(e) => {
