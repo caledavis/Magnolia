@@ -6,7 +6,7 @@ import { Icon, faBarsStaggered } from '../Icon'
 import { type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
 import { DocumentsSection } from './DocumentsSection'
 import { documentFilterFromConfig } from './documents-filter'
-import { truncate, filteredSourcesOf, applySurveyCellScope, cellScopeOf, contentLength } from './analysis-helpers'
+import { truncate, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
 import { generateGuid } from '../../utils/guid'
 import {
   type GroupByEntry,
@@ -22,6 +22,7 @@ import {
   buildSurveyAwareColumns,
   type QuestionScopeRef
 } from './survey-grouping'
+import { ORDERS, rowSegments, segmentBox, segmentTitle } from './code-orders-chart'
 import { useLiveAnalysisData } from './use-live-analysis-data'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
@@ -29,7 +30,6 @@ import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
 import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
 import { useTranslation } from 'react-i18next'
-import { formatPercent } from '../../i18n'
 import { isCodeDrag, draggedCodeGuids } from '../../utils/code-drag'
 import type { CellScope } from '../../utils/narrow-query'
 import { keyActivate, dropZone } from '../../utils/key-activate'
@@ -42,6 +42,8 @@ interface Props {
     docFilter: DocumentFilterState
     groupByTags?: string[]
     groupBy?: GroupByEntry[]
+    /** Leave out what none of the codes are on, so the coded parts fill the stripes. */
+    excludeUncoded?: boolean
     /** Up to 1.9; now in docFilter (see documentFilterFromConfig). */
     questionScope?: QuestionScopeRef[]
     guid: string
@@ -56,113 +58,6 @@ interface Props {
 }
 
 
-
-/** Build a color stripe for a single document showing code positions along a normalized line. */
-interface CodeSegment {
-  /** Normalized start 0..1 */
-  start: number
-  /** Normalized end 0..1 */
-  end: number
-  color: string
-  codeGuid: string
-  codeName: string
-}
-
-/** Lay a survey's codable (open-ended) cells end-to-end. Returns the
- *  total codepoint length and each cell's start offset, so cell-relative
- *  selection offsets can be turned into a source-relative 0..1 position
- *  normalized over the codable text (not the raw CSV). */
-function surveyCellLayout(
-  data: AnalysisInitData,
-  sourceGuid: string
-): { total: number; offsetByCell: Map<string, number>; lengthByCell: Map<string, number> } {
-  const cells = data.surveyCodableCells?.[sourceGuid] || []
-  let total = 0
-  const offsetByCell = new Map<string, number>()
-  const lengthByCell = new Map<string, number>()
-  for (const c of cells) {
-    const len = Array.from(c.text).length
-    offsetByCell.set(c.respondentId + ' ' + c.questionId, total)
-    lengthByCell.set(c.respondentId + ' ' + c.questionId, len)
-    total += len
-  }
-  return { total, offsetByCell, lengthByCell }
-}
-
-/** A coding's text span clipped to its document (or cell), or null when it
- *  has none: a PDF / image region, or a video coding made on the timeline
- *  before the transcript had timing (0–0) — those have no place in the
- *  text to draw. Clipping keeps a coding that runs past the end (an
- *  edited or foreign file) inside its own slot. */
-function textSpan(sel: { startPosition: number; endPosition: number; pdfRegion?: unknown }, len: number): { start: number; end: number } | null {
-  if (sel.pdfRegion) return null
-  const start = Math.max(0, Math.min(len, sel.startPosition))
-  const end = Math.max(0, Math.min(len, sel.endPosition))
-  return end > start ? { start, end } : null
-}
-
-function buildSegments(
-  data: AnalysisInitData,
-  sourceGuid: string,
-  codeGuids: string[],
-  codeMap: Map<string, { name: string; color?: string }>
-): CodeSegment[] {
-  const sels = data.sourceSelections[sourceGuid] || []
-  const segments: CodeSegment[] = []
-  const src = data.sources.find((s) => s.guid === sourceGuid)
-
-  if (src?.sourceType === 'survey') {
-    // Position codings within the concatenated codable cells, not the
-    // raw CSV — survey offsets are cell-relative.
-    const { total, offsetByCell, lengthByCell } = surveyCellLayout(data, sourceGuid)
-    if (total === 0) return []
-    for (const sel of sels) {
-      if (!sel.surveyCell) continue
-      const cellKey = sel.surveyCell.respondentId + ' ' + sel.surveyCell.questionId
-      const base = offsetByCell.get(cellKey)
-      if (base === undefined) continue
-      const span = textSpan(sel, lengthByCell.get(cellKey) ?? 0)
-      if (!span) continue
-      for (const coding of sel.codings) {
-        if (!codeGuids.includes(coding.codeGuid)) continue
-        const info = codeMap.get(coding.codeGuid)
-        segments.push({
-          start: (base + span.start) / total,
-          end: (base + span.end) / total,
-          color: info?.color || '#888',
-          codeGuid: coding.codeGuid,
-          codeName: info?.name || ''
-        })
-      }
-    }
-    segments.sort((a, b) => a.start - b.start || a.end - b.end)
-    return segments
-  }
-
-  const totalCp = contentLength(data, sourceGuid)
-  if (totalCp === 0) return []
-
-  for (const sel of sels) {
-    const span = textSpan(sel, totalCp)
-    if (!span) continue
-    for (const coding of sel.codings) {
-      if (!codeGuids.includes(coding.codeGuid)) continue
-      const info = codeMap.get(coding.codeGuid)
-      segments.push({
-        start: span.start / totalCp,
-        end: span.end / totalCp,
-        color: info?.color || '#888',
-        codeGuid: coding.codeGuid,
-        codeName: info?.name || ''
-      })
-    }
-  }
-
-  // Sort by start position for a clean visual
-  segments.sort((a, b) => a.start - b.start || a.end - b.end)
-  return segments
-}
-
 export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   const { t } = useTranslation()
   const [docFilter, setDocFilter] = useState<DocumentFilterState>(documentFilterFromConfig(savedConfig))
@@ -170,6 +65,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   const [groupBy, setGroupBy] = useState<GroupByEntry[]>(
     () => savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags)
   )
+  const [excludeUncoded, setExcludeUncoded] = useState(savedConfig?.excludeUncoded ?? false)
   const live = useLiveAnalysisData()
   const data = useMemo(() => {
     return applySurveyCellScope({ ...propData, ...live }, docFilter)
@@ -185,13 +81,14 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
 
   // Dirty tracking (see useToolDirtyState).
   const currentConfig = useMemo(
-    () => ({ codeGuids, docFilter, groupBy }),
-    [codeGuids, docFilter, groupBy]
+    () => ({ codeGuids, docFilter, groupBy, excludeUncoded }),
+    [codeGuids, docFilter, groupBy, excludeUncoded]
   )
   const [initialBaseline] = useState(() => ({
     codeGuids: savedConfig?.codeGuids ?? [],
     docFilter: documentFilterFromConfig(savedConfig),
     groupBy: savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags),
+    excludeUncoded: savedConfig?.excludeUncoded ?? false
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -199,6 +96,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
     setCodeGuids(baseline.codeGuids)
     setDocFilter(baseline.docFilter)
     setGroupBy(baseline.groupBy)
+    setExcludeUncoded(baseline.excludeUncoded)
   }, [baseline])
 
   const filteredSourceGuids = useMemo(
@@ -255,81 +153,10 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
     return layout
   }, [rows, headerGroups])
 
-  // Build segments for each row, concatenating documents end-to-end when grouped
-  const rowSegments = useMemo(() => {
-    return rows.map((row) => {
-      // A tag-grouped row counts only that tag's survey cells; a
-      // respondent row counts only that respondent's cells.
-      const rd = row.respondentRef
-        ? applySurveyCellScope(data, { respondentScope: [row.respondentRef] })
-        : row.tagScopeGuids
-          ? applySurveyCellScope(data, { tagGuids: row.tagScopeGuids })
-          : data
-      if (row.sourceGuids.length === 1) {
-        return buildSegments(rd, row.sourceGuids[0], codeGuids, codeMap)
-      }
-      // Multiple sources: concatenate end-to-end, normalizing positions
-      // across the combined length. Surveys contribute their codable
-      // (open-ended) length, not the raw CSV, and their cell-relative
-      // selection offsets are placed within each cell's slot.
-      let totalCp = 0
-      const layouts: ({ total: number; offsetByCell: Map<string, number>; lengthByCell: Map<string, number> } | null)[] = []
-      const sourceLengths: number[] = []
-      for (const sg of row.sourceGuids) {
-        const isSurvey = rd.sources.find((s) => s.guid === sg)?.sourceType === 'survey'
-        if (isSurvey) {
-          const layout = surveyCellLayout(rd, sg)
-          layouts.push(layout)
-          sourceLengths.push(layout.total)
-          totalCp += layout.total
-        } else {
-          const len = contentLength(data, sg)
-          layouts.push(null)
-          sourceLengths.push(len)
-          totalCp += len
-        }
-      }
-      if (totalCp === 0) return []
-      const segments: CodeSegment[] = []
-      let offset = 0
-      for (let i = 0; i < row.sourceGuids.length; i++) {
-        const sg = row.sourceGuids[i]
-        const len = sourceLengths[i]
-        if (len === 0) continue
-        const layout = layouts[i]
-        const sels = rd.sourceSelections[sg] || []
-        for (const sel of sels) {
-          // For surveys, shift cell-relative offsets by the cell's slot.
-          let base = offset
-          let slot = len
-          if (layout) {
-            if (!sel.surveyCell) continue
-            const cellKey = sel.surveyCell.respondentId + ' ' + sel.surveyCell.questionId
-            const cellOff = layout.offsetByCell.get(cellKey)
-            if (cellOff === undefined) continue
-            base = offset + cellOff
-            slot = layout.lengthByCell.get(cellKey) ?? 0
-          }
-          const span = textSpan(sel, slot)
-          if (!span) continue
-          for (const coding of sel.codings) {
-            if (!codeGuids.includes(coding.codeGuid)) continue
-            const info = codeMap.get(coding.codeGuid)
-            segments.push({
-              start: (base + span.start) / totalCp,
-              end: (base + span.end) / totalCp,
-              color: info?.color || '#888',
-              codeGuid: coding.codeGuid,
-              codeName: info?.name || ''
-            })
-          }
-        }
-        offset += len
-      }
-      segments.sort((a, b) => a.start - b.start || a.end - b.end)
-      return segments
-    })
-  }, [rows, codeGuids, data, codeMap])
+  const segments = useMemo(
+    () => rows.map((row) => rowSegments(data, row, codeGuids, codeMap, excludeUncoded)),
+    [rows, codeGuids, data, codeMap, excludeUncoded]
+  )
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -369,12 +196,12 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
       guid: analysisGuid,
       toolType: 'code-orders',
       name,
-      config: { codeGuids, docFilter, groupBy }
+      config: { codeGuids, docFilter, groupBy, excludeUncoded }
     })
-    setBaseline({ codeGuids, docFilter, groupBy })
+    setBaseline({ codeGuids, docFilter, groupBy, excludeUncoded })
     if (inTab) inTab.onSaved(analysisGuid, name)
     else setTimeout(() => window.close(), 200)
-  }, [analysisGuid, codeGuids, docFilter, groupBy, inTab, setBaseline])
+  }, [analysisGuid, codeGuids, docFilter, groupBy, excludeUncoded, inTab, setBaseline])
 
   useRegisterToolSave(inTab?.tabId, () => {
     if (isExisting) {
@@ -388,11 +215,8 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   // SVG dimensions. groupLabelW reserves space to the left of the
   // document label for the category/folder name when rows are grouped;
   // it stays at 0 (no extra space) when the table isn't grouped.
-  const groupLabelW = hasGroupedHeader ? 80 : 0
-  const labelW = 160
-  const stripeH = 18
-  const rowGap = 4
-  const stripeW = 600
+  const groupLabelW = hasGroupedHeader ? ORDERS.group : 0
+  const { label: labelW, height: stripeH, gap: rowGap, stripe: stripeW } = ORDERS
   const svgW = groupLabelW + labelW + stripeW + 20
   const svgH = rows.length > 0 ? 10 + rows.length * (stripeH + rowGap) + 6 : 60
 
@@ -602,9 +426,15 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, position: 'relative', zIndex: 1 }}>
             <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('analysis.results')}</span>
-            <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportSvg} disabled={codeGuids.length === 0 || rows.length === 0}>
-              {t('analysis.exportSvg')}
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                <input type="checkbox" checked={excludeUncoded} onChange={(e) => setExcludeUncoded(e.target.checked)} style={{ margin: 0 }} />
+                {t('codeOrders.excludeUncoded')}
+              </label>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportSvg} disabled={codeGuids.length === 0 || rows.length === 0}>
+                {t('analysis.exportSvg')}
+              </button>
+            </div>
           </div>
 
           {/* Code pills for removal */}
@@ -646,7 +476,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                         fill={themeColors.textSecondary}
                         style={{ dominantBaseline: 'middle' } as any}
                       >
-                        {truncate(b.label, 12)}
+                        {truncate(b.label, ORDERS.groupChars)}
                       </text>
                       <line
                         x1={groupLabelW - 4}
@@ -661,7 +491,6 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                 })}
                 {rows.slice(firstRow, lastRow).map((row, k) => {
                   const ri = firstRow + k
-                  const segments = rowSegments[ri]
                   const y = 10 + ri * (stripeH + rowGap)
                   return (
                     <g key={row.id}>
@@ -674,7 +503,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                         fill={themeColors.textPrimary}
                         style={{ dominantBaseline: 'middle' } as any}
                       >
-                        {truncate(row.label, 22)}
+                        {truncate(row.label, ORDERS.labelChars)}
                       </text>
 
                       {/* Background stripe */}
@@ -690,15 +519,14 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                       />
 
                       {/* Code segments */}
-                      {segments.map((seg, si) => {
-                        const x = groupLabelW + labelW + seg.start * stripeW
-                        const w = Math.max(1, (seg.end - seg.start) * stripeW)
+                      {segments[ri].map((seg, si) => {
+                        const box = segmentBox(seg, stripeW, excludeUncoded)
                         return (
                           <rect
                             key={si}
-                            x={x}
+                            x={groupLabelW + labelW + box.x}
                             y={y + 1}
-                            width={w}
+                            width={box.width}
                             height={stripeH - 2}
                             fill={seg.color}
                             opacity={0.8}
@@ -711,7 +539,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                               window.api.sendAnalysisAction('run-code-in-doc-query', seg.codeGuid, row.sourceGuids, filteredSourceGuids, surveyScope(row))
                             }}
                           >
-                            <title>{`${seg.codeName} (${formatPercent(seg.start * 100, 0)}–${formatPercent(seg.end * 100, 0)})`}</title>
+                            <title>{segmentTitle(seg)}</title>
                           </rect>
                         )
                       })}

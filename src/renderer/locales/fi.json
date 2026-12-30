@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Rakenna visualisointi vetämällä koodeja Koodit-paneelista",
-    "selectDocuments": "Valitse dokumentit yllä olevalla dokumenttien valitsimella"
+    "selectDocuments": "Valitse dokumentit yllä olevalla dokumenttien valitsimella",
+    "excludeUncoded": "Jätä koodaamattomat osat pois"
   },
   "combos": {
     "phraseTimes_one": "”{{phrase}}”: {{count}} kerta. Etsi klikkaamalla",
@@ -1771,7 +1772,6 @@
     "noMatches": "(ei osumia)",
     "noCodes": "(tässä analyysissa ei ole koodeja)",
     "noQueries": "(tässä analyysissa ei ole hakuja)",
-    "noCodesShort": "(ei koodeja)",
     "noDocuments": "(ei dokumentteja rajauksessa)",
     "noWords": "(ei sanoja)",
     "noAssociated": "(ei assosioituneita sanoja)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} – taulukot työkalulle {{tool}} ovat tulossa.",
     "couldNotRegenerate": "Tätä analyysia ei voitu luoda uudelleen.",
     "respondentN": "Vastaaja {{n}}",
-    "codeOrder": "Koodien järjestys",
     "preview": "Esikatselu",
     "previewUpdating": "Päivitetään…",
     "showPreview": "Näytä esikatselu",

@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Ziehen Sie Codes aus dem Bereich „Codes“, um die Darstellung aufzubauen",
-    "selectDocuments": "Wählen Sie Dokumente mit der Dokumentauswahl oben"
+    "selectDocuments": "Wählen Sie Dokumente mit der Dokumentauswahl oben",
+    "excludeUncoded": "Uncodierte Segmente ausschließen"
   },
   "combos": {
     "phraseTimes_one": "„{{phrase}}“: {{count}}-mal. Zum Suchen klicken",
@@ -1771,7 +1772,6 @@
     "noMatches": "(keine Treffer)",
     "noCodes": "(keine Codes in dieser Analyse)",
     "noQueries": "(keine Abfragen in dieser Analyse)",
-    "noCodesShort": "(keine Codes)",
     "noDocuments": "(keine Dokumente im Umfang)",
     "noWords": "(keine Wörter)",
     "noAssociated": "(keine assoziierten Wörter)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} – Tabellen für {{tool}} folgen bald.",
     "couldNotRegenerate": "Diese Analyse konnte nicht neu erstellt werden.",
     "respondentN": "Befragte Person {{n}}",
-    "codeOrder": "Reihenfolge der Codes",
     "preview": "Vorschau",
     "previewUpdating": "Wird aktualisiert…",
     "showPreview": "Vorschau einblenden",

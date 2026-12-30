@@ -49,6 +49,7 @@ import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codeRowDepths } from '../../utils/code-tree'
 import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView } from './code-frequency-chart'
+import { ordersHtml, rowSegments } from './code-orders-chart'
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
@@ -71,10 +72,12 @@ export const REPORT_TABLE_CSS = `
   table.report-table td.zero { color: #bbb; }
   table.report-table tr.total td { border-top: 2px solid #aab4c0; font-weight: 700; background: #eef1f5; }
   .report-note { font-size: 10px; color: #555; margin: 2px 0 4px 0; }
-  table.report-co td.co-seq { text-align: start; white-space: normal; line-height: 1.8; }
+  .report-orders { margin: 6px 0 12px; }
+  .report-orders svg { display: block; width: 100%; height: auto; break-inside: avoid; page-break-inside: avoid; }
   .co-chip { display: inline-block; white-space: nowrap; }
+  /* (Printing leaves out backgrounds otherwise.) */
+  .dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .co-chip .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-end: 3px; vertical-align: middle; }
-  .co-arrow { color: #767676; margin: 0 5px; }
   /* Grid tables, matching the on-screen Codes-in-Documents / Results-in-
      Documents / Co-Occurrences look: rotated headers, fixed 50x32 cells,
      subtotal / band tints, and (in Visual mode) sized colour boxes. */
@@ -454,71 +457,24 @@ function codeCoOccurrencesHtml(config: any, options: AnalysisItemOptions): strin
   return `<div class="report-wide${wide ? ' report-wide-rotate' : ''}"><table class="report-grid">${headerRow}${body}${totalRow}</table></div>`
 }
 
-// ── Code Orders (ordered code sequence per document) ───────────────
+// ── Code Orders (each document's codes along a stripe) ───────────────
 
-function orderedCodeChips(
-  d: AnalysisInitData,
-  sourceGuids: string[],
-  codeGuids: string[],
-  codeMap: Map<string, { name: string; color?: string }>
-): string {
-  const seq: { name: string; color: string }[] = []
-  for (const sg of sourceGuids) {
-    const sels = d.sourceSelections[sg] || []
-    const local: { start: number; name: string; color: string }[] = []
-    // A survey's codings are cell-relative: order them by their cell's
-    // place among the codable cells first, as the tool does.
-    const cellBase = new Map<string, number>()
-    let at = 0
-    for (const c of d.surveyCodableCells?.[sg] || []) {
-      cellBase.set(c.respondentId + ' ' + c.questionId, at)
-      at += Array.from(c.text).length
-    }
-    for (const sel of sels) {
-      // As in the tool: a coding with no place in the text (a region, or a
-      // video coding with no transcript span) can't be put in order.
-      if (sel.pdfRegion || sel.endPosition <= sel.startPosition) continue
-      let base = 0
-      if (sel.surveyCell) {
-        const b = cellBase.get(sel.surveyCell.respondentId + ' ' + sel.surveyCell.questionId)
-        if (b === undefined) continue
-        base = b
-      }
-      for (const coding of sel.codings) {
-        if (!codeGuids.includes(coding.codeGuid)) continue
-        const info = codeMap.get(coding.codeGuid)
-        local.push({ start: base + sel.startPosition, name: info?.name || t('analysis.code'), color: info?.color || '#888' })
-      }
-    }
-    local.sort((a, b) => a.start - b.start)
-    for (const l of local) seq.push({ name: l.name, color: l.color })
-  }
-  if (seq.length === 0) return `<span class="empty">${escHtml(t('reports.noCodesShort'))}</span>`
-  return seq
-    .map((s) => `<span class="co-chip"><span class="dot" style="background:${s.color}"></span>${escHtml(s.name)}</span>`)
-    .join('<span class="co-arrow">→</span>')
-}
-
-function codeOrdersHtml(config: any, _options: AnalysisItemOptions): string {
+function codeOrdersHtml(config: any, options: AnalysisItemOptions): string {
   const codeGuids: string[] = config?.codeGuids ?? []
   if (codeGuids.length === 0) return `<div class="empty">${escHtml(t('reports.noCodes'))}</div>`
   const { data, docFilter } = scopedData('code-orders', config)
   const filtered = filteredSourcesOf(data, docFilter)
   const sourceMap = new Map<string, string>(data.sources.map((s) => [s.guid, s.name]))
-  const codeMap = new Map(data.codes.map((c) => [c.guid, { name: c.name, color: c.color }]))
-  const { columns: rows } = buildSurveyAwareColumns(config?.groupBy ?? [], data, filtered, sourceMap, { includeSubtotals: false })
+  const codeMap = new Map(data.codes.map((c) => [c.guid, c]))
+  const { columns: rows, headerGroups } = buildSurveyAwareColumns(config?.groupBy ?? [], data, filtered, sourceMap, { includeSubtotals: false })
   if (rows.length === 0) return `<div class="empty">${escHtml(t('reports.noDocuments'))}</div>`
-  const body = rows
-    .map((row) => {
-      const rd = row.respondentRef
-        ? applySurveyCellScope(data, { respondentScope: [row.respondentRef] })
-        : row.tagScopeGuids
-          ? applySurveyCellScope(data, { tagGuids: row.tagScopeGuids })
-          : data
-      return `<tr><td class="rowhead">${escHtml(row.label)}</td><td class="co-seq">${orderedCodeChips(rd, row.sourceGuids, codeGuids, codeMap)}</td></tr>`
-    })
-    .join('')
-  return `<div class="report-wide"><table class="report-table report-co"><thead><tr><th class="rowhead">${escHtml(t('reports.document'))}</th><th class="rowhead">${escHtml(t('reports.codeOrder'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
+  const excludeUncoded = options.excludeUncoded ?? !!config?.excludeUncoded
+  const key = codeGuids
+    .flatMap((g) => codeMap.get(g) ?? [])
+    .map((c) => `<span class="co-chip"><span class="dot" style="background:${escHtml(c.color || '#888')}"></span>${escHtml(c.name)}</span>`)
+    .join(' &nbsp; ')
+  const stripes = rows.map((row) => ({ label: row.label, segments: rowSegments(data, row, codeGuids, codeMap, excludeUncoded) }))
+  return `<p class="report-note">${key}</p><div class="report-orders">${ordersHtml(stripes, headerGroups, excludeUncoded)}</div>`
 }
 
 // ── Word Frequencies visualisations (bar chart + word cloud) ───────

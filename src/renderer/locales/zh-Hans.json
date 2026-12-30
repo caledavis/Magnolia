@@ -1552,7 +1552,8 @@
   },
   "codeOrders": {
     "dragCodes": "从“代码”窗格拖入代码以构建可视化",
-    "selectDocuments": "使用上方的文档选择器选择文档"
+    "selectDocuments": "使用上方的文档选择器选择文档",
+    "excludeUncoded": "排除未编码片段"
   },
   "combos": {
     "phraseTimes_other": "“{{phrase}}”：{{count}} 次。点按以搜索",
@@ -1702,7 +1703,6 @@
     "noMatches": "（无匹配）",
     "noCodes": "（此分析中没有代码）",
     "noQueries": "（此分析中没有查询）",
-    "noCodesShort": "（无代码）",
     "noDocuments": "（范围内没有文档）",
     "noWords": "（无词语）",
     "noAssociated": "（无关联词）",
@@ -1713,7 +1713,6 @@
     "comingSoon": "{{name}}——{{tool}} 的表格生成即将推出。",
     "couldNotRegenerate": "无法重新生成此分析。",
     "respondentN": "受访者 {{n}}",
-    "codeOrder": "代码顺序",
     "preview": "预览",
     "previewUpdating": "正在更新…",
     "showPreview": "显示预览",

@@ -168,4 +168,14 @@ async function spec(t) {
     await t.sleep(100)
     t.check('a document with none of the codes says so', blocks().length === 0 && [...document.querySelectorAll('div')].some((d) => t.visible(d) && d.textContent === 'None of these codes are used here'), options()[bare].textContent)
   } else t.check('the sample has a document with none of the codes', false)
+
+  // With no codes yet, the information opens over the hint to add some.
+  docs.getState().openToolTab((() => { const id = tabIds.makeAnalysisTabId('code-frequencies', 'empty'); tabs.getState().add(id, { toolType: 'code-frequencies', title: 'Code Frequencies', poppedOut: false }); return id })())
+  const hint = await t.until(() => [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.textContent === 'Drag codes from the Code Browser to build the grid'), 5000)
+  ;[...document.querySelectorAll('button[aria-label="How are these percentages calculated?"]')].find(t.visible).click()
+  await t.sleep(200)
+  const info = [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.textContent === 'How frequencies are calculated').parentElement
+  const [h, b] = [hint.getBoundingClientRect(), info.getBoundingClientRect()]
+  const [x, y] = [(Math.max(h.left, b.left) + Math.min(h.right, b.right)) / 2, (Math.max(h.top, b.top) + Math.min(h.bottom, b.bottom)) / 2]
+  t.check('the information is over the hint beneath it', h.right > b.left && h.bottom > b.top && info.contains(document.elementFromPoint(x, y)), document.elementFromPoint(x, y)?.textContent.slice(0, 40))
 }

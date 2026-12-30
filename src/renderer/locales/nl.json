@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Sleep codes vanuit het paneel Codes om de visualisatie op te bouwen",
-    "selectDocuments": "Selecteer documenten met de documentkiezer hierboven"
+    "selectDocuments": "Selecteer documenten met de documentkiezer hierboven",
+    "excludeUncoded": "Ongecodeerde segmenten weglaten"
   },
   "combos": {
     "phraseTimes_one": "\"{{phrase}}\": {{count}} keer. Klik om te zoeken",
@@ -1771,7 +1772,6 @@
     "noMatches": "(geen overeenkomsten)",
     "noCodes": "(geen codes in deze analyse)",
     "noQueries": "(geen query's in deze analyse)",
-    "noCodesShort": "(geen codes)",
     "noDocuments": "(geen documenten in bereik)",
     "noWords": "(geen woorden)",
     "noAssociated": "(geen geassocieerde woorden)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} — tabellen voor {{tool}} komen binnenkort.",
     "couldNotRegenerate": "Kan deze analyse niet opnieuw maken.",
     "respondentN": "Respondent {{n}}",
-    "codeOrder": "Volgorde van codes",
     "preview": "Voorbeeld",
     "previewUpdating": "Bijwerken…",
     "showPreview": "Voorbeeld tonen",

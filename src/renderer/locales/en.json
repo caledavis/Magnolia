@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Drag codes from the Code Browser to build the visualisation",
-    "selectDocuments": "Select documents using the Document Selector above"
+    "selectDocuments": "Select documents using the Document Selector above",
+    "excludeUncoded": "Exclude Uncoded Segments"
   },
   "combos": {
     "phraseTimes_one": "“{{phrase}}”: {{count}} time. Click to search",
@@ -1771,7 +1772,6 @@
     "noMatches": "(no matches)",
     "noCodes": "(no codes in this analysis)",
     "noQueries": "(no queries in this analysis)",
-    "noCodesShort": "(no codes)",
     "noDocuments": "(no documents in scope)",
     "noWords": "(no words)",
     "noAssociated": "(no associated words)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} — table generation for {{tool}} is coming soon.",
     "couldNotRegenerate": "Could not regenerate this analysis.",
     "respondentN": "Respondent {{n}}",
-    "codeOrder": "Order of codes",
     "preview": "Preview",
     "previewUpdating": "Updating…",
     "showPreview": "Show Preview",

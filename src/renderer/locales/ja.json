@@ -1552,7 +1552,8 @@
   },
   "codeOrders": {
     "dragCodes": "コードブラウザからコードをドラッグして図を作ります",
-    "selectDocuments": "上のドキュメントセレクタでドキュメントを選んでください"
+    "selectDocuments": "上のドキュメントセレクタでドキュメントを選んでください",
+    "excludeUncoded": "コード化されていないセグメントを除外"
   },
   "combos": {
     "phraseTimes_other": "「{{phrase}}」：{{count}} 回。クリックして検索",
@@ -1702,7 +1703,6 @@
     "noMatches": "（一致なし）",
     "noCodes": "（この分析にはコードがありません）",
     "noQueries": "（この分析にはクエリがありません）",
-    "noCodesShort": "（コードなし）",
     "noDocuments": "（対象のドキュメントがありません）",
     "noWords": "（単語なし）",
     "noAssociated": "（関連語なし）",
@@ -1713,7 +1713,6 @@
     "comingSoon": "{{name}} — {{tool}} の表は近日対応予定です。",
     "couldNotRegenerate": "この分析を再生成できませんでした。",
     "respondentN": "回答者 {{n}}",
-    "codeOrder": "コードの順序",
     "preview": "プレビュー",
     "previewUpdating": "更新中…",
     "showPreview": "プレビューを表示",

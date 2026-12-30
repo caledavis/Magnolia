@@ -73,13 +73,13 @@ const REORDER_MIME = 'application/x-magnolia-report-reorder'
 
 /** Which display options each analysis tool exposes (the toggles the
  *  tool itself shows). Drives the per-item options row. */
-const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; grid?: boolean }> = {
+const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; grid?: boolean; uncoded?: boolean }> = {
   'codes-in-documents': { totalsOnly: true, binary: true, visual: true },
   'framework-matrix': {},
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
   'code-frequencies': { grid: true },
-  'code-orders': {},
+  'code-orders': { uncoded: true },
   'word-frequencies': { barChart: true, wordCloud: true },
   'word-combinations': {},
   'relationship-map': {},
@@ -681,7 +681,7 @@ function ReportRow({
       )}
 
       {/* Analysis: display options. */}
-      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.grid) && (
+      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.grid || caps.uncoded) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
           {(caps.barChart || caps.wordCloud || caps.grid) && <TableOption item={item} onSetOption={onSetOption} />}
           {caps.totalsOnly && (
@@ -699,11 +699,19 @@ function ReportRow({
           {caps.wordCloud && (
             <OptionToggle label={t('reports.wordCloud')} checked={!!item.options.wordCloud} onChange={(v) => onSetOption('wordCloud', v)} />
           )}
+          {caps.uncoded && <UncodedOption item={item} onSetOption={onSetOption} />}
           {caps.grid && <ChartOptions item={item} onSetOption={onSetOption} />}
         </div>
       )}
     </div>
   )
+}
+
+/** Code Orders: whether to leave out the uncoded segments. */
+function UncodedOption({ item, onSetOption }: { item: Extract<ReportItem, { kind: 'analysis' }>; onSetOption: SetOption }) {
+  const { t } = useTranslation()
+  const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config) as { excludeUncoded?: boolean } | undefined
+  return <OptionToggle label={t('codeOrders.excludeUncoded')} checked={item.options.excludeUncoded ?? !!config?.excludeUncoded} onChange={(v) => onSetOption('excludeUncoded', v)} />
 }
 
 /** Whether to include the table with the charts. With none, it always is. */

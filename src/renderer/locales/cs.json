@@ -1732,7 +1732,8 @@
   },
   "codeOrders": {
     "dragCodes": "Vizualizaci sestavíte přetažením kódů z prohlížeče kódů",
-    "selectDocuments": "Vyberte dokumenty pomocí výběru dokumentů nahoře"
+    "selectDocuments": "Vyberte dokumenty pomocí výběru dokumentů nahoře",
+    "excludeUncoded": "Vynechat nekódované segmenty"
   },
   "combos": {
     "phraseTimes_one": "„{{phrase}}“: {{count}}krát. Klepnutím vyhledáte",
@@ -1909,7 +1910,6 @@
     "noMatches": "(žádné shody)",
     "noCodes": "(žádné kódy v této analýze)",
     "noQueries": "(žádné dotazy v této analýze)",
-    "noCodesShort": "(žádné kódy)",
     "noDocuments": "(žádné dokumenty v rozsahu)",
     "noWords": "(žádná slova)",
     "noAssociated": "(žádná asociovaná slova)",
@@ -1920,7 +1920,6 @@
     "comingSoon": "{{name}} – generování tabulek pro {{tool}} brzy přibude.",
     "couldNotRegenerate": "Tuto analýzu se nepodařilo znovu vygenerovat.",
     "respondentN": "Respondent {{n}}",
-    "codeOrder": "Pořadí kódů",
     "preview": "Náhled",
     "previewUpdating": "Aktualizace…",
     "showPreview": "Zobrazit náhled",

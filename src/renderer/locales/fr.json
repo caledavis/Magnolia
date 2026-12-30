@@ -1672,7 +1672,8 @@
   },
   "codeOrders": {
     "dragCodes": "Faites glisser des codes depuis le volet Codes pour construire la visualisation",
-    "selectDocuments": "Sélectionnez des documents avec le sélecteur de documents ci-dessus"
+    "selectDocuments": "Sélectionnez des documents avec le sélecteur de documents ci-dessus",
+    "excludeUncoded": "Exclure les segments non codés"
   },
   "combos": {
     "phraseTimes_one": "« {{phrase}} » : {{count}} fois. Cliquez pour rechercher",
@@ -1840,7 +1841,6 @@
     "noMatches": "(aucune correspondance)",
     "noCodes": "(aucun code dans cette analyse)",
     "noQueries": "(aucune requête dans cette analyse)",
-    "noCodesShort": "(aucun code)",
     "noDocuments": "(aucun document dans le périmètre)",
     "noWords": "(aucun mot)",
     "noAssociated": "(aucun mot associé)",
@@ -1851,7 +1851,6 @@
     "comingSoon": "{{name}} — la génération de tableaux pour {{tool}} arrive bientôt.",
     "couldNotRegenerate": "Impossible de régénérer cette analyse.",
     "respondentN": "Répondant {{n}}",
-    "codeOrder": "Ordre des codes",
     "preview": "Aperçu",
     "previewUpdating": "Mise à jour…",
     "showPreview": "Afficher l’aperçu",

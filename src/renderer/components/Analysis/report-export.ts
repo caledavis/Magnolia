@@ -65,6 +65,8 @@ export interface AnalysisItemOptions {
   percentOf?: PercentOf
   /** Code Frequencies: nest subcodes' bars, or not, if not as the analysis does. */
   nestSubcodes?: boolean
+  /** Code Orders: leave out uncoded segments, or not, if not as the analysis does. */
+  excludeUncoded?: boolean
 }
 
 export type ReportItem =

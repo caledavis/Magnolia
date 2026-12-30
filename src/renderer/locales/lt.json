@@ -1732,7 +1732,8 @@
   },
   "codeOrders": {
     "dragCodes": "Nutempkite kodus iš kodų naršyklės, kad sukurtumėte vizualizaciją",
-    "selectDocuments": "Pasirinkite dokumentus dokumentų parinkiklyje viršuje"
+    "selectDocuments": "Pasirinkite dokumentus dokumentų parinkiklyje viršuje",
+    "excludeUncoded": "Neįtraukti nekoduotų segmentų"
   },
   "combos": {
     "phraseTimes_one": "„{{phrase}}“: {{count}} kartą. Spustelėkite, kad ieškotumėte",
@@ -1909,7 +1910,6 @@
     "noMatches": "(atitikmenų nėra)",
     "noCodes": "(šioje analizėje kodų nėra)",
     "noQueries": "(šioje analizėje užklausų nėra)",
-    "noCodesShort": "(kodų nėra)",
     "noDocuments": "(aprėptyje dokumentų nėra)",
     "noWords": "(žodžių nėra)",
     "noAssociated": "(susijusių žodžių nėra)",
@@ -1920,7 +1920,6 @@
     "comingSoon": "{{name}} – {{tool}} lentelės netrukus.",
     "couldNotRegenerate": "Nepavyko iš naujo sugeneruoti šios analizės.",
     "respondentN": "Respondentas {{n}}",
-    "codeOrder": "Kodų tvarka",
     "preview": "Peržiūra",
     "previewUpdating": "Atnaujinama…",
     "showPreview": "Rodyti peržiūrą",

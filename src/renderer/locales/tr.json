@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Görselleştirmeyi oluşturmak için Kod tarayıcısından kodları sürükleyin",
-    "selectDocuments": "Yukarıdaki Belge seçiciyle belgeleri seçin"
+    "selectDocuments": "Yukarıdaki Belge seçiciyle belgeleri seçin",
+    "excludeUncoded": "Kodlanmamış bölümleri hariç tut"
   },
   "combos": {
     "phraseTimes_one": "“{{phrase}}”: {{count}} kez. Aramak için tıklayın",
@@ -1771,7 +1772,6 @@
     "noMatches": "(eşleşme yok)",
     "noCodes": "(bu analizde kod yok)",
     "noQueries": "(bu analizde sorgu yok)",
-    "noCodesShort": "(kod yok)",
     "noDocuments": "(kapsamda belge yok)",
     "noWords": "(sözcük yok)",
     "noAssociated": "(çağrışan sözcük yok)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} — {{tool}} için tablo oluşturma yakında geliyor.",
     "couldNotRegenerate": "Bu analiz yeniden oluşturulamadı.",
     "respondentN": "Katılımcı {{n}}",
-    "codeOrder": "Kodların sırası",
     "preview": "Önizleme",
     "previewUpdating": "Güncelleniyor…",
     "showPreview": "Önizlemeyi göster",

@@ -1672,7 +1672,8 @@
   },
   "codeOrders": {
     "dragCodes": "יש לגרור קודים מדפדפן הקודים כדי לבנות את ההדמיה",
-    "selectDocuments": "יש לבחור מסמכים בבורר המסמכים שלמעלה"
+    "selectDocuments": "יש לבחור מסמכים בבורר המסמכים שלמעלה",
+    "excludeUncoded": "החרגת קטעים לא מקודדים"
   },
   "combos": {
     "phraseTimes_one": "\"{{phrase}}\": פעם אחת. לחיצה לחיפוש",
@@ -1840,7 +1841,6 @@
     "noMatches": "(אין התאמות)",
     "noCodes": "(אין קודים בניתוח הזה)",
     "noQueries": "(אין שאילתות בניתוח הזה)",
-    "noCodesShort": "(אין קודים)",
     "noDocuments": "(אין מסמכים בטווח)",
     "noWords": "(אין מילים)",
     "noAssociated": "(אין מילים קשורות)",
@@ -1851,7 +1851,6 @@
     "comingSoon": "{{name}} — טבלאות עבור {{tool}} יגיעו בקרוב.",
     "couldNotRegenerate": "לא ניתן ליצור מחדש את הניתוח הזה.",
     "respondentN": "משיב {{n}}",
-    "codeOrder": "סדר הקודים",
     "preview": "תצוגה מקדימה",
     "previewUpdating": "מעדכן…",
     "showPreview": "הצגת תצוגה מקדימה",

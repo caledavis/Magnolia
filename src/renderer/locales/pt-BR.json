@@ -1672,7 +1672,8 @@
   },
   "codeOrders": {
     "dragCodes": "Arraste códigos do painel Códigos para montar a visualização",
-    "selectDocuments": "Selecione documentos com o seletor de documentos acima"
+    "selectDocuments": "Selecione documentos com o seletor de documentos acima",
+    "excludeUncoded": "Excluir segmentos não codificados"
   },
   "combos": {
     "phraseTimes_one": "\"{{phrase}}\": {{count}} vez. Clique para procurar",
@@ -1840,7 +1841,6 @@
     "noMatches": "(sem correspondências)",
     "noCodes": "(nenhum código nesta análise)",
     "noQueries": "(nenhuma consulta nesta análise)",
-    "noCodesShort": "(sem códigos)",
     "noDocuments": "(nenhum documento incluído)",
     "noWords": "(sem palavras)",
     "noAssociated": "(sem palavras associadas)",
@@ -1851,7 +1851,6 @@
     "comingSoon": "{{name}} — em breve será possível gerar tabelas de {{tool}}.",
     "couldNotRegenerate": "Não foi possível regenerar esta análise.",
     "respondentN": "Respondente {{n}}",
-    "codeOrder": "Ordem dos códigos",
     "preview": "Pré-visualização",
     "previewUpdating": "Atualizando…",
     "showPreview": "Mostrar pré-visualização",

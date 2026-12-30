@@ -1672,7 +1672,8 @@
   },
   "codeOrders": {
     "dragCodes": "Arrossegueu codis des del navegador de codis per construir la visualització",
-    "selectDocuments": "Seleccioneu documents amb el selector de documents de dalt"
+    "selectDocuments": "Seleccioneu documents amb el selector de documents de dalt",
+    "excludeUncoded": "Exclou els segments sense codificar"
   },
   "combos": {
     "phraseTimes_one": "«{{phrase}}»: {{count}} vegada. Feu clic per cercar",
@@ -1840,7 +1841,6 @@
     "noMatches": "(cap coincidència)",
     "noCodes": "(cap codi en aquesta anàlisi)",
     "noQueries": "(cap consulta en aquesta anàlisi)",
-    "noCodesShort": "(cap codi)",
     "noDocuments": "(cap document a l’abast)",
     "noWords": "(cap paraula)",
     "noAssociated": "(cap paraula associada)",
@@ -1851,7 +1851,6 @@
     "comingSoon": "{{name}} — aviat es podran generar taules per a {{tool}}.",
     "couldNotRegenerate": "No s’ha pogut tornar a generar aquesta anàlisi.",
     "respondentN": "Enquestat {{n}}",
-    "codeOrder": "Ordre dels codis",
     "preview": "Previsualització",
     "previewUpdating": "S’està actualitzant…",
     "showPreview": "Mostra la previsualització",

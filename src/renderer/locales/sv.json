@@ -1612,7 +1612,8 @@
   },
   "codeOrders": {
     "dragCodes": "Dra koder från kodpanelen för att bygga visualiseringen",
-    "selectDocuments": "Välj dokument med dokumentväljaren ovan"
+    "selectDocuments": "Välj dokument med dokumentväljaren ovan",
+    "excludeUncoded": "Uteslut okodade segment"
   },
   "combos": {
     "phraseTimes_one": "”{{phrase}}”: {{count}} gång. Klicka för att söka",
@@ -1771,7 +1772,6 @@
     "noMatches": "(inga träffar)",
     "noCodes": "(inga koder i analysen)",
     "noQueries": "(inga sökfrågor i analysen)",
-    "noCodesShort": "(inga koder)",
     "noDocuments": "(inga dokument i urvalet)",
     "noWords": "(inga ord)",
     "noAssociated": "(inga associerade ord)",
@@ -1782,7 +1782,6 @@
     "comingSoon": "{{name}} – tabeller för {{tool}} kommer snart.",
     "couldNotRegenerate": "Det gick inte att återskapa analysen.",
     "respondentN": "Respondent {{n}}",
-    "codeOrder": "Kodernas ordning",
     "preview": "Förhandsvisning",
     "previewUpdating": "Uppdaterar…",
     "showPreview": "Visa förhandsvisning",
