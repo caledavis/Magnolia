@@ -17,8 +17,26 @@ You can select which documents your query or analysis applies to by:
 - Folder
 - [Location](#locations)
 
+## Dragging documents onto the canvas
+You can drag documents directly from the Document Browser onto the Document Selector.
+
+**To select documents by dragging them:**
+
+1. Drag a document, or several, onto an empty space on the canvas. They appear in a new `Documents` node box;
+2. Drag any others onto the same box to add them to it; and,
+3. Connect the box to the Result node box.
+
+To take a document out of the box, click the `×` beside it. If the box holds more than it can show, right-click it to see everything inside.
+
+You can also drag in an entire [notebook](/guide/notes). The notebook is listed with its notes beneath it. You can remove notes one at a time, or remove the notebook to take out all of its notes at once.
+
+<figure>
+     <img src="./images/DocumentSelectorNotebook.png" alt="A notebook and its notes in a Documents node box.">
+     <figcaption>Selecting the notes in the Field Notes notebook.</figcaption>
+</figure>
+
 ::: tip
-You cannot simply drag documents directly from the Document Browser onto the Document Selector canvas. Instead, they must be dropped into a pre-existing Document node box on the canvas.
+The box contains the notes that were in the notebook when you dragged it in. If you want your selection to include notes you write later, use a `Folder` node box and choose the notebook instead.
 :::
 
 ## Tags with dates
@@ -127,7 +145,18 @@ Each survey in the Selected Documents list shows two lines beneath its name: `Al
      <figcaption>Choosing two of a survey’s questions.</figcaption>
 </figure>
 
-You can also drag questions or respondents from the Document Browser onto the Document Selector. Each one you drop is added to its survey's choices.
+**To choose questions or respondents by dragging them:**
+
+1. Drag a question or respondent from the Document Browser onto an empty space on the canvas. It appears in a new `Documents` node box, beneath the name of its survey;
+2. Drag any others onto the same box; and,
+3. Connect the box to the Result node box.
+
+<figure>
+     <img src="./images/DocumentSelectorSurveyBox.png" alt="Two questions and a respondent in a Documents node box.">
+     <figcaption>Selecting one respondent’s answers to two questions.</figcaption>
+</figure>
+
+If you choose both questions and respondents, your selection contains those respondents' answers to those questions. If you choose only questions, it contains every respondent's answers to them.
 
 The choices only apply to that survey. Other documents in your selection are not affected.
 

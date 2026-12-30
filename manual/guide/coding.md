@@ -48,7 +48,7 @@ You can also right-click a code and choose `Add Child Code` to create a new subc
 
 1. Drag a code to the top or bottom edge of another code. A line shows where it will go.
 
-This is your *manual order*. You can also have Magnolia [sort your codes](#sorting-codes) for you.
+You can also have Magnolia [sort your codes](#sorting-codes) for you.
 
 **To move a subcode back to the top level:**
 
@@ -61,32 +61,31 @@ You can select several codes with `⌘`-click or `⇧`-click and drag them toget
 
 ## Sorting codes
 
-The sort button at the top of the Code Browser allows you to list your codes in a different order, such as when you are looking for a code in a long list, or want to see which codes you have used the most.
+The sort button at the top of the Code Browser allows you to put your codes in order, such as when you are looking for a code in a long list, or want to see which codes you have used the most.
 
 **To sort your codes:**
 
 1. Click the sort button (the two arrows) at the top of the Code Browser.
 
-2. Choose an order. The current order has a tick beside it.
+2. Choose an order.
 
    <figure>
      <img src="./images/CodeSortMenu.png" alt="The sort menu of the Code Browser">
-     <figcaption>Codes sorted by code frequency.</figcaption>
+     <figcaption>The sort menu, with codes already sorted by code frequency.</figcaption>
    </figure>
 
 | Order | What it does |
 |---|---|
-| `Manual Order` | Lists your codes in the order you have dragged them into. This is the default. |
-| `Alphabetical` | Lists your codes from A to Z. |
-| `Reverse Alphabetical` | Lists your codes from Z to A. |
-| `Code Frequency` | Lists the codes you have used the most first, going by the number beside each code. |
+| `Alphabetical` | Puts your codes in order from A to Z. |
+| `Reverse Alphabetical` | Puts your codes in order from Z to A. |
+| `Code Frequency` | Puts the codes you have used the most first, going by the number beside each code. |
 
 Subcodes always stay under their parent code, and are sorted among themselves. The number beside a parent code does not include its subcodes, so a parent code with few coded segments of its own can appear low in the list, even if its subcodes are used often.
 
-While your codes are sorted, the sort button is filled in. Sorting only changes how your codes are listed: choose `Manual Order` at any time to return to your own order.
+Your codes are sorted once, when you choose an order. You can still drag them wherever you like afterwards, and new codes are not sorted for you: choose the order again to include them.
 
-::: info
-While your codes are sorted, dragging a code to the edge of another code at the same level does nothing. Choose `Manual Order` first if you would like to rearrange them. You can still drag a code onto another code to make it a subcode, or to merge them.
+::: tip
+Changed your mind? Press `⌘ + Z` to return your codes to the order they were in.
 :::
 
 **To sort the subcodes of one code:**
@@ -100,7 +99,7 @@ While your codes are sorted, dragging a code to the edge of another code at the 
      <figcaption>Sorting only the subcodes of Financial Pressure.</figcaption>
    </figure>
 
-Only the codes directly beneath that code are sorted. If you then choose an order with the button at the top of the Code Browser, it applies to all of your codes again.
+Only the codes directly beneath that code are sorted.
 
 ## Changing the colour of codes
 

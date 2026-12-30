@@ -11,24 +11,42 @@ The document appears in the Document Browser.
      <figcaption>The Document Browser.</figcaption>
 </figure>
 
+## Arranging your documents
+
+You can arrange your documents, folders and notebooks in any order you like.
+
+**To move a document, folder or notebook:**
+
+1. Drag it to the top or bottom edge of another document, folder or notebook. A line shows where it will go.
+
+**To put a document or folder inside a folder:**
+
+1. Drag it onto the middle of the folder.
+
+The notes in a [notebook](/guide/notes) are always listed newest first, so they cannot be rearranged.
+
 ## Sorting your documents
 
-The sort button at the top of the Document Browser allows you to list your documents and folders by name.
+The sort button at the top of the Document Browser allows you to put your documents and folders in order by name.
 
 **To sort your documents:**
 
 1. Click the sort button (the two arrows) at the top of the Document Browser.
 
-2. Choose `Alphabetical`, `Reverse Alphabetical`, or `Manual Order`, which is the order you have dragged them into.
+2. Choose `Alphabetical` or `Reverse Alphabetical`.
 
    <figure>
      <img src="./images/DocumentSortMenu.png" alt="The sort menu of the Document Browser">
-     <figcaption>Documents sorted alphabetically.</figcaption>
+     <figcaption>The sort menu, with documents already sorted alphabetically.</figcaption>
    </figure>
 
-Folders are always listed above documents, and the documents inside each folder are sorted too. Numbers are sorted by their value, so `Interview 2` comes before `Interview 10`. The notes in a [notebook](/guide/notes) are not affected: they are always listed newest first.
+Sorting puts folders above documents, and sorts the documents inside each folder too. Numbers are sorted by their value, so `Interview 2` comes before `Interview 10`. The notes in a notebook are not affected.
 
-While your documents are sorted, the sort button is filled in. Sorting only changes how your documents are listed: choose `Manual Order` at any time to return to your own order.
+Your documents are sorted once, when you choose an order. You can still drag them wherever you like afterwards, and documents you import later are not sorted for you: choose the order again to include them.
+
+::: tip
+Changed your mind? Press `⌘ + Z` to return your documents to the order they were in.
+:::
 
 **To sort the contents of one folder:**
 
@@ -36,11 +54,7 @@ While your documents are sorted, the sort button is filled in. Sorting only chan
 
 2. Choose an order.
 
-If you then choose an order with the button at the top of the Document Browser, it applies to all of your documents again.
-
-::: info
-While your documents are sorted, you can still drag a document into another folder, but dragging it to a new position in the same folder does nothing. Choose `Manual Order` first if you would like to rearrange them.
-:::
+Only what is directly inside that folder is sorted.
 
 ## Importing from Zotero
 

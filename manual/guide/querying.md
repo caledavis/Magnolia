@@ -6,23 +6,25 @@ Querying data allows you to see all selections coded with particular codes.
 
 **To see all selections with a code:**
 
-1. In the Code Browser, right-click on the code you wish to query.
+1. In the Code Browser, right-click on the code you wish to query, and point to `Query`.
 
-2. Select either `Show in Active Document` or `Show in All Documents`.
+2. If the code has subcodes, tick `Include Subcodes` to see their selections as well.
+
+3. Select either `Show in Active Document` or `Show in All Documents`.
 
    <figure>
-     <img src="./images/RightClickCode.png" alt="The contextual menu for the Code Browser.">
-     <figcaption>The contextual menu for the Code Browser.</figcaption>
+     <img src="./images/RightClickCode.png" alt="The Query menu for a code.">
+     <figcaption>The Query menu for a code with subcodes.</figcaption>
    </figure>
 
-3. The matching selections are shown in the Query Results pane.
+4. The matching selections are shown in the Query Results pane.
 
    <figure>
      <img src="./images/QueryResults.png" alt="The Query Results pane.">
      <figcaption>The Query Results pane.</figcaption>
    </figure>
 
-4. You can save the query to be run later by clicking `Save Query` in the Query Results pane. Magnolia will suggest a name for the query, but you are free to change it.
+5. You can save the query to be run later by clicking `Save Query` in the Query Results pane. Magnolia will suggest a name for the query, but you are free to change it.
 
 ## Finding text in a document
 
