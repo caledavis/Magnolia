@@ -13,8 +13,11 @@
  *     bounding rect (post-transform — so menus that use translateX
  *     to align to the right of an anchor still clamp correctly) and
  *     shifts the inline left/top by the overflow delta.
- *   - Idempotent: if the menu already fits, nothing changes — so it
- *     plays nicely with the explicit hook-based clamps in the panes.
+ *   - A menu that a hook places (use-clamped-menu-position,
+ *     use-anchored-menu) is left alone: it's on screen already, and
+ *     having just been moved can't be relied on to measure where it now
+ *     is. WebKit on macOS 26 goes on giving where it was, until it next
+ *     draws, so that it was moved a second time.
  *   - Install once per renderer; subsequent calls are no-ops.
  *
  * MutationObserver callbacks are queued as microtasks and run before
@@ -24,7 +27,13 @@
 
 const EDGE_MARGIN = 4
 
+/** Called by a hook, before the browser draws, for a menu it places. */
+export function markPlaced(menu: HTMLElement): void {
+  menu.dataset.placed = ''
+}
+
 function clampMenu(el: HTMLElement): void {
+  if ('placed' in el.dataset) return
   const rect = el.getBoundingClientRect()
   // Compute how far the menu overflows each viewport edge. Positive
   // numbers mean we need to shift toward the opposite side.

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
+import { markPlaced } from './install-context-menu-clamp'
 
 const EDGE = 4
 
@@ -21,6 +22,7 @@ export function useAnchoredMenu(
     const anchor = anchorRef.current
     const menu = menuRef.current
     if (!anchor || !menu) return
+    markPlaced(menu)
     const a = anchor.getBoundingClientRect()
     const { width, height } = menu.getBoundingClientRect()
     const rtl = getComputedStyle(anchor).direction === 'rtl'

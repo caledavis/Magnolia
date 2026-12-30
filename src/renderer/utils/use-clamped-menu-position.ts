@@ -18,6 +18,7 @@
  * paint, so the unclamped first-render coords are never visible.
  */
 import { useLayoutEffect, useRef, useState } from 'react'
+import { markPlaced } from './install-context-menu-clamp'
 
 const EDGE_MARGIN = 4
 
@@ -31,6 +32,7 @@ export function useClampedMenuPosition(
     if (!anchor) { setSize(null); return }
     const el = ref.current
     if (!el) return
+    markPlaced(el)
     const rect = el.getBoundingClientRect()
     setSize({ w: rect.width, h: rect.height })
   }, [anchor])
