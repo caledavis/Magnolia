@@ -5,6 +5,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- **A clearer chart in Code Frequencies.** Choose a document or group, or **All**, from the list beside the chart, and see its codes as a **Bar Chart**, longest first (tick **Nest Subcodes** to have them beneath their parent codes), or as a **Grid**, where each code fills its share of a rectangle. Click a code to see its passages. **100% =** sets what the percentages are of: **Codings**, where each code has a share and they add up to 100%, or **Document Length**, how much of the document each code covers. Analyses you saved in an earlier version stay on **Document Length**, so their figures don't change. Both charts can be included in reports and exported as SVG.
 - **Sort your codes.** A new button at the top of the Codes pane puts codes in alphabetical order, reverse alphabetical order or order of code frequency (the number beside each code, highest first). Subcodes stay under their parent, sorted among themselves. The codes are sorted once, there and then: drag them wherever you like afterwards, or Undo to go back to the order they were in.
 - **Sort your documents.** The same button at the top of the Documents pane puts documents and folders in alphabetical or reverse alphabetical order, with folders above documents as before. A notebook's notes aren't affected: they stay newest first.
 - **Sort one code's subcodes, or one folder.** Right-click a code that has subcodes, or a folder, and point at **Sort** for the same orders, applied only to what's directly inside it.
@@ -18,6 +19,8 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
 
 ### Fixed
+- **Code Frequencies' table indents subcodes beneath their parent codes,** as Codes in Documents and Code Co-Occurrences do.
+- **Wide tables in a report's preview are no longer cut off.** Making the preview narrower could leave a table's last columns and rows outside the page.
 - **Survey questions and respondents dropped on the Document Selector show on its canvas.** Dropping one used to change nothing you could see there, and did nothing at all if its survey wasn't already selected. It now makes a Documents box, as dropping a document does, or joins the one you drop it on: the survey, with the questions (numbered, as Q1) and respondents chosen listed beneath it, each with a button to remove it. Connect the box to Result to use it.
 - **Right-click menus by keyboard: a mouse lying in the way no longer interferes.** If a menu or submenu opened from the keyboard appeared where the mouse was resting, the item under it was selected instead of the first one. The mouse now counts only once it's moved.
 - **An open Query Builder keeps up with the project.** Documents, folders and tags made or renamed after its tab was opened were missing from its Document Selector until it was opened again.

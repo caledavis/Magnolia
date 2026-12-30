@@ -47,13 +47,15 @@ import { buildWordTree, layoutWordTree, wordTreeSvg } from './word-tree'
 import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phrase-network'
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
+import { codeRowDepths } from '../../utils/code-tree'
+import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView } from './code-frequency-chart'
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
 import { useProjectStore } from '../../stores/project-store'
 import type { AnalysisInitData, Query } from '../../models/types'
 import type { AnalysisItemOptions, ReportItem } from './report-export'
-import { t, formatPercent, formatFixed, formatNumber } from '../../i18n'
+import { i18n, t, formatPercent, formatFixed, formatNumber } from '../../i18n'
 
 /** CSS for the report's regenerated analysis tables, appended to the
  *  export document's styles. */
@@ -255,26 +257,7 @@ function scopedData(toolType: AnalysisInitData['toolType'], config: any): { data
 }
 
 // ── Code hierarchy indentation ─────────────────────────────────────
-// Codes are stored as a tree but the analysis tables list them as flat
-// rows. Mirror the on-screen tables: indent each code by the number of
-// its ancestors that are also rows in the same table, so a child sitting
-// under a parent that isn't included stays at depth 0.
-
-function codeRowDepths(
-  codeGuids: string[],
-  codeMap: Map<string, { parentGuid?: string }>
-): number[] {
-  const present = new Set(codeGuids)
-  return codeGuids.map((cg) => {
-    let depth = 0
-    let parentGuid = codeMap.get(cg)?.parentGuid
-    while (parentGuid) {
-      if (present.has(parentGuid)) depth++
-      parentGuid = codeMap.get(parentGuid)?.parentGuid
-    }
-    return depth
-  })
-}
+// As in the tools' own tables (see codeRowDepths).
 
 /** A spacer span that indents a code row label by its nesting depth. */
 function codeIndent(depth?: number): string {
@@ -338,7 +321,20 @@ function resultsInDocumentsHtml(config: any, options: AnalysisItemOptions): stri
 
 // ── Code Frequencies (percentage grid, no totals/subtotals) ─────────
 
-function codeFrequenciesHtml(config: any, _options: AnalysisItemOptions): string {
+/** What a report's charts of Code Frequencies can show, besides All: the table's columns, each
+ *  with the heading it's under. */
+export function codeFrequencyColumns(config: any): { id: string; label: string; band: string | null }[] {
+  const { data, docFilter } = scopedData('code-frequencies', config)
+  const names = new Map<string, string>(data.sources.map((s) => [s.guid, s.name]))
+  const { columns, headerGroups } = buildSurveyAwareColumns(config?.groupBy ?? [], data, filteredSourcesOf(data, docFilter), names, { includeSubtotals: false })
+  const bands = headerGroups.flatMap((g) => new Array<string | null>(g.span).fill(g.label))
+  return columns.map((c, j) => ({ id: c.id, label: c.label, band: bands[j] ?? null }))
+}
+
+/** Whether a report shows a Code Frequencies analysis's Grid. */
+export const showsGrid = (config: any, options: AnalysisItemOptions): boolean => options.grid ?? config?.chartView === 'grid'
+
+function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string {
   const codeGuids: string[] = config?.codeGuids ?? []
   if (codeGuids.length === 0) return `<div class="empty">${escHtml(t('reports.noCodes'))}</div>`
   const { data, docFilter } = scopedData('code-frequencies', config)
@@ -371,7 +367,30 @@ function codeFrequenciesHtml(config: any, _options: AnalysisItemOptions): string
     .join('')
   const estimated = filtered.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? '')
   const note = estimated.length ? `<p class="report-note">${escHtml(t('codeFreq.estimatedNote', { names: estimated.join(', ') }))}</p>` : ''
-  return wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) + note
+  const views: ChartView[] = [...(options.barChart ? ['bars' as const] : []), ...(showsGrid(config, options) ? ['grid' as const] : [])]
+  let viz = ''
+  if (views.length) {
+    // The column chosen, or All (as when it's no longer there).
+    const at = columns.findIndex((c) => c.id === options.chartColumn)
+    const percentOf = options.percentOf ?? percentOfConfig(config, true)
+    const n = Math.max(1, filtered.length)
+    const covers = codeGuids.map((cg, i) => [at >= 0 ? grid[i][at] : filtered.reduce((sum, sg) => sum + codeFrequencyInSource(data, sg, cg), 0) / n])
+    const values = chartValues(covers, percentOf).map((row) => row[0])
+    const codes = chartCodes(codeGuids, codeMap, options.nestSubcodes ?? !!config?.nestSubcodes, t('analysis.code'))
+    const col = at >= 0 ? columns[at] : { label: t('codeFreq.gridAll'), sourceGuids: filtered }
+    const label = percentOf === 'document' && isAverageColumn(col) ? t('codeFreq.averageLabel', { label: col.label }) : col.label
+    const caption = `<p class="report-note">${escHtml(t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: label }))}</p>`
+    viz = values.some((v) => v > 0)
+      ? views.map((view) => {
+          const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl')
+          // On paper, what doesn't fit its block can't be pointed at.
+          const rest = chart.items.filter((b) => !b.labelled)
+          const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.percent}`)}</span>`).join(' &nbsp; ')
+          return `<div class="report-wf-viz">${caption}${chartSvg(chart)}${rest.length ? `<p class="report-note">${names}</p>` : ''}</div>`
+        }).join('')
+      : `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
+  }
+  return wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) + note + viz
 }
 
 // ── Code Co-Occurrences ────────────────────────────────────────────

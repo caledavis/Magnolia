@@ -162,13 +162,16 @@ async function spec(t) {
 
   // Code Frequencies shows percentages: each bar's click finds the code.
   const cf = await open('code-frequencies', { codeGuids: allCodes, ...groupedByType })
-  const viz = [...cf.querySelectorAll('button')].find((b) => /chart|visual/i.test(b.textContent + (b.title || '')))
-  if (viz) { t.press(viz); await t.sleep(800) }
-  const bars = [...cf.querySelectorAll('rect')].filter((r) => r.style.cursor === 'pointer')
-  let barsOk = 0
-  for (const bar of bars.slice(0, 12)) {
-    const got = await resultsOf(() => bar.dispatchEvent(new MouseEvent('click', { bubbles: true })))
-    if (got > 0) barsOk++
+  // (All, and then each group.)
+  let [bars, barsOk] = [0, 0]
+  for (const option of [...cf.querySelectorAll('.frequency-chart-option')].slice(0, 4)) {
+    t.press(option)
+    await t.sleep(200)
+    for (const bar of [...cf.querySelectorAll('.frequency-chart-item')].slice(0, 4)) {
+      bars++
+      const got = await resultsOf(() => bar.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+      if (got > 0) barsOk++
+    }
   }
-  t.check('Code Frequencies: a grouped bar’s click finds the code there', bars.length > 0 && barsOk === Math.min(bars.length, 12), `${barsOk} of ${Math.min(bars.length, 12)} bars`)
+  t.check('Code Frequencies: a grouped bar’s click finds the code there', bars > 4 && barsOk === bars, `${barsOk} of ${bars} bars`)
 }

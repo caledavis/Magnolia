@@ -8,7 +8,7 @@ import {
   faFrame,
   faFileSearchCorner,
   faSquaresIntersect,
-  faChartColumn,
+  faChartBar,
   faBarsStaggered,
   faFont,
   faWholeWord,
@@ -52,7 +52,7 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
   'framework-matrix':      tool('frameworkMatrix',    faFrame,            '#C8407A'), // rose
   'results-in-documents':  tool('resultsInDocuments', faFileSearchCorner, '#78B020'), // yellow-green
   'code-cooccurrences':    tool('codeCooccurrences',  faSquaresIntersect, '#20A848'), // green
-  'code-frequencies':      tool('codeFrequencies',    faChartColumn,      '#10A0A0'), // teal
+  'code-frequencies':      tool('codeFrequencies',    faChartBar,         '#10A0A0'), // teal
   'code-orders':           tool('codeOrders',         faBarsStaggered,    '#2080D8'), // blue
   'word-frequencies':      tool('wordFrequencies',    faFont,             '#6848E0'), // indigo
   'word-combinations':     tool('wordCombinations',   faWholeWord,        '#C83C3C'), // crimson

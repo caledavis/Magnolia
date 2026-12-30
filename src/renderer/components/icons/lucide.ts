@@ -37,7 +37,6 @@ import {
   Table,
   ChartBar,
   ChartNoAxesColumn,
-  ChartColumn,
   Lightbulb,
   ListOrdered,
   Type,
@@ -198,7 +197,6 @@ export const faTableCells = Grid3x3
 export const faTable = Table
 export const faChartBar = ChartBar
 export const faChartSimple = ChartNoAxesColumn
-export const faChartColumn = ChartColumn
 export const faLightbulb = Lightbulb
 export const faBarsStaggered = ListOrdered
 export const faFont = Type

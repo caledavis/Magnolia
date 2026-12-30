@@ -1,0 +1,171 @@
+// Code Frequencies' chart: choose a document, and see its codes as bars or as
+// a grid, by their share of its coding or by how much of it they cover.
+
+async function spec(t) {
+  const docs = (await t.module('stores/document-store')).useDocumentStore
+  const codes = (await t.module('stores/code-store')).useCodeStore
+  const tags = (await t.module('stores/tag-store')).useTagStore
+  const tabs = (await t.module('stores/analysis-tabs-store')).useAnalysisTabsStore
+  const queries = (await t.module('stores/query-store')).useQueryStore
+  const { emptyDocumentFilter } = await t.module('utils/document-graph')
+  const tabIds = await t.module('utils/tab-ids')
+  const names = ['Money', 'Debt', 'Rent', 'Wellbeing', 'Belonging']
+  const guidOf = (n) => codes.getState().flatCodes().find((c) => c.name === n).guid
+  const category = tags.getState().categories.find((c) => c.name === 'Student type').guid
+
+  const open = async (id, config, savedAnalysisGuid) => {
+    const tabId = tabIds.makeAnalysisTabId('code-frequencies', id)
+    tabs.getState().add(tabId, { toolType: 'code-frequencies', title: 'Code Frequencies', config, savedAnalysisGuid, poppedOut: false })
+    docs.getState().openToolTab(tabId)
+    return t.until(() => [...document.querySelectorAll('.segmented')].filter(t.visible).pop(), 10000)
+  }
+  const parentOf = (n) => codes.getState().flatCodes().find((p) => p.children?.some((c) => c.name === n))?.name
+  const button = (label) => [...document.querySelectorAll('.segmented button')].filter(t.visible).find((b) => b.textContent === label)
+  const listed = () => [...document.querySelectorAll('.frequency-chart-option')].filter(t.visible)
+  // The table's columns: the list without All, which is first.
+  const options = () => listed().slice(1)
+  const blocks = () => [...document.querySelectorAll('.frequency-chart-item')].filter((g) => g.getBoundingClientRect().width > 0)
+  // The table's percentages for a column, by code.
+  const table = () => [...document.querySelectorAll('table')].filter(t.visible).pop()
+  const percents = (j) => [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(r.children[j + 1].textContent)).filter((v) => v > 0)
+  const sharesOf = (values) => { const sum = values.reduce((a, b) => a + b, 0); return values.map((v) => (v / sum) * 100) }
+  const shown = () => blocks().map((g) => parseFloat(g.getAttribute('aria-label').match(/: ([\d.]+)%/)[1]))
+  const down = (a, b) => b - a
+  // (Both are of rounded percentages.)
+  const same = (a, b) => a.length === b.length && [...b].sort(down).every((v, i) => Math.abs(v - [...a].sort(down)[i]) < 0.6)
+  const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }))
+
+  await open('grid', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() })
+  t.check('it starts with the bar chart', button('Bar Chart')?.getAttribute('aria-checked') === 'true' && options().length > 0)
+  t.press(button('Grid'))
+  await t.until(() => options().length > 0, 5000)
+  t.check('Grid lists the table\'s columns', options().length === table().querySelectorAll('thead tr:last-child th').length - 1, `${options().length}`)
+  t.check('All is first, and chosen', listed()[0].textContent === 'All' && listed()[0].getAttribute('aria-selected') === 'true', listed()[0].textContent)
+
+  // As bars: the same shares, longest first, to scale; or of the document.
+  const lengths = () => blocks().map((g) => g.querySelector('.mark').width.baseVal.value)
+  const toScale = () => { const [l, v] = [lengths(), shown()]; return l.length > 1 && l.every((x, i) => Math.abs(x / l[0] - v[i] / v[0]) < 0.02 && (i === 0 || x <= l[i - 1])) }
+  const most = options().map((_, j) => percents(j).length).reduce((best, n, j, all) => (n > all[best] ? j : best), 0)
+  t.press(options()[most])
+  t.press(button('Bar Chart'))
+  await t.sleep(150)
+  t.check('bars are the shares, longest first and to scale', toScale() && same(shown(), sharesOf(percents(most))), `${shown()} | ${lengths().map(Math.round)}`)
+  const spilling = blocks().flatMap((g) => [...g.querySelectorAll('text')]).filter((x) => { const [r, s] = [x.getBoundingClientRect(), x.closest('svg').getBoundingClientRect()]; return r.left < s.left - 1 || r.right > s.right + 1 })
+  t.check('their names and percentages fit', spilling.length === 0, spilling.map((x) => x.textContent).join())
+  // The scale beneath: its last line is as far along as its percentage.
+  const barScale = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop()
+  const onScale = () => { const x = [...barScale().querySelectorAll('line')].map((l) => l.x1.baseVal.value); const top = parseFloat([...barScale().querySelectorAll('text')].pop().textContent); return top >= shown()[0] - 0.05 && Math.abs(lengths()[0] / Math.abs(x[x.length - 1] - x[0]) - shown()[0] / top) < 0.01 }
+  const codingScale = barScale()?.textContent
+  t.check('the scale beneath fits the bars', !!codingScale && onScale(), codingScale)
+  t.press(button('Document Length'))
+  await t.sleep(150)
+  t.check('with the document as 100%, they\'re the table\'s percentages', toScale() && same(shown(), percents(most)), `${shown()} | ${percents(most)}`)
+  t.check('and the scale says so', onScale() && barScale().textContent !== codingScale, `${codingScale} | ${barScale().textContent}`)
+  // The table indents them, as the other tools' do.
+  const indents = [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(getComputedStyle(r.children[0]).paddingLeft))
+  const inTable = names.map((n) => { let d = 0; for (let p = parentOf(n); p; p = parentOf(p)) if (names.includes(p)) d++; return 6 + d * 14 })
+  t.check('the table indents subcodes', indents.slice(0, names.length).join() === inTable.join() && new Set(inTable).size > 1, `${indents} | ${inTable}`)
+
+  const cut = [...table().querySelectorAll('tbody tr')].filter((r) => r.children[0].scrollWidth > r.children[0].clientWidth + 1).map((r) => r.children[0].textContent)
+  t.check('with room for the button that removes each', cut.length === 0, cut.join())
+
+  // Nested: each subcode beneath its parent, with the same percentage.
+  const nest = [...document.querySelectorAll('label')].filter(t.visible).find((l) => l.textContent === 'Nest Subcodes')?.querySelector('input')
+  const flat = shown()
+  const rows = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop().previousElementSibling
+  t.press(nest)
+  nest.checked || nest.click()
+  await t.sleep(150)
+  const nested = [...rows().querySelectorAll('g[aria-label]')].map((g) => { const x = g.querySelector('text'); return { name: x.textContent, x: x.x.baseVal[0].value } })
+  const placed = nested.every((r, i) => { const p = parentOf(r.name); if (!p || !names.includes(p)) return r.x === 0; const above = nested.slice(0, i).reverse().find((o) => o.x < r.x); return above?.name === p })
+  t.check('Nest Subcodes puts them beneath their parents', placed && nested.some((r) => r.x > 0) && same(shown(), flat), nested.map((r) => `${r.name}@${r.x}`).join())
+  nest.checked && nest.click()
+  await t.sleep(100)
+  t.press(button('Codings'))
+  t.press(button('Grid'))
+  await t.sleep(150)
+  t.check('the document chosen stays chosen', options()[most].getAttribute('aria-selected') === 'true')
+
+  // One saved before there was a choice goes on showing what it did.
+  const project = (await t.module('stores/project-store')).useProjectStore
+  const old = { guid: 'cccccccc-1111-4111-8111-cccccccccccc', toolType: 'code-frequencies', name: 'Old', config: { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() } }
+  project.getState().setSavedAnalyses([...project.getState().savedAnalyses, old])
+  await open('old', undefined, old.guid)
+  await t.until(() => options().length > 0, 5000)
+  t.press(options()[most])
+  await t.sleep(150)
+  t.check('an analysis from an older version opens with the document as 100%', button('Document Length').getAttribute('aria-checked') === 'true' && button('Bar Chart').getAttribute('aria-checked') === 'true' && same(shown(), percents(most)), `${shown()}`)
+  docs.getState().openToolTab(tabIds.makeAnalysisTabId('code-frequencies', 'grid'))
+  await t.until(() => button('Grid')?.getAttribute('aria-checked') === 'true', 5000)
+  await t.sleep(150)
+
+  // Every document: its codes and percentages are the table's, to scale.
+  const wrong = []
+  let best = 0
+  for (let j = 0; j < options().length; j++) {
+    t.press(options()[j])
+    await t.sleep(60)
+    const total = shown().reduce((a, b) => a + b, 0)
+    if (!same(shown(), sharesOf(percents(j))) || (shown().length && Math.abs(total - 100) > 0.5)) wrong.push(`${options()[j].textContent}: ${shown()} not ${sharesOf(percents(j)).map((v) => v.toFixed(1))}`)
+    if (percents(j).length > percents(best).length) best = j
+  }
+  t.check('each one\'s blocks are its codes\' shares, adding up to 100%', wrong.length === 0, wrong.slice(0, 3).join(' | '))
+  t.press(options()[best])
+  await t.sleep(100)
+  const areas = blocks().map((g) => { const r = g.querySelector('rect'); return (r.width.baseVal.value + 3) * (r.height.baseVal.value + 3) })
+  const values = shown()
+  const scale = areas.reduce((a, b) => a + b, 0) / values.reduce((a, b) => a + b, 0)
+  // (To the decimal the percentages are shown with.)
+  const off = values.filter((v, i) => Math.abs(areas[i] / scale - v) > 0.2)
+  t.check('sized in proportion', values.length > 1 && off.length === 0, `${values} | ${areas.map((a) => (a / scale).toFixed(1))}`)
+
+  // The keyboard
+  options()[best].focus()
+  key(options()[best], 'Home')
+  await t.sleep(60)
+  t.check('Home chooses All', listed()[0].getAttribute('aria-selected') === 'true' && document.activeElement === listed()[0])
+  key(listed()[0], 'ArrowDown')
+  await t.sleep(60)
+  t.check('and ↓ the next', listed()[1].getAttribute('aria-selected') === 'true' && document.activeElement === listed()[1])
+
+  // A block opens its passages.
+  t.press(options()[best])
+  await t.sleep(100)
+  const results = async (act) => {
+    queries.getState().clearQuery()
+    await t.sleep(50)
+    act()
+    const ran = await t.until(() => { const s = queries.getState(); return s.isActive && !s.isLoading }, 30000)
+    return ran ? queries.getState() : null
+  }
+  const label = blocks()[0].getAttribute('aria-label')
+  const clicked = await results(() => blocks()[0].dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  t.check('clicking a block finds its code there', clicked?.results.length > 0 && label.startsWith(codes.getState().flatCodes().find((c) => c.guid === clicked.currentQuery.codeCondition.codeGuid).name), label)
+  const entered = await results(() => key(blocks()[0], 'Enter'))
+  t.check('as does Enter', entered?.results.length === clicked?.results.length)
+
+  // All: each code's share of all the coding, the documents counting equally.
+  const interviews = docs.getState().sources.filter((d) => /^Interview/.test(d.name)).map((d) => d.guid)
+  await open('all', { codeGuids: names.map(guidOf), docFilter: { ...emptyDocumentFilter(), sourceGuids: interviews }, chartView: 'grid' })
+  await t.until(() => options().length === interviews.length, 5000)
+  const sums = [...table().querySelectorAll('tbody tr')].map((row) => [...row.children].slice(1, interviews.length + 1).reduce((sum, c) => sum + parseFloat(c.textContent), 0)).filter((v) => v > 0)
+  t.check('All shows each code\'s share of all the coding', sums.length > 1 && same(shown(), sharesOf(sums)), `${shown()} | ${sharesOf(sums).map((v) => v.toFixed(1))}`)
+  const everywhere = await results(() => blocks()[0].dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  const found = new Set(everywhere?.results.map((x) => x.sourceGuid))
+  t.check('and its blocks find the code in all of them', found.size > 1 && [...found].every((g) => interviews.includes(g)), `${found.size}`)
+
+  // Grouped, and reopened as it was saved.
+  await open('grouped', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), groupBy: [{ kind: 'category', categoryGuid: category }], chartView: 'grid' })
+  await t.until(() => options().length > 0, 5000)
+  t.check('one saved as a grid opens as one, listing its groups', button('Grid').getAttribute('aria-checked') === 'true' && options().some((o) => o.textContent.startsWith('Domestic')), options().map((o) => o.textContent).join())
+
+  // Codes a document doesn't have
+  await open('none', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), chartView: 'grid' })
+  await t.until(() => options().length > 0, 5000)
+  const bare = options().findIndex((_, j) => percents(j).length === 0)
+  if (bare >= 0) {
+    t.press(options()[bare])
+    await t.sleep(100)
+    t.check('a document with none of the codes says so', blocks().length === 0 && [...document.querySelectorAll('div')].some((d) => t.visible(d) && d.textContent === 'None of these codes are used here'), options()[bare].textContent)
+  } else t.check('the sample has a document with none of the codes', false)
+}

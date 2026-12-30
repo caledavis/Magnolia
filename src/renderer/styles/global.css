@@ -1131,6 +1131,33 @@ div:hover > .folder-row-add,
   color: var(--btn-text);
 }
 
+/* Code Frequencies' chart: the documents listed beside it, and its bars or blocks. */
+.frequency-chart-list {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  font-size: 11px;
+}
+.frequency-chart-band {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.frequency-chart-band,
+.frequency-chart-option {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.frequency-chart-option { padding: 4px 8px; cursor: pointer; }
+.frequency-chart-option:hover { background: var(--bg-tertiary); }
+.frequency-chart-option[aria-selected="true"] { background: var(--accent); color: var(--btn-text); }
+.frequency-chart-option:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.frequency-chart-item { outline: none; cursor: pointer; }
+.frequency-chart-item:hover .mark { opacity: 0.85; }
+.frequency-chart-item:focus-visible .mark { stroke: var(--text-primary); stroke-width: 3; }
+
 /* Segmented view switch in the analysis tools' results toolbars
  * (Table / Visual / Sankey, Counts / Binary). Same joined look as the
  * zoom strip, sized to sit beside the toolbars' small action buttons. */
@@ -1864,14 +1891,12 @@ div:hover > .folder-row-add,
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-search > :nth-child(2) { fill: color-mix(in srgb, var(--rb-blue) var(--rb-tint), transparent); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-file-code-corner > :nth-child(n+3),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-squares-intersect > :nth-child(10),
-:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-column > :nth-child(3),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-bar > :nth-child(3),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-whole-word > :nth-child(n+3):nth-child(-n+4),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-share-2 > :nth-child(3) { stroke: var(--rb-coral); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-squares-intersect > :nth-child(10) { fill: color-mix(in srgb, var(--rb-coral) var(--rb-tint), transparent); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-frame > :nth-child(-n+2),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-file-search-corner > :nth-child(n+3),
-:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-column > :nth-child(2),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-bar > :nth-child(2),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-list-ordered > :nth-child(n+4),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-type > :nth-child(1),
@@ -1880,7 +1905,6 @@ div:hover > .folder-row-add,
 /* Inter-coder Agreement: the person behind */
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-users > :nth-child(-n+3):nth-child(n+2),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-notebook-tabs > :nth-child(-n+4) { stroke: var(--rb-blue); }
-:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-column > :nth-child(4),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-chart-bar > :nth-child(4),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-share-2 > :nth-child(5) { stroke: var(--rb-gold); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-tag > :nth-child(1),

@@ -4,6 +4,10 @@ import type { AnalysisInitData, SurveyEntityRef } from '../../models/types'
 import { Icon, faChartBar, faCircleInfo } from '../Icon'
 import { type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
 import { DocumentsSection } from './DocumentsSection'
+import { SegmentedControl } from './SegmentedControl'
+import { CodeFrequencyChart } from './CodeFrequencyChart'
+import { codeRowDepths } from '../../utils/code-tree'
+import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView, type PercentOf } from './code-frequency-chart'
 import { documentFilterFromConfig } from './documents-filter'
 import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
 import { usePageSizes } from '../../utils/region-sizes'
@@ -28,7 +32,6 @@ import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
 import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
-import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
 import { useTranslation } from 'react-i18next'
 import { formatPercent, t as tr } from '../../i18n'
 import { draggedCodeGuids } from '../../utils/code-drag'
@@ -36,8 +39,7 @@ import type { CellScope } from '../../utils/narrow-query'
 import { keyActivate, dropZone } from '../../utils/key-activate'
 import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
 import { ZERO_CELL } from './zero-cell'
-import { useColumnWindow, useScrollView } from '../../utils/use-column-window'
-import { flushSync } from 'react-dom'
+import { useColumnWindow } from '../../utils/use-column-window'
 import { reportExportFailure } from '../../utils/report-export-failure'
 
 interface Props {
@@ -47,6 +49,12 @@ interface Props {
     docFilter: DocumentFilterState
     groupByTags?: string[]
     groupBy?: GroupByEntry[]
+    /** How the chart is drawn: bars, unless it says otherwise. */
+    chartView?: ChartView
+    /** What the chart's 100% is (see percentOfConfig). */
+    percentOf?: PercentOf
+    /** Bars for subcodes go beneath their parent's. */
+    nestSubcodes?: boolean
     /** Up to 1.9; now in docFilter (see documentFilterFromConfig). */
     questionScope?: QuestionScopeRef[]
     guid: string
@@ -70,9 +78,6 @@ function columnLabel(col: { label: string; sourceGuids: string[] }, max?: number
   return isAverageColumn(col) ? tr('codeFreq.averageLabel', { label: name }) : name
 }
 
-/** Colours for the chart's series, one per column. */
-const SERIES_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16']
-
 export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const { t } = useTranslation()
   const tableKeys = useGridKeyboard(t('tools.codeFrequencies.label'))
@@ -81,6 +86,11 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const [groupBy, setGroupBy] = useState<GroupByEntry[]>(
     () => savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags)
   )
+  const [chartView, setChartView] = useState<ChartView>(savedConfig?.chartView ?? 'bars')
+  const [percentOf, setPercentOf] = useState<PercentOf>(percentOfConfig(savedConfig))
+  const [nestSubcodes, setNestSubcodes] = useState(savedConfig?.nestSubcodes ?? false)
+  // The document or group whose codes the chart shows; null for All.
+  const [chartColumn, setChartColumn] = useState<string | null>(null)
   const live = useLiveAnalysisData()
   // Scope survey-cell selections to the tag filter so all metrics are
   // cell-precise (a survey tagged via one respondent counts only that
@@ -94,8 +104,6 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   }, [propData, live, pageSizes, docFilter])
   const [dropOver, setDropOver] = useState(false)
   const [tagDropOver, setTagDropOver] = useState(false)
-  const chartRef = useRef<SVGSVGElement>(null)
-  const themeColors = useThemeSvgColors()
   const [analysisGuid] = useState(savedConfig?.guid ?? generateGuid())
   const [analysisName, setAnalysisName] = useState(savedConfig?.name ?? '')
   const [showSaveDialog, setShowSaveDialog] = useState(false)
@@ -123,13 +131,16 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // Dirty tracking (see useToolDirtyState — baseline is the saved
   // config or empty defaults; refreshed on save, restored on discard).
   const currentConfig = useMemo(
-    () => ({ codeGuids, docFilter, groupBy }),
-    [codeGuids, docFilter, groupBy]
+    () => ({ codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes }),
+    [codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes]
   )
   const [initialBaseline] = useState(() => ({
     codeGuids: savedConfig?.codeGuids ?? [],
     docFilter: documentFilterFromConfig(savedConfig),
     groupBy: savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags),
+    chartView: savedConfig?.chartView ?? 'bars',
+    percentOf: percentOfConfig(savedConfig),
+    nestSubcodes: savedConfig?.nestSubcodes ?? false,
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -137,6 +148,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     setCodeGuids(baseline.codeGuids)
     setDocFilter(baseline.docFilter)
     setGroupBy(baseline.groupBy)
+    setChartView(baseline.chartView)
+    setPercentOf(baseline.percentOf)
+    setNestSubcodes(baseline.nestSubcodes)
   }, [baseline])
 
   const filteredSourceGuids = useMemo(
@@ -156,11 +170,8 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // Auto-add a Group-by chip for each survey and notebook in scope.
   const dismissAutoGroup = useAutoGroupBy(filteredSourceGuids, data, savedConfig, setGroupBy)
 
-  const codeMap = useMemo(() => {
-    const m = new Map<string, { name: string; color?: string }>()
-    for (const c of data.codes) m.set(c.guid, { name: c.name, color: c.color })
-    return m
-  }, [data.codes])
+  const codeMap = useMemo(() => new Map(data.codes.map((c) => [c.guid, c])), [data.codes])
+  const rowDepths = useMemo(() => codeRowDepths(codeGuids, codeMap), [codeGuids, codeMap])
 
   const sourceMap = useMemo(() => {
     const m = new Map<string, string>()
@@ -289,12 +300,12 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
       guid: analysisGuid,
       toolType: 'code-frequencies',
       name,
-      config: { codeGuids, docFilter, groupBy }
+      config: { codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes }
     })
-    setBaseline({ codeGuids, docFilter, groupBy })
+    setBaseline({ codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes })
     if (inTab) inTab.onSaved(analysisGuid, name)
     else setTimeout(() => window.close(), 200)
-  }, [analysisGuid, codeGuids, docFilter, groupBy, inTab, setBaseline])
+  }, [analysisGuid, codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes, inTab, setBaseline])
 
   useRegisterToolSave(inTab?.tabId, () => {
     if (isExisting) {
@@ -305,116 +316,35 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     return false
   })
 
-  // Bar chart dimensions, scaled to data so the chart looks
-  // proportionate regardless of how many codes / series are shown.
-  // Exactly as wide as its bars: each code's group is a 14 px bar per
-  // column plus 10, groups 16 apart, after the 40 px axis margin and a 20
-  // px gap (as the bars are placed below), with 20 px to spare.
-  const chartW = Math.max(400, 40 + 20 + codeGuids.length * (columns.length * 14 + 10 + 16) + 20)
-  // Height grows with the number of codes (groups). Driving from
-  // codeGuids.length is more visible than tracking chartW, because
-  // chartW already grows quickly with series and would otherwise
-  // dominate the formula. The clamp keeps a usable plot area for
-  // a single code and bounds the chart at ~one screen tall.
-  const chartH = Math.min(560, Math.max(220, 160 + codeGuids.length * 24))
-  // Only the bars in view are drawn (a bar per code per column is tens of
-  // thousands on a large project), except while the chart is exported.
-  const chartView = useScrollView(chartW > 6000)
-  const [drawAllBars, setDrawAllBars] = useState(false)
-  const barRange = (groupX: number, n: number): [number, number] => {
-    if (drawAllBars || chartW <= 6000) return [0, n]
-    const lo = chartView.view.offset - chartView.margin - groupX
-    const hi = chartView.view.offset + chartView.view.width + chartView.margin - groupX
-    return [Math.max(0, Math.floor(lo / 14)), Math.min(n, Math.ceil(hi / 14))]
-  }
-
-  // Font sizes scale with chart height. The 8 px floor matches the
-  // previous fixed value (legible on the smallest chart); the upper
-  // bound keeps text from looking oversized on tall charts.
-  const axisFontSize = Math.min(13, Math.max(8, Math.round(chartH / 32)))
-  const labelFontSize = Math.min(13, Math.max(8, Math.round(chartH / 30)))
-  const labelMaxChars = Math.min(20, Math.max(10, Math.round(chartH / 22)))
-
-  const marginInlineStart = 40
-  // Reserve enough room below the x-axis for the (possibly larger)
-  // code label text. `max(40, …)` keeps the original spacing on
-  // small charts while still growing for taller fonts.
-  const marginBottom = Math.max(40, labelFontSize + 28)
-  const barMaxH = chartH - marginBottom - 10
-  const maxPct = useMemo(() => Math.max(1, ...grid.flat()), [grid])
-
+  const shownCodes = useMemo(
+    () => chartCodes(codeGuids, codeMap, nestSubcodes),
+    [codeGuids, codeMap, nestSubcodes]
+  )
+  const canNest = useMemo(() => chartCodes(codeGuids, codeMap, true).some((c) => c.parent), [codeGuids, codeMap])
+  // The chart's list: all the documents chosen, then every column, under
+  // its band's heading. As shares of the coding, there's no average to speak of.
+  const chartColumns = useMemo(() => {
+    const bands = headerGroups.flatMap((g) => new Array<string | null>(g.span).fill(g.label))
+    const label = (c: { label: string; sourceGuids: string[] }) => (percentOf === 'document' ? columnLabel(c) : c.label)
+    const all = { sourceGuids: filteredSourceGuids, label: t('codeFreq.gridAll') }
+    return [
+      { ...all, id: 'all', label: label(all), band: null, scope: surveyScope() },
+      ...columns.map((col, j) => ({ id: col.id, sourceGuids: col.sourceGuids, label: label(col), band: bands[j] ?? null, scope: surveyScope(col) }))
+    ]
+  }, [columns, headerGroups, filteredSourceGuids, surveyScope, percentOf, t])
+  // In All, every document counts equally, as in a column of several.
+  const values = useMemo(() => {
+    const n = Math.max(1, filteredSourceGuids.length)
+    return chartValues(codeGuids.map((code, i) => [filteredSourceGuids.reduce((sum, sg) => sum + codeFrequencyInSource(data, sg, code), 0) / n, ...grid[i]]), percentOf)
+  }, [percentOf, codeGuids, data, filteredSourceGuids, grid])
+  const chartAt = Math.max(0, chartColumns.findIndex((c) => c.id === chartColumn))
 
   const handleExportChart = useCallback(() => {
-    if (!chartRef.current) return
-
-    // Lay the legend out as native SVG primitives above the chart so
-    // it travels with the export. The live UI keeps its HTML legend
-    // (cheaper to lay out, easier to wrap responsively); only the
-    // exported file gains the SVG version.
-    const SWATCH = 10
-    const SWATCH_GAP = 4
-    const ITEM_GAP = 12
-    const FONT_SIZE = 10
-    const LINE_HEIGHT = 18
-    const PADDING_X = 10
-    const PADDING_Y = 8
-    // Approx px-per-char for 10 px sans-serif — close enough for the
-    // legend, which only needs to wrap reasonably.
-    const CHAR_W = 5.5
-
-    const items = columns.map((col, ci) => {
-      const label = columnLabel(col, 20)
-      return {
-        color: SERIES_COLORS[ci % SERIES_COLORS.length],
-        label,
-        width: SWATCH + SWATCH_GAP + label.length * CHAR_W
-      }
-    })
-
-    const maxRowWidth = chartW - PADDING_X * 2
-    const rows: (typeof items)[] = [[]]
-    let rowWidth = 0
-    for (const item of items) {
-      const sep = rowWidth > 0 ? ITEM_GAP : 0
-      if (rowWidth > 0 && rowWidth + sep + item.width > maxRowWidth) {
-        rows.push([item])
-        rowWidth = item.width
-      } else {
-        rows[rows.length - 1].push(item)
-        rowWidth += sep + item.width
-      }
-    }
-    const legendH = rows.length * LINE_HEIGHT + PADDING_Y * 2
-
-    const escapeXml = (s: string) =>
-      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-    const legendParts: string[] = []
-    for (let r = 0; r < rows.length; r++) {
-      const yBase = PADDING_Y + r * LINE_HEIGHT
-      const swatchY = yBase + (LINE_HEIGHT - SWATCH) / 2
-      const textY = yBase + LINE_HEIGHT * 0.7
-      let x = PADDING_X
-      for (const item of rows[r]) {
-        legendParts.push(
-          `<rect x="${x.toFixed(1)}" y="${swatchY.toFixed(1)}" width="${SWATCH}" height="${SWATCH}" rx="2" fill="${item.color}"/>`
-        )
-        legendParts.push(
-          `<text x="${(x + SWATCH + SWATCH_GAP).toFixed(1)}" y="${textY.toFixed(1)}" font-size="${FONT_SIZE}" font-family="${SVG_FONT_FAMILY.replace(/"/g, '&quot;')}" fill="${themeColors.textPrimary}">${escapeXml(item.label)}</text>`
-        )
-        x += item.width + ITEM_GAP
-      }
-    }
-
-    const totalH = legendH + chartH
-    // Every bar, not just those in view.
-    flushSync(() => setDrawAllBars(true))
-    const chartHtml = chartRef.current.outerHTML
-    setDrawAllBars(false)
-    const combined = `<svg xmlns="http://www.w3.org/2000/svg" width="${chartW}" height="${totalH}" viewBox="0 0 ${chartW} ${totalH}"><rect width="${chartW}" height="${totalH}" fill="#ffffff"/>${legendParts.join('')}<g transform="translate(0, ${legendH})">${chartHtml}</g></svg>`
-
-    window.api.exportSvg(combined, 'code-frequencies-chart.svg').catch(reportExportFailure)
-  }, [columns, themeColors, chartW, chartH])
+    const { band, label } = chartColumns[chartAt]
+    const heading = t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: band ? `${band}, ${label}` : label })
+    const chart = layoutChart(chartView, shownCodes, values.map((row) => row[chartAt]), 800, 480, document.documentElement.dir === 'rtl')
+    window.api.exportSvg(chartSvg(chart, heading), chartView === 'grid' ? 'code-frequencies-grid.svg' : 'code-frequencies-chart.svg').catch(reportExportFailure)
+  }, [chartColumns, chartAt, chartView, shownCodes, values, percentOf, t])
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -589,6 +519,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       <li><Trans i18nKey="codeFreq.howImage" components={{ b: <strong /> }} /></li>
                     </ul>
                     <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}><Trans i18nKey="codeFreq.howGroups" components={{ b: <strong /> }} /></div>
+                    <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}><Trans i18nKey="codeFreq.howChart" components={{ b: <strong /> }} /></div>
                     <div style={{ color: 'var(--text-secondary)' }}>{t('codeFreq.howEstimated')}</div>
                   </div>
                 </>
@@ -659,7 +590,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                 <tbody>
                   {codeGuids.map((codeGuid, i) => (
                     <tr key={codeGuid}>
-                      <td style={{ padding: '4px 6px', borderBottom: '1px solid var(--border-color)', fontWeight: 600, maxWidth: 120, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <td style={{ padding: '4px 6px', paddingInlineStart: 6 + rowDepths[i] * 14, borderBottom: '1px solid var(--border-color)', fontWeight: 600, maxWidth: 150 + rowDepths[i] * 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: codeMap.get(codeGuid)?.color || '#888', marginInlineEnd: 4, verticalAlign: 'middle' }} />
                         {truncate(codeMap.get(codeGuid)?.name || '', 16)}
                         <span {...keyActivate({ label: t('common.remove') })} onClick={() => setCodeGuids((p) => p.filter((g) => g !== codeGuid))} style={{ marginInlineStart: 4, fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer' }}>x</span>
@@ -714,89 +645,59 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
           )}
         </div>
 
-        {/* Bar Chart */}
+        {/* Chart */}
         {codeGuids.length > 0 && columns.length > 0 && (
           <div className="analysis-section">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('codeFreq.chart')}</span>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportChart}>
-                {t('analysis.exportSvg')}
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                {chartView === 'bars' && canNest && (
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginInlineEnd: 8, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                    <input type="checkbox" checked={nestSubcodes} onChange={(e) => setNestSubcodes(e.target.checked)} style={{ margin: 0 }} />
+                    {t('codeFreq.nestSubcodes')}
+                  </label>
+                )}
+                <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('codeFreq.percentOf')}</span>
+                <SegmentedControl
+                  label={t('codeFreq.percentOf')}
+                  value={percentOf}
+                  onChange={setPercentOf}
+                  options={[
+                    { value: 'coding', label: t('codeFreq.codings'), title: t('codeFreq.codingTitle') },
+                    { value: 'document', label: t('codeFreq.documentLength'), title: t('codeFreq.documentTitle') }
+                  ]}
+                />
+                <span style={{ width: 6 }} />
+                <SegmentedControl
+                  label={t('analysis.view')}
+                  value={chartView}
+                  onChange={setChartView}
+                  options={[
+                    { value: 'bars', label: t('words.barChart') },
+                    { value: 'grid', label: t('codeFreq.grid') }
+                  ]}
+                />
+                <button
+                  className="secondary"
+                  style={{ fontSize: 10, padding: '3px 8px' }}
+                  disabled={!values.some((row) => row[chartAt] > 0)}
+                  onClick={handleExportChart}
+                >
+                  {t('analysis.exportSvg')}
+                </button>
+              </div>
             </div>
-
-            {/* Legend */}
-            <div style={{ display: 'flex', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
-              {columns.map((col, ci) => (
-                <div key={col.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10 }}>
-                  <div style={{ width: 10, height: 10, background: SERIES_COLORS[ci % SERIES_COLORS.length], borderRadius: 2 }} />
-                  {columnLabel(col, 20)}
-                </div>
-              ))}
-            </div>
-
-            <div ref={chartView.ref} style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t('tools.codeFrequencies.label')}>
-              <svg ref={chartRef} width={chartW} height={chartH} style={{ background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)' }}>
-                {/* Y axis */}
-                <line x1={marginInlineStart} y1={5} x2={marginInlineStart} y2={chartH - marginBottom} stroke={themeColors.borderColor} />
-                {[0, 25, 50, 75, 100].map((pct) => {
-                  const y = chartH - marginBottom - (pct / Math.max(maxPct, 100)) * barMaxH
-                  return (
-                    <g key={pct}>
-                      <line x1={marginInlineStart - 4} y1={y} x2={marginInlineStart} y2={y} stroke={themeColors.textMuted} />
-                      <text x={marginInlineStart - 6} y={y + Math.round(axisFontSize * 0.35)} textAnchor="end" fontSize={axisFontSize} fontFamily={SVG_FONT_FAMILY} fill={themeColors.textMuted}>{pct}%</text>
-                    </g>
-                  )
-                })}
-                {/* X axis */}
-                <line x1={marginInlineStart} y1={chartH - marginBottom} x2={chartW} y2={chartH - marginBottom} stroke={themeColors.borderColor} />
-                {/* Bars */}
-                {codeGuids.map((codeGuid, ci) => {
-                  const groupW = columns.length * 14 + 10
-                  const groupX = marginInlineStart + 20 + ci * (groupW + 16)
-                  const [from, to] = barRange(groupX, columns.length)
-                  return (
-                    <g key={codeGuid}>
-                      {columns.slice(from, to).map((col, k) => {
-                        const si = from + k
-                        const val = grid[ci][si]
-                        const barH = (val / Math.max(maxPct, 100)) * barMaxH
-                        const barX = groupX + si * 14
-                        const barY = chartH - marginBottom - barH
-                        return (
-                          <rect
-                            key={col.id}
-                            x={barX}
-                            y={barY}
-                            width={12}
-                            height={Math.max(0, barH)}
-                            fill={SERIES_COLORS[si % SERIES_COLORS.length]}
-                            opacity={0.85}
-                            rx={1}
-                            style={{ cursor: val > 0 ? 'pointer' : undefined }}
-                            onClick={() => {
-                              // As in the table: the code in the column's cells.
-                              if (val > 0) window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, col.sourceGuids, filteredSourceGuids, surveyScope(col))
-                            }}
-                          >
-                            <title>{t('codeFreq.barTitle', { code: codeMap.get(codeGuid)?.name, value: formatPercent(val), column: columnLabel(col) })}</title>
-                          </rect>
-                        )
-                      })}
-                      <text
-                        x={groupX + (columns.length * 14) / 2}
-                        y={chartH - marginBottom + labelFontSize + 4}
-                        textAnchor="middle"
-                        fontSize={labelFontSize}
-                        fontFamily={SVG_FONT_FAMILY}
-                        fill={themeColors.textMuted}
-                      >
-                        {truncate(codeMap.get(codeGuid)?.name || '', labelMaxChars)}
-                      </text>
-                    </g>
-                  )
-                })}
-              </svg>
-            </div>
+            <CodeFrequencyChart
+              view={chartView}
+              percentOf={percentOf}
+              codes={shownCodes}
+              columns={chartColumns}
+              values={values}
+              selected={chartAt}
+              onSelect={(j) => setChartColumn(chartColumns[j].id)}
+              // As in the table: the code in the column's cells.
+              onOpen={(codeGuid, j) => window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, chartColumns[j].sourceGuids, filteredSourceGuids, chartColumns[j].scope)}
+            />
           </div>
         )}
       </div>

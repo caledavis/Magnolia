@@ -35,6 +35,7 @@ import {
   SURVEY_SUMMARY_CSS
 } from '../SurveyViewer/SurveyViewer'
 import type { AnalysisToolType, Quote, SurveyFormatData } from '../../models/types'
+import type { PercentOf } from './code-frequency-chart'
 import { t, formatDateTime } from '../../i18n'
 
 /** Per-tool display options chosen for an analysis item, mirroring the
@@ -48,10 +49,19 @@ export interface AnalysisItemOptions {
   binary?: boolean
   /** Visual (heatmap / boxes) instead of numeric cells. */
   visual?: boolean
-  /** Word Frequencies: also include a bar chart below the table. */
+  /** Word and Code Frequencies: also include a bar chart below the table. */
   barChart?: boolean
   /** Word Frequencies: also include a word cloud below the table. */
   wordCloud?: boolean
+  /** Code Frequencies: also include its Grid below the table. Until it's
+   *  chosen either way, it's there if the analysis was saved showing it. */
+  grid?: boolean
+  /** Code Frequencies: the column the charts show (its id), instead of All. */
+  chartColumn?: string
+  /** Code Frequencies: what the charts' 100% is, if not the analysis's own. */
+  percentOf?: PercentOf
+  /** Code Frequencies: nest subcodes' bars, or not, if not as the analysis does. */
+  nestSubcodes?: boolean
 }
 
 export type ReportItem =
@@ -296,7 +306,7 @@ export function fitWideTables(root: ParentNode): void {
     const w = table.scrollWidth
     if (avail > 0 && w > avail) {
       const scale = avail / w
-      table.style.transformOrigin = 'top left'
+      table.style.transformOrigin = getComputedStyle(wrap).direction === 'rtl' ? 'top right' : 'top left'
       table.style.transform = `scale(${scale})`
       wrap.style.height = `${Math.ceil(table.scrollHeight * scale)}px`
       wrap.style.overflow = 'hidden'
@@ -325,7 +335,7 @@ function buildExportScript(pageH: number, pageW: number): string {
     var avail = wrap.clientWidth, w = table.scrollWidth;
     if (avail > 0 && w > avail) {
       var scale = avail / w;
-      table.style.transformOrigin = 'top left';
+      table.style.transformOrigin = getComputedStyle(wrap).direction === 'rtl' ? 'top right' : 'top left';
       table.style.transform = 'scale(' + scale + ')';
       wrap.style.height = Math.ceil(table.scrollHeight * scale) + 'px';
       wrap.style.overflow = 'hidden';

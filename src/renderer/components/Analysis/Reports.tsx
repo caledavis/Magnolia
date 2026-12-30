@@ -12,6 +12,8 @@
  */
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react'
 import type { AnalysisInitData, AnalysisToolType } from '../../models/types'
+import { codeFrequencyColumns, showsGrid } from './report-analysis'
+import { percentOfConfig, type PercentOf } from './code-frequency-chart'
 import {
   Icon,
   faNotebookTabs,
@@ -71,12 +73,12 @@ const REORDER_MIME = 'application/x-magnolia-report-reorder'
 
 /** Which display options each analysis tool exposes (the toggles the
  *  tool itself shows). Drives the per-item options row. */
-const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean }> = {
+const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; grid?: boolean }> = {
   'codes-in-documents': { totalsOnly: true, binary: true, visual: true },
   'framework-matrix': {},
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
-  'code-frequencies': {},
+  'code-frequencies': { grid: true },
   'code-orders': {},
   'word-frequencies': { barChart: true, wordCloud: true },
   'word-combinations': {},
@@ -299,7 +301,7 @@ export function Reports({ savedConfig, inTab }: Props) {
     setItems((prev) => prev.map((it) => (it.id === id ? ({ ...it, ...patch } as ReportItem) : it)))
   }, [])
 
-  const setAnalysisOption = useCallback((id: string, key: keyof AnalysisItemOptions, value: boolean) => {
+  const setAnalysisOption = useCallback((id: string, key: keyof AnalysisItemOptions, value: AnalysisItemOptions[keyof AnalysisItemOptions]) => {
     setItems((prev) =>
       prev.map((it) =>
         it.id === id && it.kind === 'analysis'
@@ -582,6 +584,8 @@ function PaletteChip({ block, icon, label }: { block: 'section' | 'text'; icon: 
   )
 }
 
+type SetOption = <K extends keyof AnalysisItemOptions>(key: K, value: AnalysisItemOptions[K]) => void
+
 function ReportRow({
   item,
   label,
@@ -595,7 +599,7 @@ function ReportRow({
   label: string
   onRemove: () => void
   onUpdate: (patch: Partial<ReportItem>) => void
-  onSetOption: (key: keyof AnalysisItemOptions, value: boolean) => void
+  onSetOption: SetOption
   onReorderStart: (e: React.DragEvent) => void
   onReorderEnd: () => void
 }) {
@@ -677,7 +681,7 @@ function ReportRow({
       )}
 
       {/* Analysis: display options. */}
-      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud) && (
+      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.grid) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
           {caps.totalsOnly && (
             <OptionToggle label={t('reports.totalsOnly')} checked={!!item.options.totalsOnly} onChange={(v) => onSetOption('totalsOnly', v)} />
@@ -694,9 +698,69 @@ function ReportRow({
           {caps.wordCloud && (
             <OptionToggle label={t('reports.wordCloud')} checked={!!item.options.wordCloud} onChange={(v) => onSetOption('wordCloud', v)} />
           )}
+          {caps.grid && <ChartOptions item={item} onSetOption={onSetOption} />}
         </div>
       )}
     </div>
+  )
+}
+
+/** Code Frequencies' charts, what they show (All, or one of the table's
+ *  documents or groups), and what their 100% is. */
+function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind: 'analysis' }>; onSetOption: SetOption }) {
+  const { t } = useTranslation()
+  const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config)
+  const sources = useDocumentStore((s) => s.sources)
+  const grid = showsGrid(config, item.options)
+  const shown = grid || !!item.options.barChart
+  const columns = useMemo(() => {
+    void sources
+    return shown && config ? codeFrequencyColumns(config) : []
+  }, [shown, config, sources])
+  const bands: { band: string | null; columns: typeof columns }[] = []
+  for (const c of columns) {
+    if (bands.length && bands[bands.length - 1].band === c.band) bands[bands.length - 1].columns.push(c)
+    else bands.push({ band: c.band, columns: [c] })
+  }
+  return (
+    <>
+      <OptionToggle label={t('reports.barChart')} checked={!!item.options.barChart} onChange={(v) => onSetOption('barChart', v)} />
+      <OptionToggle label={t('codeFreq.grid')} checked={grid} onChange={(v) => onSetOption('grid', v)} />
+      {item.options.barChart && (
+        <OptionToggle
+          label={t('codeFreq.nestSubcodes')}
+          checked={item.options.nestSubcodes ?? !!(config as { nestSubcodes?: boolean } | undefined)?.nestSubcodes}
+          onChange={(v) => onSetOption('nestSubcodes', v)}
+        />
+      )}
+      {shown && (
+        <select
+          aria-label={t('codeFreq.chart')}
+          value={columns.some((c) => c.id === item.options.chartColumn) ? item.options.chartColumn : ''}
+          onChange={(e) => onSetOption('chartColumn', e.target.value || undefined)}
+          style={{ fontSize: 11, maxWidth: 240 }}
+        >
+          <option value="">{t('codeFreq.gridAll')}</option>
+          {bands.map((b, i) => {
+            const options = b.columns.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)
+            return b.band === null ? options : <optgroup key={i} label={b.band}>{options}</optgroup>
+          })}
+        </select>
+      )}
+      {shown && (
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)' }}>
+          {t('codeFreq.percentOf')}
+          <select
+            value={item.options.percentOf ?? percentOfConfig(config as { percentOf?: PercentOf } | undefined, true)}
+            onChange={(e) => onSetOption('percentOf', e.target.value as PercentOf)}
+            style={{ fontSize: 11 }}
+          >
+            <option value="coding">{t('codeFreq.codings')}</option>
+            <option value="document">{t('codeFreq.documentLength')}</option>
+          </select>
+        </label>
+      )}
+    </>
   )
 }
 

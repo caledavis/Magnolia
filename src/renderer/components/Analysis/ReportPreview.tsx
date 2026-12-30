@@ -9,8 +9,8 @@
  * every web view): its styles are rewritten to apply only inside it, and
  * Magnolia's are reset there, so it looks as the PDF does; the scroll
  * position survives each update. No script in it runs (innerHTML doesn't
- * run scripts); the export's own script, which fits wide tables to the
- * page, doesn't apply, so a wide table scrolls sideways here instead.
+ * run scripts), so what the export's own does, fitting wide tables to the
+ * page, is done here too (fitWideTables).
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,7 +50,9 @@ function scopedCss(css: string, scope: string): string {
       }
       return ''
     })
-  return [`${scope}, ${scope} * { all: revert; }`, ...rules(sheet.cssRules)].join('\n')
+  // Not within drawings: an SVG's own sizes and colours, being attributes,
+  // would be reset too.
+  return [`${scope}, ${scope} *:not(svg, svg *) { all: revert; }`, ...rules(sheet.cssRules)].join('\n')
 }
 
 export function ReportPreview({ title, items }: { title: string; items: ReportItem[] }) {
@@ -103,7 +105,21 @@ export function ReportPreview({ title, items }: { title: string; items: ReportIt
     return () => { cancelled = true; clearTimeout(timer) }
   }, [title, items, version])
 
-  // The page fits the pane's width (never larger than life).
+  // The page fits the pane's width (never larger than life). It's laid out
+  // at its full size and drawn smaller (a transform, not `zoom`, at which
+  // web views widen small text, and a table fitted at one size would be cut
+  // off at another), in a box of the height it's drawn at.
+  // (That clips, rather than hides, what's outside: a link to somewhere in
+  // the page would scroll it within a hidden one.)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const [pageH, setPageH] = useState(0)
+  useEffect(() => {
+    const page = pageRef.current
+    if (!page) return
+    const ro = new ResizeObserver(() => setPageH(page.offsetHeight))
+    ro.observe(page)
+    return () => ro.disconnect()
+  }, [])
   useEffect(() => {
     const pane = paneRef.current
     if (!pane) return
@@ -142,21 +158,23 @@ export function ReportPreview({ title, items }: { title: string; items: ReportIt
         tabIndex={0}
         style={{ flex: 1, overflow: 'auto', background: 'var(--bg-tertiary)', padding: 16 }}
       >
+        <div style={{ width: (pageW + MARGIN * 2) * scale, height: pageH * scale, margin: '0 auto', overflow: 'clip', direction: 'ltr', boxShadow: '0 1px 4px rgba(0,0,0,0.18)' }}>
         <div
+          ref={pageRef}
           style={{
             width: pageW + MARGIN * 2,
-            zoom: scale,
-            margin: '0 auto',
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
             padding: MARGIN,
             boxSizing: 'border-box',
             background: '#fff',
             color: '#222',
-            boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
             WebkitUserSelect: 'text',
             userSelect: 'text'
           } as React.CSSProperties}
         >
-          <div ref={hostRef} />
+          <div ref={hostRef} dir={document.documentElement.dir || undefined} />
+        </div>
         </div>
       </div>
     </div>

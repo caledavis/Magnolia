@@ -54,3 +54,22 @@ function sortCodeList(codes: Code[], sort: PaneSort, counts: ReadonlyMap<string,
 
 const mapChanged = (codes: Code[], fn: (code: Code) => Code): Code[] => sameOr(codes, codes.map(fn))
 const sameOr = (before: Code[], after: Code[]): Code[] => (after.every((c, i) => c === before[i]) ? before : after)
+
+/** How far to indent each code's row in an analysis table: by the number
+ *  of its ancestors that are rows there too, so a subcode whose parent
+ *  isn't included isn't indented. */
+export function codeRowDepths(
+  codeGuids: string[],
+  codeMap: Map<string, { parentGuid?: string }>
+): number[] {
+  const present = new Set(codeGuids)
+  return codeGuids.map((cg) => {
+    let depth = 0
+    let parentGuid = codeMap.get(cg)?.parentGuid
+    while (parentGuid) {
+      if (present.has(parentGuid)) depth++
+      parentGuid = codeMap.get(parentGuid)?.parentGuid
+    }
+    return depth
+  })
+}
