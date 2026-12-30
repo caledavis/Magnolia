@@ -11,8 +11,9 @@
  *  - ↑ ↓ Home End move between items, Enter or Space chooses one, Escape
  *    or Tab closes it (as a click outside it does, which is how every menu
  *    already closes);
- *  - an item the mouse is over is the focused one, so mouse and keyboard
- *    never disagree about which is current.
+ *  - an item the mouse moves over is the focused one, so mouse and
+ *    keyboard never disagree about which is current. A mouse lying still
+ *    where the menu appears doesn't count (utils/resting-pointer.ts).
  * A submenu (components/Submenu.tsx, `data-submenu`) is a menu too, but takes
  * the focus only when it's opened from the keyboard, and answers Escape
  * itself, closing alone.
@@ -31,6 +32,7 @@
 import { i18n } from '../i18n'
 import { isMac } from './platform'
 import { installEditUndo } from './edit-undo'
+import { pointerAtRest } from './resting-pointer'
 
 const MENU = '.context-menu'
 const ITEM = '.context-menu-item'
@@ -210,7 +212,8 @@ function onKeyDown(e: KeyboardEvent): void {
   }
 }
 
-function onMouseOver(e: MouseEvent): void {
+function onMouse(e: MouseEvent): void {
+  if (pointerAtRest()) return
   const item = (e.target as Element | null)?.closest?.<HTMLElement>(ITEM)
   if (item && item.closest(MENU) && document.activeElement !== item) item.focus({ preventScroll: true })
 }
@@ -230,7 +233,9 @@ function install(): void {
   // menus do while they're enabled) arrive as these instead.
   document.addEventListener('copy', (e) => { pickUp(e) }, true)
   document.addEventListener('paste', (e) => { putDown(e) }, true)
-  document.addEventListener('mouseover', onMouseOver, true)
+  document.addEventListener('mouseover', onMouse, true)
+  // For one that was lying on an item, and is moved within it.
+  document.addEventListener('mousemove', onMouse, true)
   new MutationObserver((records) => {
     for (const r of records) {
       for (const node of r.addedNodes) if (node instanceof HTMLElement) scan(node)

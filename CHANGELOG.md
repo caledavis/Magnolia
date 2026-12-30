@@ -19,6 +19,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ### Fixed
 - **Survey questions and respondents dropped on the Document Selector show on its canvas.** Dropping one used to change nothing you could see there, and did nothing at all if its survey wasn't already selected. It now makes a Documents box, as dropping a document does, or joins the one you drop it on: the survey, with the questions (numbered, as Q1) and respondents chosen listed beneath it, each with a button to remove it. Connect the box to Result to use it.
+- **Right-click menus by keyboard: a mouse lying in the way no longer interferes.** If a menu or submenu opened from the keyboard appeared where the mouse was resting, the item under it was selected instead of the first one. The mouse now counts only once it's moved.
 - **An open Query Builder keeps up with the project.** Documents, folders and tags made or renamed after its tab was opened were missing from its Document Selector until it was opened again.
 - **Clicking in a PDF no longer moves the view.** After coding a selection with a new code, clicking between two lines of a PDF jumped to the top of the page, and clicking beside the page went back to the selection. A click now leaves the view where it is, and one between two lines puts the caret in the nearest text.
 

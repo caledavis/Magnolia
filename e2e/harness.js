@@ -26,6 +26,12 @@
   addEventListener('error', (e) => log('ERROR ' + e.message))
   addEventListener('unhandledrejection', (e) => log('ERROR unhandled rejection: ' + ((e.reason && e.reason.message) || e.reason)))
 
+  // A spec moves a pointer of its own. The machine's lies somewhere over the
+  // window too, and is reported to whatever appears beneath it: leave it out.
+  for (const type of ['mouseover', 'mouseout', 'mouseenter', 'mouseleave', 'mousemove']) {
+    addEventListener(type, (e) => { if (e.isTrusted) e.stopImmediatePropagation() }, true)
+  }
+
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const t = {
     log,

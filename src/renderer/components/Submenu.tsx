@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon, faChevronRight } from './Icon'
 import { useAnchoredMenu } from '../utils/use-anchored-menu'
+import { pointerAtRest } from '../utils/resting-pointer'
 
 /** How long the submenu stays when the pointer, on its way there, stops on
  *  another item. */
@@ -70,6 +71,8 @@ export function Submenu({ label, children }: { label: string; children: React.Re
   const besideOpen = () =>
     [...(itemRef.current?.closest('.context-menu')?.querySelectorAll('[aria-expanded="true"]') ?? [])].some((el) => el !== itemRef.current)
 
+  const onItem = () => { if (!open && !pointerAtRest() && !besideOpen()) setOpen(true) }
+
   useEffect(() => {
     if (!open) return
     if (enterRef.current) {
@@ -78,7 +81,6 @@ export function Submenu({ label, children }: { label: string; children: React.Re
     }
     let timer: ReturnType<typeof setTimeout> | undefined
     let trail: Point[] = []
-    let byKey = false
     const close = () => setOpen(false)
     /** The item an event is on, if it's another item of this menu. */
     const onAnother = (target: EventTarget | null): Element | null => {
@@ -90,7 +92,7 @@ export function Submenu({ label, children }: { label: string; children: React.Re
       item.dispatchEvent(new CustomEvent(TAKE_OVER))
     }
     const onPointer = (e: MouseEvent) => {
-      byKey = false
+      if (pointerAtRest()) return
       const at = { x: e.clientX, y: e.clientY }
       clearTimeout(timer)
       const another = onAnother(e.target)
@@ -102,19 +104,16 @@ export function Submenu({ label, children }: { label: string; children: React.Re
       setCrossing(!!another)
       if (e.type === 'mousemove') trail = [...trail, at].slice(-TRAIL)
     }
-    const onKey = () => { byKey = true }
     // The pointer moves the focus too, but is dealt with above.
-    const onFocusIn = (e: FocusEvent) => { if (byKey && onAnother(e.target)) close() }
+    const onFocusIn = (e: FocusEvent) => { if (pointerAtRest() && onAnother(e.target)) close() }
     document.addEventListener('mouseover', onPointer)
     document.addEventListener('mousemove', onPointer)
-    document.addEventListener('keydown', onKey, true)
     document.addEventListener('focusin', onFocusIn)
     return () => {
       clearTimeout(timer)
       setCrossing(false)
       document.removeEventListener('mouseover', onPointer)
       document.removeEventListener('mousemove', onPointer)
-      document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('focusin', onFocusIn)
     }
   }, [open])
@@ -129,7 +128,9 @@ export function Submenu({ label, children }: { label: string; children: React.Re
         aria-haspopup="menu"
         aria-expanded={open}
         data-submenu-open={open && !crossing ? '' : undefined}
-        onMouseEnter={() => { if (!besideOpen()) setOpen(true) }}
+        onMouseEnter={onItem}
+        // For a pointer that was lying on it, and is moved within it.
+        onMouseMove={onItem}
         // A click from the keyboard (Enter, Space) has no detail.
         onClick={(e) => (e.detail === 0 ? enter() : setOpen(true))}
         onKeyDown={(e) => {

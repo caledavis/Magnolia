@@ -98,6 +98,39 @@ async function spec(t) {
     await t.until(() => !main(), 3000)
     t.check(`${dir}: and again, the menu, back on the code`, !main() && document.activeElement === codeRow('Money'))
   }
+  // A pointer lying still where the submenu appears doesn't take the focus
+  // from the keyboard, though the browser reports it as over an item there.
+  document.documentElement.dir = 'ltr'
+  const openByKey = async () => {
+    codeRow('Money').focus()
+    const item = await rightClick(codeRow('Money'))
+    await t.sleep(100)
+    item.focus()
+    key('ArrowRight')
+    await inSub()
+  }
+  await openByKey()
+  const under = subItems()[2].getBoundingClientRect()
+  const at = { bubbles: true, clientX: under.left + 40, clientY: under.top + 8 }
+  key('Escape')
+  key('Escape')
+  await t.until(() => !main(), 3000)
+  document.elementFromPoint(at.clientX, at.clientY).dispatchEvent(new MouseEvent('mousemove', at))
+  await openByKey()
+  subItems()[2].dispatchEvent(new MouseEvent('mouseover', { ...at, relatedTarget: document.body }))
+  await t.sleep(50)
+  t.check('a mouse lying where the submenu appears leaves the focus alone', document.activeElement === subItems()[0], document.activeElement.textContent)
+  items()[0].dispatchEvent(new MouseEvent('mouseover', { ...at, relatedTarget: document.body }))
+  await t.sleep(50)
+  t.check('nor does one lying on the menu close it', !!sub() && document.activeElement === subItems()[0])
+  subItems()[2]?.dispatchEvent(new MouseEvent('mousemove', { ...at, clientX: at.clientX + 3 }))
+  await t.sleep(50)
+  t.check('moved, it does take it', !!sub() && document.activeElement === subItems()[2], document.activeElement.textContent)
+  key('Escape')
+  key('Escape')
+  await t.until(() => !main(), 3000)
+  document.documentElement.dir = 'rtl'
+
   // The pane's own menu lines up with its button's starting edge.
   const button = panel.querySelector('.panel-header-sort')
   t.press(button)
