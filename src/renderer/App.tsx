@@ -168,6 +168,9 @@ function equalShares(count: number): number[] {
 
 /** How often a failing save is retried. */
 const SAVE_RETRY_MS = 20_000
+/** How long opening a project holds the autosave off in a window that isn't
+ *  being painted (see liftLoadSuppression). */
+const LOAD_LIFT_MS = 2000
 
 function App() {
   const { t } = useTranslation()
@@ -601,12 +604,23 @@ function App() {
   // autosave that re-evaluates after the lift reads the loaded project
   // state, never mid-load state. The previous fixed 500 ms timeout could
   // expire before slow setSources finished on large projects.
+  //
+  // A window that's covered or hidden isn't painted, so it's lifted after a
+  // while regardless (the stores are already filled by then: this is called
+  // last). And an edit made before the lift found the autosave suppressed;
+  // isDirty, already true, wouldn't set it off again, so nothing was saved
+  // from then on. The lift schedules it.
+  const loadCount = useRef(0)
   const liftLoadSuppression = useCallback(() => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        loadInProgressRef.current = false
-      })
-    })
+    const load = loadCount.current
+    const lift = () => {
+      // Already lifted, or another project has begun to open since.
+      if (!loadInProgressRef.current || load !== loadCount.current) return
+      loadInProgressRef.current = false
+      armAutoSaveRef.current()
+    }
+    requestAnimationFrame(() => requestAnimationFrame(lift))
+    setTimeout(lift, LOAD_LIFT_MS)
   }, [])
 
   /** Rehydrate persisted Document Viewer tabs at project load. Runs after
@@ -730,6 +744,7 @@ function App() {
     // opened in its place after all.
     const emptySaveWasAllowed = emptySaveAllowed()
     loadInProgressRef.current = true
+    loadCount.current++
     noteBulkReset()
     cancelPendingAutoSave()
     setLoadProgress({ stage: t('app.opening'), current: 0, total: 0 })

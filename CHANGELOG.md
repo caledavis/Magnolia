@@ -21,6 +21,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
 
 ### Fixed
+- **Autosave can no longer stop without a word.** If a project was changed in the instant after it opened, before its window was first drawn, nothing was saved automatically from then on, until it was saved by hand.
 - **Code Orders looks the same in a report as in the tool:** a stripe for each document, showing where its codes fall, in place of a list of code names.
 - **The information in Code Frequencies** no longer has the hint to drag codes showing through it.
 - **No more blank last page in some PDFs.** One whose contents ended right at the foot of a page had an empty page after it.
