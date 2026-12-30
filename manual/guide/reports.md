@@ -51,9 +51,15 @@ Some analyses have options that change how they appear in the report:
 | `Totals only` | Hides the columns for individual documents, leaving only the subtotals and totals |
 | `Binary` | Shows `1` or `0` in each cell, as in the analysis's own Binary view |
 | `Visual` | Shows each cell as a coloured square, as in the analysis's own Visual view |
-| `Bar chart` | Adds the bar chart (Word Frequencies only) |
+| `Table` | Includes the table. Untick it to include only the charts (Word Frequencies and Code Frequencies only) |
+| `Bar chart` | Adds the bar chart (Word Frequencies and Code Frequencies only) |
 | `Word cloud` | Adds the word cloud (Word Frequencies only) |
+| `Grid` | Adds the Grid (Code Frequencies only) |
+| `Nest Subcodes` | Places subcodes beneath their parent code in the bar chart (Code Frequencies only) |
+| `Exclude Uncoded Segments` | Leaves out the parts of each document that aren't coded (Code Orders only) |
 | `Include Map` | Adds a map of where the query's results come from (saved queries only; see [Locations](/guide/locations#seeing-query-results-on-a-map)) |
+
+For the Code Frequencies charts, you can also choose which document or group they show, and [what 100% means](/guide/codefrequencies#what-100-means).
 
 ::: info
 Analyses in a report are always worked out afresh when you export. If you have coded more since you added an analysis to your report, the exported report includes your latest coding.

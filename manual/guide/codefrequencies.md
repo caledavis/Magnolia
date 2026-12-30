@@ -20,7 +20,7 @@ The tool contains:
 
 1. Drag the codes from the Code Browser into the `Results` box.
 
-2. Each code appears as a row in the table, and a chart appears beneath it.
+2. Each code appears as a row in the table. Subcodes are indented beneath their parent code.
 
 3. To remove a code, click the `x` beside its name.
 
@@ -59,21 +59,63 @@ If Magnolia can't read the size of an image or a PDF's pages, or the length of a
      <figcaption>Clicking the ⓘ button explains how the percentages are calculated.</figcaption>
 </figure>
 
-The chart beneath the table shows the same results as a bar chart. Each code has a group of bars, with one bar for each document or group.
+## Changing the view
+
+The buttons beside `Results` change how the results are shown:
+
+| View | Shows |
+| --- | --- |
+| `Table` | The percentages, as numbers |
+| `Visual` | The same table, with each percentage drawn as a coloured square. The higher the percentage, the larger and stronger the square. |
+| `Bar Chart` | A bar for each code, for one document or group at a time, longest first |
+| `Grid` | A rectangle divided between the codes, for one document or group at a time. The more a code is used, the more of the rectangle it fills. |
+
+<figure>
+     <img src="./images/CodeFrequenciesVisual.png" alt="The Code Frequencies Visual view.">
+     <figcaption>The Visual view.</figcaption>
+</figure>
 
 <figure>
      <img src="./images/CodeFrequenciesChart.png" alt="The Code Frequencies bar chart.">
-     <figcaption>The bar chart.</figcaption>
+     <figcaption>The Bar Chart view.</figcaption>
 </figure>
+
+<figure>
+     <img src="./images/CodeFrequenciesBlocks.png" alt="The Code Frequencies grid.">
+     <figcaption>The Grid view.</figcaption>
+</figure>
+
+**To choose what the Bar Chart or Grid shows:**
+
+1. Click a document or group in the list on the left; or,
+
+2. Click `All`, at the top of the list, to see all of your documents together. Each document counts equally, however long it is.
+
+If your codes have subcodes, tick `Nest Subcodes` in the Bar Chart to place each subcode beneath its parent code.
+
+### What 100% means
+
+In the Bar Chart and Grid, you can choose what the percentages are a percentage of, using the buttons beside `100% =`:
+
+| Option | Each percentage is |
+| --- | --- |
+| `Codings` | The code's share of the coding, among the codes in the analysis. The percentages add up to 100%. |
+| `Document Length` | How much of the document the code covers, as in the table. The percentages don't usually add up to 100%, because some of the document may not be coded, and codes can overlap. |
+
+Think of it as two different questions. `Codings` asks "of everything I coded here, how much was about this?", while `Document Length` asks "how much of this document was about this?"
+
+::: info
+If you saved an analysis in an earlier version of Magnolia, its charts stay on `Document Length`, so its percentages don't change.
+:::
 
 ## Exploring the results
 
-Click any cell, or any bar in the chart, to see the selections coded with that code in that document. The selections appear in the Query Results pane.
+Click any cell, or any bar or block in the charts, to see the selections coded with that code in that document. The selections appear in the Query Results pane.
 
 ## Saving and exporting
 
 You can save the analysis by clicking `Save Analysis`. It appears in the Saved Analyses Panel. If you make changes later, click `Update Analysis` to save them.
 
-You can export the table as a spreadsheet by clicking `Export CSV`, and the chart as an image by clicking `Export SVG`.
+You can export the table as a spreadsheet by clicking `Export CSV`, and the Bar Chart or Grid as an image by clicking `Export SVG`.
 
-You can also add the analysis to a [Report](/guide/reports) by dragging it from the Saved Analyses Panel into the report.
+You can also add the analysis to a [Report](/guide/reports) by dragging it from the Saved Analyses Panel into the report. The report can include the table, the Bar Chart and the Grid (see [Analysis options](/guide/reports#analysis-options)).
