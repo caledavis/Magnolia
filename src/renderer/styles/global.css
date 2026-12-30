@@ -1158,6 +1158,14 @@ div:hover > .folder-row-add,
 .frequency-chart-item:hover .mark { opacity: 0.85; }
 .frequency-chart-item:focus-visible .mark { stroke: var(--text-primary); stroke-width: 3; }
 
+/* The line above an analysis tool's results: its heading and options on one
+ * side, which wrap where there isn't room, and its buttons on the other,
+ * level with the first line of them. */
+.results-toolbar { align-items: flex-start; }
+/* As tall as the buttons, should it be on a line of its own. */
+.results-toolbar > :first-child > :first-child { line-height: 20px; }
+.results-toolbar > :last-child { align-items: center; flex-shrink: 0; }
+
 /* Segmented view switch in the analysis tools' results toolbars
  * (Table / Visual / Sankey, Counts / Binary). Same joined look as the
  * zoom strip, sized to sit beside the toolbars' small action buttons. */

@@ -334,11 +334,14 @@ export function codeFrequencyColumns(config: any): { id: string; label: string; 
   return columns.map((c, j) => ({ id: c.id, label: c.label, band: bands[j] ?? null }))
 }
 
-/** Whether a report shows a Code Frequencies analysis's Grid. */
-export const showsGrid = (config: any, options: AnalysisItemOptions): boolean => options.grid ?? config?.chartView === 'grid'
+/** Whether a report shows a Code Frequencies analysis's table as Visual, its
+ *  Bar Chart, and its Grid: until it's chosen either way, if that's the view it was saved in. */
+export const showsVisual = (config: any, options: AnalysisItemOptions): boolean => options.visual ?? config?.view === 'visual'
+export const showsBars = (config: any, options: AnalysisItemOptions): boolean => options.barChart ?? config?.view === 'bars'
+export const showsGrid = (config: any, options: AnalysisItemOptions): boolean => options.grid ?? config?.view === 'grid'
 
-/** Whether there are charts to include. (Only Code Frequencies saves a view called grid.) */
-export const showsCharts = (config: any, options: AnalysisItemOptions): boolean => !!options.barChart || !!options.wordCloud || showsGrid(config, options)
+/** Whether there are charts to include. (Only Code Frequencies saves views called bars and grid.) */
+export const showsCharts = (config: any, options: AnalysisItemOptions): boolean => showsBars(config, options) || !!options.wordCloud || showsGrid(config, options)
 
 /** The table is there unless it's been left out, which it can be only for
  *  charts: without them there'd be nothing. */
@@ -361,6 +364,8 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
       return total / col.sourceGuids.length
     })
   )
+  const visual = showsVisual(config, options)
+  const maxVal = Math.max(1, ...grid.map((row) => Math.max(0, ...row)))
   const depths = codeRowDepths(codeGuids, codeMap)
   // A column of several documents shows their average, and says so.
   const thead = `<tr><th class="rowhead">${escHtml(t('analysis.code'))}</th>${columns.map((c) => colHead(isAverageColumn(c) ? t('codeFreq.averageLabel', { label: c.label }) : c.label, columns.length)).join('')}</tr>`
@@ -369,7 +374,7 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
       const cells = columns
         .map((_, j) => {
           const v = grid[i][j]
-          return `<td class="${v === 0 ? 'zero' : ''}">${formatPercent(v)}</td>`
+          return visual ? `<td><div class="cw">${visualBox(v, maxVal)}</div></td>` : `<td class="${v === 0 ? 'zero' : ''}">${formatPercent(v)}</td>`
         })
         .join('')
       return `<tr><td class="rowhead">${codeIndent(depths[i])}${escHtml(codeMap.get(cg)?.name ?? t('analysis.code'))}</td>${cells}</tr>`
@@ -377,7 +382,7 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     .join('')
   const estimated = filtered.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? '')
   const note = estimated.length ? `<p class="report-note">${escHtml(t('codeFreq.estimatedNote', { names: estimated.join(', ') }))}</p>` : ''
-  const views: ChartView[] = [...(options.barChart ? ['bars' as const] : []), ...(showsGrid(config, options) ? ['grid' as const] : [])]
+  const views: ChartView[] = [...(showsBars(config, options) ? ['bars' as const] : []), ...(showsGrid(config, options) ? ['grid' as const] : [])]
   let viz = ''
   if (views.length) {
     // The column chosen, or All (as when it's no longer there).

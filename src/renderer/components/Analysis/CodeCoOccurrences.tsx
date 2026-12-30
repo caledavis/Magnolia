@@ -342,7 +342,7 @@ export function CodeCoOccurrences({ data: propData, savedConfig, inTab }: Props)
           {...dropZone(t('analysis.results'))}
           onDrop={handleGridDrop}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div className="results-toolbar" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)', marginInlineEnd: 4 }}>{t('analysis.results')}</span>
               <SegmentedControl

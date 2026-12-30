@@ -7,7 +7,7 @@ import { DocumentsSection } from './DocumentsSection'
 import { SegmentedControl } from './SegmentedControl'
 import { CodeFrequencyChart } from './CodeFrequencyChart'
 import { codeRowDepths } from '../../utils/code-tree'
-import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView, type PercentOf } from './code-frequency-chart'
+import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type FrequencyView, type PercentOf } from './code-frequency-chart'
 import { documentFilterFromConfig } from './documents-filter'
 import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
 import { usePageSizes } from '../../utils/region-sizes'
@@ -40,6 +40,7 @@ import { keyActivate, dropZone } from '../../utils/key-activate'
 import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
 import { ZERO_CELL } from './zero-cell'
 import { useColumnWindow } from '../../utils/use-column-window'
+import { visualBoxColour } from '../../utils/code-colours'
 import { reportExportFailure } from '../../utils/report-export-failure'
 
 interface Props {
@@ -49,9 +50,9 @@ interface Props {
     docFilter: DocumentFilterState
     groupByTags?: string[]
     groupBy?: GroupByEntry[]
-    /** How the chart is drawn: bars, unless it says otherwise. */
-    chartView?: ChartView
-    /** What the chart's 100% is (see percentOfConfig). */
+    /** How the results are shown: the table, unless it says otherwise. */
+    view?: FrequencyView
+    /** What the charts' 100% is (see percentOfConfig). */
     percentOf?: PercentOf
     /** Bars for subcodes go beneath their parent's. */
     nestSubcodes?: boolean
@@ -86,7 +87,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const [groupBy, setGroupBy] = useState<GroupByEntry[]>(
     () => savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags)
   )
-  const [chartView, setChartView] = useState<ChartView>(savedConfig?.chartView ?? 'bars')
+  const [view, setView] = useState<FrequencyView>(savedConfig?.view ?? 'table')
+  /** The chart shown, if it's one: Table and Visual are both the table. */
+  const chartView = view === 'table' || view === 'visual' ? null : view
   const [percentOf, setPercentOf] = useState<PercentOf>(percentOfConfig(savedConfig))
   const [nestSubcodes, setNestSubcodes] = useState(savedConfig?.nestSubcodes ?? false)
   // The document or group whose codes the chart shows; null for All.
@@ -131,14 +134,14 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // Dirty tracking (see useToolDirtyState — baseline is the saved
   // config or empty defaults; refreshed on save, restored on discard).
   const currentConfig = useMemo(
-    () => ({ codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes }),
-    [codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes]
+    () => ({ codeGuids, docFilter, groupBy, view, percentOf, nestSubcodes }),
+    [codeGuids, docFilter, groupBy, view, percentOf, nestSubcodes]
   )
   const [initialBaseline] = useState(() => ({
     codeGuids: savedConfig?.codeGuids ?? [],
     docFilter: documentFilterFromConfig(savedConfig),
     groupBy: savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags),
-    chartView: savedConfig?.chartView ?? 'bars',
+    view: savedConfig?.view ?? 'table',
     percentOf: percentOfConfig(savedConfig),
     nestSubcodes: savedConfig?.nestSubcodes ?? false,
   }))
@@ -148,7 +151,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     setCodeGuids(baseline.codeGuids)
     setDocFilter(baseline.docFilter)
     setGroupBy(baseline.groupBy)
-    setChartView(baseline.chartView)
+    setView(baseline.view)
     setPercentOf(baseline.percentOf)
     setNestSubcodes(baseline.nestSubcodes)
   }, [baseline])
@@ -221,6 +224,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
       })
     )
   }, [codeGuids, columns, data])
+
+  // Visual's boxes are sized against the highest percentage.
+  const maxVal = useMemo(() => Math.max(1, ...grid.map((row) => Math.max(0, ...row))), [grid])
 
   // Per-column band membership + reusable tint constants. Replaces the
   // bracket-of-vertical-lines around the band with a faint background
@@ -300,12 +306,12 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
       guid: analysisGuid,
       toolType: 'code-frequencies',
       name,
-      config: { codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes }
+      config: { codeGuids, docFilter, groupBy, view, percentOf, nestSubcodes }
     })
-    setBaseline({ codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes })
+    setBaseline({ codeGuids, docFilter, groupBy, view, percentOf, nestSubcodes })
     if (inTab) inTab.onSaved(analysisGuid, name)
     else setTimeout(() => window.close(), 200)
-  }, [analysisGuid, codeGuids, docFilter, groupBy, chartView, percentOf, nestSubcodes, inTab, setBaseline])
+  }, [analysisGuid, codeGuids, docFilter, groupBy, view, percentOf, nestSubcodes, inTab, setBaseline])
 
   useRegisterToolSave(inTab?.tabId, () => {
     if (isExisting) {
@@ -340,6 +346,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const chartAt = Math.max(0, chartColumns.findIndex((c) => c.id === chartColumn))
 
   const handleExportChart = useCallback(() => {
+    if (!chartView) return
     const { band, label } = chartColumns[chartAt]
     const heading = t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: band ? `${band}, ${label}` : label })
     const chart = layoutChart(chartView, shownCodes, values.map((row) => row[chartAt]), 800, 480, document.documentElement.dir === 'rtl')
@@ -465,12 +472,50 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
           onDrop={(e) => { setDropOver(false); handleDrop(e) }}
         >
           {/* Above the hint beneath, which the information would open under. */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, position: 'relative', zIndex: 2 }}>
-            <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('analysis.results')}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, position: 'relative' }}>
+          <div className="results-toolbar" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 10, position: 'relative', zIndex: 2 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)', marginInlineEnd: 4 }}>{t('analysis.results')}</span>
+              <SegmentedControl
+                label={t('analysis.view')}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'table', label: t('analysis.viewTable'), title: t('analysis.viewTableTitle') },
+                  { value: 'visual', label: t('analysis.viewVisual'), title: t('analysis.viewVisualTitle') },
+                  { value: 'bars', label: t('words.barChart') },
+                  { value: 'grid', label: t('codeFreq.grid') }
+                ]}
+              />
+              {chartView && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('codeFreq.percentOf')}</span>
+                  <SegmentedControl
+                    label={t('codeFreq.percentOf')}
+                    value={percentOf}
+                    onChange={setPercentOf}
+                    options={[
+                      { value: 'coding', label: t('codeFreq.codings'), title: t('codeFreq.codingTitle') },
+                      { value: 'document', label: t('codeFreq.documentLength'), title: t('codeFreq.documentTitle') }
+                    ]}
+                  />
+                </span>
+              )}
+              {view === 'bars' && canNest && (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                  <input type="checkbox" checked={nestSubcodes} onChange={(e) => setNestSubcodes(e.target.checked)} style={{ margin: 0 }} />
+                  {t('codeFreq.nestSubcodes')}
+                </label>
+              )}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, position: 'relative' }}>
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv} disabled={codeGuids.length === 0}>
                 {t('analysis.exportCsv')}
               </button>
+              {chartView && (
+                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportChart} disabled={!values.some((row) => row[chartAt] > 0)}>
+                  {t('analysis.exportSvg')}
+                </button>
+              )}
               <button
                 ref={infoButtonRef}
                 onClick={() => setShowInfo((v) => !v)}
@@ -532,6 +577,18 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
             <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)', position: 'relative', zIndex: 1 }}>
               {t('analysis.buildGridHint')}
             </div>
+          ) : chartView ? (
+            <CodeFrequencyChart
+              view={chartView}
+              percentOf={percentOf}
+              codes={shownCodes}
+              columns={chartColumns}
+              values={values}
+              selected={chartAt}
+              onSelect={(j) => setChartColumn(chartColumns[j].id)}
+              // As in the table: the code in the column's cells.
+              onOpen={(codeGuid, j) => window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, chartColumns[j].sourceGuids, filteredSourceGuids, chartColumns[j].scope)}
+            />
           ) : (
             <div ref={win.ref} style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={t('tools.codeFrequencies.label')}>
               {/* Room at the end for the last column's slanted label, so the
@@ -600,15 +657,16 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       {shown.map((col, k) => {
                         const j = win.start + k
                         const val = grid[i][j]
+                        const ratio = val / maxVal
+                        const box = val > 0 ? 5 + ratio * 15 : 3
                         return (
                           <td
                             key={col.id}
                             {...gridCell()}
                             style={{
-                              padding: '4px 6px',
+                              padding: 0,
                               borderBottom: '1px solid var(--border-color)',
                               background: inBand[j] ? BAND_TINT : undefined,
-                              textAlign: 'center',
                               // A zero recedes, still readable (zero-cell.ts).
                               ...(val === 0 ? ZERO_CELL : null),
                               cursor: val > 0 ? 'pointer' : undefined
@@ -619,7 +677,12 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                               }
                             }}
                           >
-                            {formatPercent(val)}
+                            {/* A set height, so that rows stay put from Table to Visual. */}
+                            <div style={{ height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              {view === 'visual' ? (
+                                <div role="img" aria-label={formatPercent(val)} title={formatPercent(val)} style={{ width: box, height: box, background: val > 0 ? visualBoxColour(ratio) : 'var(--bg-tertiary)', borderRadius: 2 }} />
+                              ) : formatPercent(val)}
+                            </div>
                           </td>
                         )
                       })}
@@ -628,11 +691,11 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                   ))}
                 </tbody>
               </table>
-              {estimatedNames.length > 0 && (
-                <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
-                  {t('codeFreq.estimatedNote', { names: estimatedNames.join(', ') })}
-                </div>
-              )}
+            </div>
+          )}
+          {codeGuids.length > 0 && estimatedNames.length > 0 && (
+            <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
+              {t('codeFreq.estimatedNote', { names: estimatedNames.join(', ') })}
             </div>
           )}
           {dropOver && (
@@ -645,62 +708,6 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
             }} />
           )}
         </div>
-
-        {/* Chart */}
-        {codeGuids.length > 0 && columns.length > 0 && (
-          <div className="analysis-section">
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('codeFreq.chart')}</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-                {chartView === 'bars' && canNest && (
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginInlineEnd: 8, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={nestSubcodes} onChange={(e) => setNestSubcodes(e.target.checked)} style={{ margin: 0 }} />
-                    {t('codeFreq.nestSubcodes')}
-                  </label>
-                )}
-                <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('codeFreq.percentOf')}</span>
-                <SegmentedControl
-                  label={t('codeFreq.percentOf')}
-                  value={percentOf}
-                  onChange={setPercentOf}
-                  options={[
-                    { value: 'coding', label: t('codeFreq.codings'), title: t('codeFreq.codingTitle') },
-                    { value: 'document', label: t('codeFreq.documentLength'), title: t('codeFreq.documentTitle') }
-                  ]}
-                />
-                <span style={{ width: 6 }} />
-                <SegmentedControl
-                  label={t('analysis.view')}
-                  value={chartView}
-                  onChange={setChartView}
-                  options={[
-                    { value: 'bars', label: t('words.barChart') },
-                    { value: 'grid', label: t('codeFreq.grid') }
-                  ]}
-                />
-                <button
-                  className="secondary"
-                  style={{ fontSize: 10, padding: '3px 8px' }}
-                  disabled={!values.some((row) => row[chartAt] > 0)}
-                  onClick={handleExportChart}
-                >
-                  {t('analysis.exportSvg')}
-                </button>
-              </div>
-            </div>
-            <CodeFrequencyChart
-              view={chartView}
-              percentOf={percentOf}
-              codes={shownCodes}
-              columns={chartColumns}
-              values={values}
-              selected={chartAt}
-              onSelect={(j) => setChartColumn(chartColumns[j].id)}
-              // As in the table: the code in the column's cells.
-              onOpen={(codeGuid, j) => window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, chartColumns[j].sourceGuids, filteredSourceGuids, chartColumns[j].scope)}
-            />
-          </div>
-        )}
       </div>
 
     </div>

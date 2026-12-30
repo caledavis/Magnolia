@@ -136,6 +136,9 @@ const BASE_PDF_CSS = `
   pre { background: #f3f4f6; padding: 6px; border-radius: 3px; overflow-x: auto; margin: 0 0 6px; }
   pre code { background: none; padding: 0; }
   blockquote { border-inline-start: 2px solid #ddd; margin: 0 0 6px; padding: 2px 0 2px 10px; color: #666; }
+  /* No space after the last thing: ending at the foot of a page, it alone
+     would make another, blank. (It shows through whatever ends with it.) */
+  body > :last-child, body > :last-child > :last-child, body > :last-child > :last-child > :last-child { margin-bottom: 0 !important; }
   .muted { color: #666; }
   .empty { color: #767676; font-style: italic; font-size: 10.5px; }
 `

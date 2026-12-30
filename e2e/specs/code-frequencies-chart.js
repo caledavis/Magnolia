@@ -1,5 +1,5 @@
-// Code Frequencies' chart: choose a document, and see its codes as bars or as
-// a grid, by their share of its coding or by how much of it they cover.
+// Code Frequencies as a table (of numbers or, in Visual, boxes), a bar chart or a grid. In the charts, choose a
+// document, and see its codes by their share of its coding or by how much of it they cover.
 
 async function spec(t) {
   const docs = (await t.module('stores/document-store')).useDocumentStore
@@ -27,7 +27,18 @@ async function spec(t) {
   const blocks = () => [...document.querySelectorAll('.frequency-chart-item')].filter((g) => g.getBoundingClientRect().width > 0)
   // The table's percentages for a column, by code.
   const table = () => [...document.querySelectorAll('table')].filter(t.visible).pop()
-  const percents = (j) => [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(r.children[j + 1].textContent)).filter((v) => v > 0)
+  let rows = []
+  const percents = (j) => rows.map((r) => r[j]).filter((v) => v > 0)
+  // Reads the table, and goes back to the view that was open.
+  const readTable = async () => {
+    const back = ['Table', 'Visual', 'Bar Chart', 'Grid'].find((v) => button(v).getAttribute('aria-checked') === 'true')
+    t.press(button('Table'))
+    await t.until(table, 3000)
+    await t.sleep(150)
+    rows = [...table().querySelectorAll('tbody tr')].map((r) => [...r.children].slice(1).filter((c) => !c.hasAttribute('aria-hidden')).map((c) => parseFloat(c.textContent)))
+    t.press(button(back))
+    await t.sleep(150)
+  }
   const sharesOf = (values) => { const sum = values.reduce((a, b) => a + b, 0); return values.map((v) => (v / sum) * 100) }
   const shown = () => blocks().map((g) => parseFloat(g.getAttribute('aria-label').match(/: ([\d.]+)%/)[1]))
   const down = (a, b) => b - a
@@ -36,10 +47,27 @@ async function spec(t) {
   const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }))
 
   await open('grid', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() })
-  t.check('it starts with the bar chart', button('Bar Chart')?.getAttribute('aria-checked') === 'true' && options().length > 0)
+  const has = (label) => !!button(label)
+  t.check('it starts with the table, alone', button('Table')?.getAttribute('aria-checked') === 'true' && !!table() && listed().length === 0 && !has('Codings'))
+  const columnCount = table().querySelectorAll('thead tr:last-child th').length - 1
+  // The table indents subcodes, as the other tools' do.
+  const indents = [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(getComputedStyle(r.children[0]).paddingLeft))
+  const inTable = names.map((n) => { let d = 0; for (let p = parentOf(n); p; p = parentOf(p)) if (names.includes(p)) d++; return 6 + d * 14 })
+  t.check('the table indents subcodes', indents.slice(0, names.length).join() === inTable.join() && new Set(inTable).size > 1, `${indents} | ${inTable}`)
+  const cut = [...table().querySelectorAll('tbody tr')].filter((r) => r.children[0].scrollWidth > r.children[0].clientWidth + 1).map((r) => r.children[0].textContent)
+  t.check('with room for the button that removes each', cut.length === 0, cut.join())
+  await readTable()
+  // Visual: the same table, each percentage a box sized by it.
+  const height = table().offsetHeight
+  t.press(button('Visual'))
+  await t.sleep(150)
+  const drawn = [...table().querySelectorAll('tbody tr')].flatMap((r, i) => [...r.querySelectorAll('[role="img"]')].map((b, j) => ({ value: rows[i][j], said: parseFloat(b.title), size: b.offsetWidth })))
+  const [low, high] = [drawn.filter((d) => d.value > 0), Math.max(...drawn.map((d) => d.value))]
+  t.check('Visual draws the table as boxes sized by its percentages', drawn.length > 10 && drawn.every((d) => d.said === d.value) && low.every((d) => Math.abs(d.size - (5 + (d.value / high) * 15)) <= 1) && !has('Codings'), JSON.stringify(drawn.slice(0, 6)))
+  t.check('and its rows stay where they were', table().offsetHeight === height, `${height} to ${table().offsetHeight}`)
   t.press(button('Grid'))
   await t.until(() => options().length > 0, 5000)
-  t.check('Grid lists the table\'s columns', options().length === table().querySelectorAll('thead tr:last-child th').length - 1, `${options().length}`)
+  t.check('Grid takes the table\'s place, and lists its columns', !table() && has('Codings') && options().length === columnCount, `${options().length}`)
   t.check('All is first, and chosen', listed()[0].textContent === 'All' && listed()[0].getAttribute('aria-selected') === 'true', listed()[0].textContent)
 
   // As bars: the same shares, longest first, to scale; or of the document.
@@ -61,22 +89,15 @@ async function spec(t) {
   await t.sleep(150)
   t.check('with the document as 100%, they\'re the table\'s percentages', toScale() && same(shown(), percents(most)), `${shown()} | ${percents(most)}`)
   t.check('and the scale says so', onScale() && barScale().textContent !== codingScale, `${codingScale} | ${barScale().textContent}`)
-  // The table indents them, as the other tools' do.
-  const indents = [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(getComputedStyle(r.children[0]).paddingLeft))
-  const inTable = names.map((n) => { let d = 0; for (let p = parentOf(n); p; p = parentOf(p)) if (names.includes(p)) d++; return 6 + d * 14 })
-  t.check('the table indents subcodes', indents.slice(0, names.length).join() === inTable.join() && new Set(inTable).size > 1, `${indents} | ${inTable}`)
-
-  const cut = [...table().querySelectorAll('tbody tr')].filter((r) => r.children[0].scrollWidth > r.children[0].clientWidth + 1).map((r) => r.children[0].textContent)
-  t.check('with room for the button that removes each', cut.length === 0, cut.join())
 
   // Nested: each subcode beneath its parent, with the same percentage.
   const nest = [...document.querySelectorAll('label')].filter(t.visible).find((l) => l.textContent === 'Nest Subcodes')?.querySelector('input')
   const flat = shown()
-  const rows = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop().previousElementSibling
+  const bars = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop().previousElementSibling
   t.press(nest)
   nest.checked || nest.click()
   await t.sleep(150)
-  const nested = [...rows().querySelectorAll('g[aria-label]')].map((g) => { const x = g.querySelector('text'); return { name: x.textContent, x: x.x.baseVal[0].value } })
+  const nested = [...bars().querySelectorAll('g[aria-label]')].map((g) => { const x = g.querySelector('text'); return { name: x.textContent, x: x.x.baseVal[0].value } })
   const placed = nested.every((r, i) => { const p = parentOf(r.name); if (!p || !names.includes(p)) return r.x === 0; const above = nested.slice(0, i).reverse().find((o) => o.x < r.x); return above?.name === p })
   t.check('Nest Subcodes puts them beneath their parents', placed && nested.some((r) => r.x > 0) && same(shown(), flat), nested.map((r) => `${r.name}@${r.x}`).join())
   nest.checked && nest.click()
@@ -91,10 +112,12 @@ async function spec(t) {
   const old = { guid: 'cccccccc-1111-4111-8111-cccccccccccc', toolType: 'code-frequencies', name: 'Old', config: { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() } }
   project.getState().setSavedAnalyses([...project.getState().savedAnalyses, old])
   await open('old', undefined, old.guid)
+  await t.until(() => button('Table')?.getAttribute('aria-checked') === 'true', 5000)
+  t.press(button('Bar Chart'))
   await t.until(() => options().length > 0, 5000)
   t.press(options()[most])
   await t.sleep(150)
-  t.check('an analysis from an older version opens with the document as 100%', button('Document Length').getAttribute('aria-checked') === 'true' && button('Bar Chart').getAttribute('aria-checked') === 'true' && same(shown(), percents(most)), `${shown()}`)
+  t.check('an analysis from an older version opens with the document as 100%', button('Document Length').getAttribute('aria-checked') === 'true' && same(shown(), percents(most)), `${shown()}`)
   docs.getState().openToolTab(tabIds.makeAnalysisTabId('code-frequencies', 'grid'))
   await t.until(() => button('Grid')?.getAttribute('aria-checked') === 'true', 5000)
   await t.sleep(150)
@@ -146,28 +169,50 @@ async function spec(t) {
 
   // All: each code's share of all the coding, the documents counting equally.
   const interviews = docs.getState().sources.filter((d) => /^Interview/.test(d.name)).map((d) => d.guid)
-  await open('all', { codeGuids: names.map(guidOf), docFilter: { ...emptyDocumentFilter(), sourceGuids: interviews }, chartView: 'grid' })
+  await open('all', { codeGuids: names.map(guidOf), docFilter: { ...emptyDocumentFilter(), sourceGuids: interviews }, view: 'grid' })
   await t.until(() => options().length === interviews.length, 5000)
-  const sums = [...table().querySelectorAll('tbody tr')].map((row) => [...row.children].slice(1, interviews.length + 1).reduce((sum, c) => sum + parseFloat(c.textContent), 0)).filter((v) => v > 0)
+  await readTable()
+  const sums = rows.map((r) => r.reduce((a, b) => a + b, 0)).filter((v) => v > 0)
   t.check('All shows each code\'s share of all the coding', sums.length > 1 && same(shown(), sharesOf(sums)), `${shown()} | ${sharesOf(sums).map((v) => v.toFixed(1))}`)
   const everywhere = await results(() => blocks()[0].dispatchEvent(new MouseEvent('click', { bubbles: true })))
   const found = new Set(everywhere?.results.map((x) => x.sourceGuid))
   t.check('and its blocks find the code in all of them', found.size > 1 && [...found].every((g) => interviews.includes(g)), `${found.size}`)
 
   // Grouped, and reopened as it was saved.
-  await open('grouped', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), groupBy: [{ kind: 'category', categoryGuid: category }], chartView: 'grid' })
+  await open('grouped', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), groupBy: [{ kind: 'category', categoryGuid: category }], view: 'grid' })
   await t.until(() => options().length > 0, 5000)
   t.check('one saved as a grid opens as one, listing its groups', button('Grid').getAttribute('aria-checked') === 'true' && options().some((o) => o.textContent.startsWith('Domestic')), options().map((o) => o.textContent).join())
 
   // Codes a document doesn't have
-  await open('none', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), chartView: 'grid' })
+  await open('none', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), view: 'grid' })
   await t.until(() => options().length > 0, 5000)
+  await readTable()
   const bare = options().findIndex((_, j) => percents(j).length === 0)
   if (bare >= 0) {
     t.press(options()[bare])
     await t.sleep(100)
     t.check('a document with none of the codes says so', blocks().length === 0 && [...document.querySelectorAll('div')].some((d) => t.visible(d) && d.textContent === 'None of these codes are used here'), options()[bare].textContent)
   } else t.check('the sample has a document with none of the codes', false)
+
+  // Each tool's buttons stay level with its heading, whether or not its
+  // options have the room to be on one line.
+  const all = names.map(guidOf)
+  const level = []
+  for (const [type, config] of [['code-frequencies', { codeGuids: all, view: 'bars' }], ['codes-in-documents', { codeGuids: all }], ['code-cooccurrences', { rowCodeGuids: all, colCodeGuids: all }], ['results-in-documents', { queryGuids: [] }]]) {
+    const id = tabIds.makeAnalysisTabId(type, 'level')
+    tabs.getState().add(id, { toolType: type, title: type, config, poppedOut: false })
+    docs.getState().openToolTab(id)
+    await t.sleep(700)
+    const bar = await t.until(() => [...document.querySelectorAll('.results-toolbar')].find((b) => b.offsetHeight > 0), 8000)
+    for (const width of ['', '330px']) {
+      bar.style.width = width
+      const middle = (el) => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2 }
+      const off = middle(bar.lastElementChild.querySelector('button')) - middle(bar.querySelector('span'))
+      level.push({ type, height: bar.firstElementChild.offsetHeight, off })
+    }
+    bar.style.width = ''
+  }
+  t.check('the buttons are level with the first line of options', level.every((l) => l.height > 0 && Math.abs(l.off) <= 1) && level.some((l) => l.height > 40) && level.some((l) => l.height < 30), JSON.stringify(level))
 
   // With no codes yet, the information opens over the hint to add some.
   docs.getState().openToolTab((() => { const id = tabIds.makeAnalysisTabId('code-frequencies', 'empty'); tabs.getState().add(id, { toolType: 'code-frequencies', title: 'Code Frequencies', poppedOut: false }); return id })())

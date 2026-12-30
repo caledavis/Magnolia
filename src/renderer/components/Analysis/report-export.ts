@@ -52,7 +52,9 @@ export interface AnalysisItemOptions {
   /** Word and Code Frequencies: false leaves the table out, for the charts
    *  alone (see showsTable). */
   table?: boolean
-  /** Word and Code Frequencies: also include a bar chart below the table. */
+  /** Word and Code Frequencies: also include a bar chart below the table.
+   *  For Code Frequencies, until it's chosen either way, it's there if the
+   *  analysis was saved showing it. */
   barChart?: boolean
   /** Word Frequencies: also include a word cloud below the table. */
   wordCloud?: boolean

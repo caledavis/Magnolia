@@ -10,6 +10,8 @@ import { formatPercent } from '../../i18n'
 import { escHtml } from '../../utils/pdf-export'
 
 export type ChartView = 'bars' | 'grid'
+/** How the tool shows its results. */
+export type FrequencyView = 'table' | 'visual' | ChartView
 
 /** What the chart's 100% is: all the coding, of which each code has a
  *  share, or the document, of which each code covers some (and which, as

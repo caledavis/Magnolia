@@ -12,11 +12,11 @@ async function spec(t) {
   // A column for each of the survey's respondents, under its heading.
   const survey = docs.getState().sources.find((s) => s.sourceType === 'survey').guid
   const analysis = (guid, name, extra) => ({ guid, toolType: 'code-frequencies', name, config: { codeGuids: codes.getState().flatCodes().map((c) => c.guid), docFilter: emptyDocumentFilter(), groupBy: [{ kind: 'survey', surveyGuid: survey }], ...extra } })
-  const [asGrid, asBars] = [analysis('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'As a grid', { chartView: 'grid', percentOf: 'coding' }), analysis('bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb', 'As bars', { chartView: 'bars' })]
-  project.getState().setSavedAnalyses([...project.getState().savedAnalyses, asGrid, asBars])
+  const [asGrid, asTable] = [analysis('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa', 'As a grid', { view: 'grid', percentOf: 'coding' }), analysis('bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb', 'As a table', {})]
+  project.getState().setSavedAnalyses([...project.getState().savedAnalyses, asGrid, asTable])
   await t.call('automation_set_size', { width: 1400, height: 900 })
   const id = tabIds.makeAnalysisTabId('reports', 'frequencies')
-  tabs.getState().add(id, { toolType: 'reports', title: 'Report', config: { items: [asGrid, asBars].map((a) => ({ id: a.name, kind: 'analysis', refGuid: a.guid, toolType: 'code-frequencies', options: {} })) }, poppedOut: false })
+  tabs.getState().add(id, { toolType: 'reports', title: 'Report', config: { items: [asGrid, asTable].map((a) => ({ id: a.name, kind: 'analysis', refGuid: a.guid, toolType: 'code-frequencies', options: {} })) }, poppedOut: false })
   docs.getState().openToolTab(id)
   const blocks = () => [...document.querySelectorAll('.rp-body .report-block')]
   const labels = (i) => [...(blocks()[i]?.querySelectorAll('svg.wf-viz text') ?? [])].map((x) => x.textContent)
@@ -31,7 +31,7 @@ async function spec(t) {
   // (The preview resets Magnolia's styles, but not a drawing's own.)
   const drawn = [...blocks()[0].querySelectorAll('svg.wf-viz rect')].map((r) => [r.getBoundingClientRect().width, getComputedStyle(r).fill])
   t.check('drawn in the codes\' colours', drawn.length > 1 && drawn.every(([w]) => w > 5) && new Set(drawn.map(([, f]) => f)).size > 1, drawn.map((d) => d.join(' ')).join(', '))
-  t.check('one saved as bars doesn\'t', labels(1).length === 0 && boxes().map((b) => b.checked).join() === 'true,false')
+  t.check('one saved as a table doesn\'t', labels(1).length === 0 && boxes().map((b) => b.checked).join() === 'true,false')
   boxes()[1].click()
   t.check('until it\'s ticked', !!(await t.until(() => labels(1).length > 0, 8000)))
   boxes()[0].click()
@@ -89,6 +89,15 @@ async function spec(t) {
     sizes.push(measure())
   }
   t.check('a wide table is shrunk to fit, whatever the preview\'s size', /scale/.test(wide().querySelector('table').style.transform) && sizes.every((s) => s.ok), sizes.map((s) => s.is).join(', '))
+
+  // The table can be drawn as boxes.
+  const { renderAnalysisItemHtml: render } = await t.module('components/Analysis/report-analysis')
+  const boxesIn = (options) => (render({ id: 'v', kind: 'analysis', refGuid: asTable.guid, toolType: 'code-frequencies', options }, 'v').match(/class="cw"/g) ?? []).length
+  t.check('Visual draws the table as boxes', boxesIn({}) === 0 && boxesIn({ visual: true }) > 10, `${boxesIn({ visual: true })}`)
+
+  // One saved as bars has them.
+  const { showsBars, showsGrid } = await t.module('components/Analysis/report-analysis')
+  t.check('one saved as a bar chart has that, unless it\'s unticked', showsBars({ view: 'bars' }, {}) && !showsBars({ view: 'bars' }, { barChart: false }) && !showsBars({}, {}) && !showsGrid({ view: 'bars' }, {}))
 
   // Word Frequencies has the same choice.
   const words = analysis('dddddddd-1111-4111-8111-dddddddddddd', 'Words', {})

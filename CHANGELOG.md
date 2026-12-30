@@ -5,7 +5,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
-- **A clearer chart in Code Frequencies.** Choose a document or group, or **All**, from the list beside the chart, and see its codes as a **Bar Chart**, longest first (tick **Nest Subcodes** to have them beneath their parent codes), or as a **Grid**, where each code fills its share of a rectangle. Click a code to see its passages. **100% =** sets what the percentages are of: **Codings**, where each code has a share and they add up to 100%, or **Document Length**, how much of the document each code covers. Analyses you saved in an earlier version stay on **Document Length**, so their figures don't change. Both charts can be included in reports and exported as SVG.
+- **Clearer charts in Code Frequencies.** Switch the results between **Table**, **Visual**, **Bar Chart** and **Grid**, as in the other analysis tools. **Visual** draws each percentage in the table as a box, bigger and darker the higher it is. In the charts, choose a document or group, or **All**, from the list beside them. The Bar Chart shows its codes longest first (tick **Nest Subcodes** to have them beneath their parent codes); in the Grid, each code fills its share of a rectangle. Click a code to see its passages. **100% =** sets what the charts' percentages are of: **Codings**, where each code has a share and they add up to 100%, or **Document Length**, how much of the document each code covers. Analyses you saved in an earlier version stay on **Document Length**, so their figures don't change. All of them can be included in reports, and the charts exported as SVG.
 - **Graphs without their table in reports.** Untick **Table** beneath a Code Frequencies or Word Frequencies analysis to include only its charts.
 - **Leave out what isn't coded in Code Orders.** Tick **Exclude Uncoded Segments** to close the gaps, so that the coded passages fill each document's stripe. Reports have the same choice.
 - **Sort your codes.** A new button at the top of the Codes pane puts codes in alphabetical order, reverse alphabetical order or order of code frequency (the number beside each code, highest first). Subcodes stay under their parent, sorted among themselves. The codes are sorted once, there and then: drag them wherever you like afterwards, or Undo to go back to the order they were in.
@@ -23,6 +23,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 ### Fixed
 - **Code Orders looks the same in a report as in the tool:** a stripe for each document, showing where its codes fall, in place of a list of code names.
 - **The information in Code Frequencies** no longer has the hint to drag codes showing through it.
+- **No more blank last page in some PDFs.** One whose contents ended right at the foot of a page had an empty page after it.
 - **Codes' colours beside their names** are no longer missing from a report's PDF.
 - **Code Frequencies' table indents subcodes beneath their parent codes,** as Codes in Documents and Code Co-Occurrences do.
 - **Wide tables in a report's preview are no longer cut off.** Making the preview narrower could leave a table's last columns and rows outside the page.

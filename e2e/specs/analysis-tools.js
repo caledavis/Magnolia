@@ -161,7 +161,7 @@ async function spec(t) {
     `${fmCount} cells (${fmCoded} coded)${fmWrong.length ? '; wrong: ' + fmWrong.slice(0, 8).join(' | ') : ''}`)
 
   // Code Frequencies shows percentages: each bar's click finds the code.
-  const cf = await open('code-frequencies', { codeGuids: allCodes, ...groupedByType })
+  const cf = await open('code-frequencies', { codeGuids: allCodes, view: 'bars', ...groupedByType })
   // (All, and then each group.)
   let [bars, barsOk] = [0, 0]
   for (const option of [...cf.querySelectorAll('.frequency-chart-option')].slice(0, 4)) {

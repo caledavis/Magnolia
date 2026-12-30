@@ -12,7 +12,7 @@
  */
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react'
 import type { AnalysisInitData, AnalysisToolType } from '../../models/types'
-import { codeFrequencyColumns, showsCharts, showsGrid, showsTable } from './report-analysis'
+import { codeFrequencyColumns, showsBars, showsCharts, showsGrid, showsTable, showsVisual } from './report-analysis'
 import { percentOfConfig, type PercentOf } from './code-frequency-chart'
 import {
   Icon,
@@ -78,7 +78,7 @@ const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; vi
   'framework-matrix': {},
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
-  'code-frequencies': { grid: true },
+  'code-frequencies': { visual: true, grid: true },
   'code-orders': { uncoded: true },
   'word-frequencies': { barChart: true, wordCloud: true },
   'word-combinations': {},
@@ -691,7 +691,7 @@ function ReportRow({
             <OptionToggle label={t('reports.binary')} checked={!!item.options.binary} onChange={(v) => onSetOption('binary', v)} />
           )}
           {caps.visual && (
-            <OptionToggle label={t('reports.visual')} checked={!!item.options.visual} onChange={(v) => onSetOption('visual', v)} />
+            <VisualOption item={item} onSetOption={onSetOption} />
           )}
           {caps.barChart && (
             <OptionToggle label={t('reports.barChart')} checked={!!item.options.barChart} onChange={(v) => onSetOption('barChart', v)} />
@@ -712,6 +712,13 @@ function UncodedOption({ item, onSetOption }: { item: Extract<ReportItem, { kind
   const { t } = useTranslation()
   const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config) as { excludeUncoded?: boolean } | undefined
   return <OptionToggle label={t('codeOrders.excludeUncoded')} checked={item.options.excludeUncoded ?? !!config?.excludeUncoded} onChange={(v) => onSetOption('excludeUncoded', v)} />
+}
+
+/** Whether the table is drawn as boxes. */
+function VisualOption({ item, onSetOption }: { item: Extract<ReportItem, { kind: 'analysis' }>; onSetOption: SetOption }) {
+  const { t } = useTranslation()
+  const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config)
+  return <OptionToggle label={t('reports.visual')} checked={showsVisual(config, item.options)} onChange={(v) => onSetOption('visual', v)} />
 }
 
 /** Whether to include the table with the charts. With none, it always is. */
@@ -735,7 +742,8 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
   const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config)
   const sources = useDocumentStore((s) => s.sources)
   const grid = showsGrid(config, item.options)
-  const shown = grid || !!item.options.barChart
+  const bars = showsBars(config, item.options)
+  const shown = grid || bars
   const columns = useMemo(() => {
     void sources
     return shown && config ? codeFrequencyColumns(config) : []
@@ -747,9 +755,9 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
   }
   return (
     <>
-      <OptionToggle label={t('reports.barChart')} checked={!!item.options.barChart} onChange={(v) => onSetOption('barChart', v)} />
+      <OptionToggle label={t('reports.barChart')} checked={bars} onChange={(v) => onSetOption('barChart', v)} />
       <OptionToggle label={t('codeFreq.grid')} checked={grid} onChange={(v) => onSetOption('grid', v)} />
-      {item.options.barChart && (
+      {bars && (
         <OptionToggle
           label={t('codeFreq.nestSubcodes')}
           checked={item.options.nestSubcodes ?? !!(config as { nestSubcodes?: boolean } | undefined)?.nestSubcodes}
