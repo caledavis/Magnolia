@@ -12,7 +12,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 
 ### Changed
 - **Arrange the Documents pane however you like.** Documents can now be dragged above folders, and folders and notebooks above, below or between documents and each other: drop on the top or bottom edge of a folder to put something beside it, or on its middle to put it inside. Surveys can be dropped beside too. Sorting puts folders back on top.
-- **Query a code with its subcodes.** A code's right-click menu, in the Codes pane and the Codebook, has a new **Query** menu in place of Show in All Documents and Show in Active Document. It shows **This Code**, or **This Code and Subcodes**, in the active document or in all documents.
+- **Query a code with its subcodes.** A code's right-click menu, in the Codes pane and the Codebook, has a new **Query** menu in place of Show in All Documents and Show in Active Document. Tick **Include Subcodes** to query the code's subcodes as well, then choose the active document or all documents.
 - **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
 
 ### Fixed

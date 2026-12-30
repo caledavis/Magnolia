@@ -61,7 +61,7 @@ async function spec(t) {
   t.check('moving down to the next item, Query, closes it at once and opens that one\'s', sortItem.getAttribute('aria-expanded') === 'false' && next.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('[data-submenu]').length <= 1 && !!main())
   t.check('and unmarks Sort', !marked(sortItem) && document.activeElement === next, sortItem.outerHTML.slice(0, 200))
   hover(sortItem)
-  await t.until(() => subItems().length === 3, 3000)
+  await t.until(() => orders().startsWith('Alphabetical'), 3000)
   t.check('it offers the pane\'s orders', orders() === 'Alphabetical,Reverse Alphabetical,Code Frequency', orders())
   await pick('Reverse Alphabetical')
   t.check('only its subcodes are sorted', shown() === 'Money,Rent,Debt,Wellbeing,Belonging', shown())
