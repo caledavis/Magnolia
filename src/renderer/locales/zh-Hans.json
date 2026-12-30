@@ -413,7 +413,6 @@
   },
   "paneSort": {
     "sortChildren": "排序",
-    "manual": "手动顺序",
     "alphabetical": "按字母顺序",
     "reverse": "按字母倒序"
   },

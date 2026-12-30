@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Icon, faArrowDownUp, faCheck } from './Icon'
+import { Icon, faArrowDownUp } from './Icon'
 import { useAnchoredMenu } from '../utils/use-anchored-menu'
 import type { PaneSort } from '../utils/pane-sort'
 
 interface SortChoice<S extends PaneSort> {
   /** The orders this pane offers. */
   sorts: readonly S[]
-  sort: S
-  onChange: (sort: S) => void
+  onSort: (sort: S) => void
 }
 
-/** The orders as items of a menu, the current one ticked. */
-export function SortMenuItems<S extends PaneSort>({ sorts, sort, onChange }: SortChoice<S>) {
+/** The orders as items of a menu. Choosing one sorts there and then. */
+export function SortMenuItems<S extends PaneSort>({ sorts, onSort }: SortChoice<S>) {
   const { t } = useTranslation()
   const labels: Record<PaneSort, string> = {
-    manual: t('paneSort.manual'),
     alphabetical: t('paneSort.alphabetical'),
     reverse: t('paneSort.reverse'),
     frequency: t('codes.sortFrequency')
@@ -25,14 +23,10 @@ export function SortMenuItems<S extends PaneSort>({ sorts, sort, onChange }: Sor
     <div
       key={s}
       className="context-menu-item"
-      role="menuitemradio"
+      role="menuitem"
       tabIndex={-1}
-      aria-checked={s === sort}
-      onClick={() => onChange(s)}
+      onClick={() => onSort(s)}
     >
-      <span style={{ width: 12, flexShrink: 0, display: 'inline-flex' }}>
-        {s === sort && <Icon icon={faCheck} size={12} />}
-      </span>
       {labels[s]}
     </div>
   ))
@@ -59,7 +53,6 @@ export function SortMenuButton<S extends PaneSort>({ title, ...choice }: SortCho
       <button
         ref={buttonRef}
         className="panel-header-sort"
-        data-sorted={choice.sort === 'manual' ? undefined : ''}
         onClick={() => setOpen(!open)}
         title={title}
         aria-label={title}
@@ -70,7 +63,7 @@ export function SortMenuButton<S extends PaneSort>({ title, ...choice }: SortCho
       </button>
       {open && (
         <ButtonMenu title={title} buttonRef={buttonRef}>
-          <SortMenuItems {...choice} onChange={(s) => { setOpen(false); choice.onChange(s) }} />
+          <SortMenuItems {...choice} onSort={(s) => { setOpen(false); choice.onSort(s) }} />
         </ButtonMenu>
       )}
     </>

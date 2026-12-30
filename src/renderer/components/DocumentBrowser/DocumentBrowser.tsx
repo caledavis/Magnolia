@@ -19,8 +19,8 @@ import { isNotebook, noteData, sortNotes } from '../../utils/notes'
 import { makeNotebookTabId } from '../../utils/tab-ids'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../i18n'
-import { sortForPane } from '../../utils/document-sort'
-import { NAME_SORTS, sortUnder, usePaneSort } from '../../utils/pane-sort'
+import { NAME_SORTS, type NameSort } from '../../utils/pane-sort'
+import { rowGuid, rowsByFolder, type PaneRow } from '../../utils/document-order'
 import { SortMenuButton, SortMenuItems } from '../SortMenuButton'
 import { Submenu } from '../Submenu'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
@@ -89,9 +89,7 @@ function applyTagDropToSelection(tagGuids: string[], target: TagDropTarget): voi
 
 function FolderItem({
   folder,
-  allFolders,
-  sources,
-  sourceFolder,
+  rows,
   selectedGuids,
   viewedGuid,
   depth,
@@ -117,9 +115,8 @@ function FolderItem({
 
 }: {
   folder: DocumentFolder
-  allFolders: DocumentFolder[]
-  sources: TextSource[]
-  sourceFolder: Record<string, string>
+  /** What's listed directly inside each folder, in order. */
+  rows: Map<string | null, PaneRow[]>
   selectedGuids: Set<string>
   viewedGuid: string | null
   depth: number
@@ -151,7 +148,7 @@ function FolderItem({
   selectedSurveyEntities: Set<string>
   onToggleSurveyEntity: (sourceGuid: string, kind: 'respondent' | 'question', id: string) => void
   /** Trimmed, lowercased active search filter ('' when no search is
-   *  running). `sources`/`allFolders` already arrive pre-filtered to
+   *  running). `rows` already arrive pre-filtered to
    *  what should be visible — this is only used to tell whether THIS
    *  folder is a genuine name match (full opacity) or shown purely as
    *  ancestor context for a match further down (dimmed), and to force
@@ -165,6 +162,9 @@ function FolderItem({
   const tint = useIconTint()
   const [expanded, setExpanded] = useState(true)
   const [isDragOver, setIsDragOver] = useState(false)
+  const rowRef = useRef<HTMLDivElement>(null)
+  /** Dropping here would put it beside this folder, not in it. */
+  const [dropPosition, setDropPosition] = useState<'before' | 'after' | null>(null)
   const searchActive = searchQuery.length > 0
   const isSearchMatch = !searchActive || folder.name.toLowerCase().includes(searchQuery)
   const effectiveExpanded = expanded || searchActive
@@ -174,9 +174,7 @@ function FolderItem({
 
   const notebook = isNotebook(folder)
   const overviewOpen = notebook && viewedGuid === makeNotebookTabId(folder.guid)
-  const childFolders = allFolders.filter((f) => f.parentGuid === folder.guid)
-  const inFolder = sources.filter((s) => sourceFolder[s.guid] === folder.guid)
-  const childSources = notebook ? sortNotes(inFolder) : inFolder
+  const children = rows.get(folder.guid) ?? []
   // A notebook takes notes only; a folder takes anything but notes (and
   // notebooks, which are folders). Drag data can't be read until drop,
   // so the store has the final say on documents — this only stops
@@ -185,10 +183,23 @@ function FolderItem({
     types.includes('application/x-magnolia-doc-reorder') ||
     (!notebook && (types.includes('application/x-magnolia-folder') || types.includes('Files')))
 
+  /** The top and bottom edges of the row are for dropping beside the folder.
+   *  With its contents showing below, only the top one is: under its row is
+   *  inside it. */
+  const edgeAt = (e: React.DragEvent): 'before' | 'after' | null => {
+    if (!isRowDrag(e.dataTransfer.types) || !rowRef.current) return null
+    const rect = rowRef.current.getBoundingClientRect()
+    const ratio = (e.clientY - rect.top) / rect.height
+    if (ratio < 0.3) return 'before'
+    return ratio > 0.7 && !(effectiveExpanded && children.length > 0) ? 'after' : null
+  }
+
   return (
     <div>
       <div
+        ref={rowRef}
         style={{
+          position: 'relative',
           display: 'flex',
           alignItems: 'center',
           gap: 6,
@@ -196,10 +207,10 @@ function FolderItem({
           paddingInlineStart: 8 + depth * 16,
           cursor: 'pointer',
           borderRadius: 'var(--radius-sm)',
-          background: isDragOver ? 'var(--accent)' : overviewOpen ? 'var(--selection-bg)' : 'transparent',
+          background: isDragOver && !dropPosition ? 'var(--accent)' : overviewOpen ? 'var(--selection-bg)' : 'transparent',
           fontSize: 'var(--font-size-sm)',
           fontWeight: overviewOpen ? 700 : 600,
-          outline: isDragOver ? '1px dashed var(--accent-hover)' : 'none',
+          outline: isDragOver && !dropPosition ? '1px dashed var(--accent-hover)' : 'none',
           opacity: isSearchMatch ? 1 : 0.45,
           transition: 'background 0.1s'
         }}
@@ -230,14 +241,19 @@ function FolderItem({
           e.dataTransfer.effectAllowed = 'copyMove'
         }}
         onDragEnter={(e) => {
-          if (acceptsDrag(e.dataTransfer.types)) {
+          if (acceptsDrag(e.dataTransfer.types) || isRowDrag(e.dataTransfer.types)) {
             e.preventDefault()
+            setDropPosition(edgeAt(e))
             dragCounterRef.current++
             setIsDragOver(true)
           }
         }}
         onDragOver={(e) => {
-          if (acceptsDrag(e.dataTransfer.types)) {
+          const edge = edgeAt(e)
+          // A notebook takes no folders, but one can go above or below it.
+          const beside = isRowDrag(e.dataTransfer.types) && !acceptsDrag(e.dataTransfer.types)
+          setDropPosition(edge ?? (beside ? 'before' : null))
+          if (acceptsDrag(e.dataTransfer.types) || edge || beside) {
             e.preventDefault()
             e.dataTransfer.dropEffect = e.dataTransfer.types.includes('Files') ? 'copy' : 'move'
           }
@@ -247,6 +263,7 @@ function FolderItem({
           if (dragCounterRef.current <= 0) {
             dragCounterRef.current = 0
             setIsDragOver(false)
+            setDropPosition(null)
           }
         }}
         onDrop={(e) => {
@@ -254,6 +271,16 @@ function FolderItem({
           e.stopPropagation()
           dragCounterRef.current = 0
           setIsDragOver(false)
+          const beside = edgeAt(e) ?? (isRowDrag(e.dataTransfer.types) && !acceptsDrag(e.dataTransfer.types) ? 'before' : null)
+          setDropPosition(null)
+          const dragged = draggedRows(e.dataTransfer)
+          // Notes can't leave notebooks: one dropped on a notebook's edge
+          // goes into it.
+          const isNote = (g: string) => useDocumentStore.getState().sources.find((s) => s.guid === g)?.sourceType === 'note'
+          if (beside && !(notebook && dragged.some(isNote))) {
+            onReorderDoc(dragged, folder.guid, beside)
+            return
+          }
           if (!acceptsDrag(e.dataTransfer.types)) return
 
           // Handle file drops from OS
@@ -295,6 +322,7 @@ function FolderItem({
         aria-selected={overviewOpen}
         data-tree-enter="click"
       >
+        <DropLine position={dropPosition} indent={8 + depth * 16} />
         {/* The fold control (for the keyboard, too: use-tree-keyboard). A
             folder folds wherever it's clicked, so its arrow passes the
             click on; a notebook's arrow folds it, its row opens it. */}
@@ -329,13 +357,12 @@ function FolderItem({
       </div>
       {effectiveExpanded && (
         <>
-          {childFolders.map((cf) => (
+          {children.map(({ folder: child, source }) => {
+            if (child) return (
             <FolderItem
-              key={cf.guid}
-              folder={cf}
-              allFolders={allFolders}
-              sources={sources}
-              sourceFolder={sourceFolder}
+              key={child.guid}
+              folder={child}
+              rows={rows}
               selectedGuids={selectedGuids}
               viewedGuid={viewedGuid}
               depth={depth + 1}
@@ -359,9 +386,8 @@ function FolderItem({
               searchQuery={searchQuery}
               onNewNote={onNewNote}
             />
-          ))}
-          {childSources.map((source) =>
-            source.sourceType === 'survey' ? (
+            )
+            return source.sourceType === 'survey' ? (
               <SurveyItem
                 key={source.guid}
                 source={source}
@@ -378,6 +404,7 @@ function FolderItem({
                 selectedSurveyEntities={selectedSurveyEntities}
                 onToggleSurveyEntity={onToggleSurveyEntity}
                 onTagCountClick={onTagCountClick}
+                onReorder={onReorderDoc}
               />
             ) : (
               <DocItem
@@ -398,10 +425,49 @@ function FolderItem({
                 onReorder={onReorderDoc}
               />
             )
-          )}
+          })}
         </>
       )}
     </div>
+  )
+}
+
+/** A drag of documents or a folder within the pane. */
+const isRowDrag = (types: readonly string[]) =>
+  types.includes('application/x-magnolia-doc-reorder') || types.includes('application/x-magnolia-folder')
+
+/** The guids of the documents, or the folder, being dropped. */
+function draggedRows(data: DataTransfer): string[] {
+  const docs = data.getData('application/x-magnolia-docs')
+  if (docs) return JSON.parse(docs)
+  const guid = data.getData('application/x-magnolia-doc-reorder') || data.getData('application/x-magnolia-folder')
+  return guid ? [guid] : []
+}
+
+/** Which half of a row the pointer is in. */
+function halfOf(e: React.DragEvent, row: HTMLElement): 'before' | 'after' {
+  const rect = row.getBoundingClientRect()
+  return (e.clientY - rect.top) / rect.height < 0.5 ? 'before' : 'after'
+}
+
+/** The line showing where a drop will go, along an edge of a row (which must
+ *  be positioned). */
+function DropLine({ position, indent }: { position: 'before' | 'after' | null; indent: number }) {
+  if (!position) return null
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        insetInlineStart: indent,
+        insetInlineEnd: 8,
+        height: 2,
+        background: 'var(--accent)',
+        borderRadius: 1,
+        ...(position === 'before' ? { top: 0 } : { bottom: 0 }),
+        pointerEvents: 'none',
+        zIndex: 10
+      }}
+    />
   )
 }
 
@@ -451,6 +517,8 @@ function DocItem({
   const [dropPosition, setDropPosition] = useState<'before' | 'after' | null>(null)
   const tagDragCounter = useRef(0)
   const reorderDragCounter = useRef(0)
+  // A notebook's notes are listed by date, and folders can't go in one.
+  const acceptsRow = (types: readonly string[]) => source.sourceType !== 'note' && isRowDrag(types)
   const rowRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -511,7 +579,7 @@ function DocItem({
           tagDragCounter.current++
           setIsTagDragOver(true)
         }
-        if (e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')) {
+        if (acceptsRow(e.dataTransfer.types) || e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')) {
           e.preventDefault()
           reorderDragCounter.current++
         }
@@ -521,16 +589,10 @@ function DocItem({
           e.preventDefault()
           e.dataTransfer.dropEffect = 'copy'
         }
-        if (e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')) {
+        if (acceptsRow(e.dataTransfer.types) || e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')) {
           e.preventDefault()
           e.dataTransfer.dropEffect = 'move'
-          // Compute drop position based on mouse Y
-          if (rowRef.current) {
-            const rect = rowRef.current.getBoundingClientRect()
-            const y = e.clientY - rect.top
-            const ratio = y / rect.height
-            setDropPosition(ratio < 0.5 ? 'before' : 'after')
-          }
+          if (rowRef.current) setDropPosition(halfOf(e, rowRef.current))
         }
       }}
       onDragLeave={() => {
@@ -556,17 +618,13 @@ function DocItem({
           onTagDrop(tagGuids, source.guid)
           return
         }
-        const reorderData = e.dataTransfer.getData('application/x-magnolia-docs')
-        const singleDoc = e.dataTransfer.getData('application/x-magnolia-doc-reorder')
-        if (reorderData || singleDoc) {
+        const guids = draggedRows(e.dataTransfer)
+        if (guids.length > 0) {
           e.preventDefault()
           e.stopPropagation()
           reorderDragCounter.current = 0
           const pos = dropPosition || 'after'
           setDropPosition(null)
-          const guids: string[] = reorderData ? JSON.parse(reorderData) : [singleDoc]
-          // Don't drop on self
-          if (guids.length === 1 && guids[0] === source.guid) return
           onReorder(guids, source.guid, pos)
         }
       }}
@@ -601,22 +659,7 @@ function DocItem({
       aria-selected={isSelected}
       aria-current={isViewed ? 'page' : undefined}
     >
-      {/* Drop position indicator line */}
-      {dropPosition && (
-        <div
-          style={{
-            position: 'absolute',
-            insetInlineStart: 8 + depth * 16 + (depth > 0 ? 16 : 0),
-            insetInlineEnd: 8,
-            height: 2,
-            background: 'var(--accent)',
-            borderRadius: 1,
-            ...(dropPosition === 'before' ? { top: -1 } : { bottom: -1 }),
-            pointerEvents: 'none',
-            zIndex: 10
-          }}
-        />
-      )}
+      <DropLine position={dropPosition} indent={8 + depth * 16 + (depth > 0 ? 16 : 0)} />
       <Icon className={PALETTE_ICON_CLASS} icon={iconForSource(source)} style={{ fontSize: 13, opacity: 0.75, flexShrink: 0, width: 16, textAlign: 'center', color: 'var(--text-muted)', ...tint(iconTintKindForSourceType(resolvedSourceType(source))) }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         {editing ? (
@@ -792,7 +835,8 @@ function SurveyItem({
   onContextMenuSurveyChild,
   selectedSurveyEntities,
   onToggleSurveyEntity,
-  onTagCountClick
+  onTagCountClick,
+  onReorder
 }: {
   source: TextSource
   viewedGuid: string | null
@@ -818,9 +862,16 @@ function SurveyItem({
   selectedSurveyEntities: Set<string>
   onToggleSurveyEntity: (sourceGuid: string, kind: 'respondent' | 'question', id: string) => void
   onTagCountClick: (target: TagDialogTarget, anchor: DOMRect) => void
+  onReorder: (draggedGuids: string[], siblingGuid: string, position: 'before' | 'after') => void
 }) {
   const { t } = useTranslation()
   const tint = useIconTint()
+  const rowRef = useRef<HTMLDivElement>(null)
+  const [dropPosition, setDropPosition] = useState<'before' | 'after' | null>(null)
+  /** Below its own row's middle, respondents and questions included, is
+   *  after the survey. */
+  const dropAt = (e: React.DragEvent): 'before' | 'after' | null =>
+    isRowDrag(e.dataTransfer.types) && rowRef.current ? halfOf(e, rowRef.current) : null
   const [respondentsOpen, setRespondentsOpen] = useState(false)
   const [questionsOpen, setQuestionsOpen] = useState(false)
   // Inline rename state for the survey root row, mirroring DocItem so
@@ -932,12 +983,35 @@ function SurveyItem({
   const surveyTags = allTags.filter((t) => t.memberSourceGuids.includes(source.guid))
 
   return (
-    <div>
+    <div
+      style={{ position: 'relative' }}
+      onDragOver={(e) => {
+        const at = dropAt(e)
+        setDropPosition(at)
+        if (!at) return
+        e.preventDefault()
+        e.stopPropagation()
+        e.dataTransfer.dropEffect = 'move'
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropPosition(null)
+      }}
+      onDrop={(e) => {
+        const at = dropAt(e)
+        setDropPosition(null)
+        if (!at) return
+        e.preventDefault()
+        e.stopPropagation()
+        onReorder(draggedRows(e.dataTransfer), source.guid, at)
+      }}
+    >
+      <DropLine position={dropPosition} indent={8 + depth * 16 + (depth > 0 ? 16 : 0)} />
       {/* Survey root row — draggable like a DocItem so users can drop
           it into a folder (or reorder it among sibling sources). The
           drag payload mirrors DocItem's so existing folder / root
           drop targets accept surveys unchanged. */}
       <div
+        ref={rowRef}
         draggable={!editing}
         data-document-guid={source.guid}
         onDragStart={(e) => {
@@ -2190,7 +2264,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
   const removeFolder = useDocumentStore((s) => s.removeFolder)
   const renameFolder = useDocumentStore((s) => s.renameFolder)
   const moveSourceToFolder = useDocumentStore((s) => s.moveSourceToFolder)
-  const moveSourceNear = useDocumentStore((s) => s.moveSourceNear)
+  const moveNear = useDocumentStore((s) => s.moveNear)
   const moveFolderToFolder = useDocumentStore((s) => s.moveFolderToFolder)
   const setSourceLocation = useDocumentStore((s) => s.setSourceLocation)
   const editLocationGuid = useEditLocationStore((s) => s.guid)
@@ -2262,41 +2336,35 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
     return visible
   }, [folders, sources, sourceFolder, matchingSourceGuids, trimmedDocSearch])
 
-  // The two arrays every tree level (root render + FolderItem's own
-  // recursive filtering) actually reads from. Pre-filtering here means
-  // FolderItem/DocItem/SurveyItem need no filtering logic of their own —
-  // their existing guid-based `.filter()` calls just naturally see fewer
-  // items when a search is active.
-  // They're in the pane's chosen order too, so each level is as well (but
-  // a notebook's notes are always newest first).
-  const { sort, setSort, childSorts, setChildSort } = usePaneSort('magnolia-documents-sort', NAME_SORTS)
-  const visibleSources = useMemo(
-    () => sortForPane(matchingSourceGuids ? sources.filter((s) => matchingSourceGuids.has(s.guid)) : sources, (s) => sourceFolder[s.guid] ?? null, sort, childSorts),
-    [sources, matchingSourceGuids, sourceFolder, sort, childSorts]
-  )
-  const visibleFolders = useMemo(
-    () => sortForPane(visibleFolderGuids ? folders.filter((f) => visibleFolderGuids.has(f.guid)) : folders, (f) => f.parentGuid, sort, childSorts),
-    [folders, visibleFolderGuids, sort, childSorts]
-  )
+  // What every tree level (the root and each FolderItem) lists, in order.
+  // Filtered here, so FolderItem/DocItem/SurveyItem need no filtering of
+  // their own; placed first, as a folder's place counts hidden documents too.
+  const rows = useMemo(() => {
+    const all = rowsByFolder({ sources, folders, sourceFolder })
+    for (const [parent, inside] of all) {
+      const shown = inside.filter((r) => (r.folder ? visibleFolderGuids?.has(r.folder.guid) : matchingSourceGuids?.has(r.source.guid)) ?? true)
+      // A notebook's notes are always newest first.
+      all.set(parent, isNotebook(folders.find((f) => f.guid === parent))
+        ? sortNotes(shown.flatMap((r) => r.source ?? [])).map((source) => ({ source }))
+        : shown)
+    }
+    return all
+  }, [sources, folders, sourceFolder, visibleFolderGuids, matchingSourceGuids])
+  const rootRows = rows.get(null) ?? []
 
   // Build a flat ordered list of all visible source guids (for shift-click range selection)
   const lastClickedRef = useRef<string | null>(null)
   const flatSourceOrder = useMemo(() => {
     const order: string[] = []
-    const walkFolder = (parentGuid: string | null) => {
-      const childFolders = visibleFolders.filter((f) => f.parentGuid === parentGuid)
-      for (const cf of childFolders) {
-        walkFolder(cf.guid)
+    const walk = (parentGuid: string | null) => {
+      for (const { folder, source } of rows.get(parentGuid) ?? []) {
+        if (folder) walk(folder.guid)
+        else order.push(source.guid)
       }
-      const childSources = parentGuid === null
-        ? visibleSources.filter((s) => !sourceFolder[s.guid])
-        : visibleSources.filter((s) => sourceFolder[s.guid] === parentGuid)
-      const ordered = isNotebook(visibleFolders.find((f) => f.guid === parentGuid)) ? sortNotes(childSources) : childSources
-      for (const s of ordered) order.push(s.guid)
     }
-    walkFolder(null)
+    walk(null)
     return order
-  }, [visibleSources, visibleFolders, sourceFolder])
+  }, [rows])
 
   const handleSelectDocument = useCallback((guid: string, e: React.MouseEvent) => {
     if (e.shiftKey && lastClickedRef.current) {
@@ -2627,18 +2695,21 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
   }, [tags, categories, selectDocuments])
 
   const handleReorderDoc = useCallback((draggedGuids: string[], siblingGuid: string, position: 'before' | 'after') => {
-    // Move each dragged doc near the sibling, preserving their relative order
+    if (lockedBy) { useProjectStore.getState().promptCheckoutConflict(); return }
+    // Move each dragged row near the sibling, preserving their relative order
     const ordered = position === 'before' ? draggedGuids : [...draggedGuids].reverse()
-    const folderOf = (guid: string) => useDocumentStore.getState().sourceFolder[guid] ?? null
     for (const guid of ordered) {
       if (guid === siblingGuid) continue
-      // While sorted, dropping beside a document can still move one to that
-      // folder, but reordering documents already there would change the
-      // project's own order without anything showing it.
-      if (sortUnder(folderOf(siblingGuid), sort, childSorts) !== 'manual' && folderOf(guid) === folderOf(siblingGuid)) continue
-      moveSourceNear(guid, siblingGuid, position)
+      moveNear(guid, siblingGuid, position)
     }
-  }, [moveSourceNear, sort, childSorts])
+  }, [moveNear, lockedBy])
+
+  // Everything, or what's directly inside one folder: whatever a filter is
+  // hiding is sorted too.
+  const handleSort = (sort: NameSort, folderGuid?: string) => {
+    if (lockedBy) { promptCheckoutLocked(); return }
+    useDocumentStore.getState().sortDocuments(sort, folderGuid)
+  }
 
   const handleContextMenuDoc = useCallback(
     (e: React.MouseEvent, guid: string) => {
@@ -2737,10 +2808,6 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
     }
   }, [addSource, onSurveyImport, t])
 
-  // Top-level (root) folders and documents
-  const rootFolders = visibleFolders.filter((f) => f.parentGuid === null)
-  const rootSources = visibleSources.filter((s) => !sourceFolder[s.guid])
-
   return (
     <div className="panel">
       <div className="panel-header">
@@ -2782,7 +2849,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
           </button>
         )}
         {(sources.length > 0 || folders.length > 0) && (
-          <SortMenuButton sorts={NAME_SORTS} sort={sort} onChange={setSort} title={t('documents.sort')} />
+          <SortMenuButton sorts={NAME_SORTS} onSort={handleSort} title={t('documents.sort')} />
         )}
         <button
           className="panel-header-add"
@@ -2861,16 +2928,13 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             }
           }
 
-          const docsData = e.dataTransfer.getData('application/x-magnolia-docs')
-          const docGuid = e.dataTransfer.getData('application/x-magnolia-doc-reorder')
-          const docGuids: string[] = docsData ? JSON.parse(docsData) : docGuid ? [docGuid] : []
-          if (docGuids.length > 0) {
-            for (const g of docGuids) moveSourceToFolder(g, null)
-            return
-          }
-          const folderGuid = e.dataTransfer.getData('application/x-magnolia-folder')
-          if (folderGuid) {
-            moveFolderToFolder(folderGuid, null)
+          // In the empty space below everything: the end of the top level.
+          const dragged = draggedRows(e.dataTransfer)
+          const last = rowsByFolder({ sources, folders, sourceFolder }).get(null)?.map(rowGuid).filter((g) => !dragged.includes(g)).pop()
+          if (last) { handleReorderDoc(dragged, last, 'after'); return }
+          for (const g of dragged) {
+            if (folders.some((f) => f.guid === g)) moveFolderToFolder(g, null)
+            else moveSourceToFolder(g, null)
           }
         }}
       >
@@ -2889,7 +2953,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             {t('documents.emptyHint')}
           </div>
         )}
-        {(sources.length > 0 || folders.length > 0) && trimmedDocSearch && visibleSources.length === 0 && visibleFolders.length === 0 && (
+        {(sources.length > 0 || folders.length > 0) && trimmedDocSearch && rootRows.length === 0 && (
           <div
             className="empty-state"
             style={{
@@ -2902,13 +2966,12 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             {t('documents.noMatch', { query: docSearchQuery.trim() })}
           </div>
         )}
-        {rootFolders.map((folder) => (
+        {rootRows.map(({ folder, source }) => {
+          if (folder) return (
           <FolderItem
             key={folder.guid}
             folder={folder}
-            allFolders={visibleFolders}
-            sources={visibleSources}
-            sourceFolder={sourceFolder}
+            rows={rows}
             selectedGuids={selectedGuids}
             viewedGuid={viewedGuid}
             depth={0}
@@ -2932,9 +2995,8 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             searchQuery={trimmedDocSearch}
             onNewNote={handleNewNote}
           />
-        ))}
-        {rootSources.map((source) =>
-          source.sourceType === 'survey' ? (
+          )
+          return source.sourceType === 'survey' ? (
             <SurveyItem
               key={source.guid}
               source={source}
@@ -2951,6 +3013,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
               selectedSurveyEntities={selectedSurveyEntities}
               onToggleSurveyEntity={handleToggleSurveyEntity}
               onTagCountClick={handleTagCountClick}
+              onReorder={handleReorderDoc}
             />
           ) : (
             <DocItem
@@ -2971,7 +3034,7 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
               onReorder={handleReorderDoc}
             />
           )
-        )}
+        })}
       </div>
         </DocumentsTagsSection>
         {/* Internal divider between the Documents tree and the Tags
@@ -3524,10 +3587,9 @@ export function DocumentBrowser({ onSurveyImport, showManageDocTags, onCloseMana
             <Submenu label={t('paneSort.sortChildren')}>
               <SortMenuItems
                 sorts={NAME_SORTS}
-                sort={sortUnder(contextMenu.folderGuid, sort, childSorts)}
-                onChange={(s) => {
+                onSort={(s) => {
                   closeContextMenu()
-                  setChildSort(contextMenu.folderGuid!, s)
+                  handleSort(s, contextMenu.folderGuid!)
                 }}
               />
             </Submenu>

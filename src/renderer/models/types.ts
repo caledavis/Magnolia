@@ -25,6 +25,9 @@ export interface DocumentFolder {
   /** 'notebook' marks a folder that holds notes (and only notes).
    *  Absent for an ordinary folder. */
   kind?: 'notebook'
+  /** How many of the documents beside it (in the same parent folder) are
+   *  listed above it in the Documents pane. Absent: none, it's on top. */
+  docsAbove?: number
 }
 
 /** A project as opened from its file: with its documents' text, where

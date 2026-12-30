@@ -1,24 +1,26 @@
-import { paneComparator, sortUnder, type ChildSorts, type NameSort } from './pane-sort'
+import { paneComparator, type NameSort } from './pane-sort'
 
-/** Documents, or folders, so that those in each folder are in the order the
- *  Documents pane lists them. `folderOf` gives the folder each is in (null:
- *  the top level). (A notebook's notes aren't sorted: they're always newest
- *  first.) */
-export function sortForPane<T extends { name: string }>(
+/** Documents, or folders, with those in each folder sorted by name.
+ *  `folderOf` gives the folder each is in (null: the top level), or
+ *  undefined for one to leave where it is. Each folder's items change places
+ *  only among themselves. The same array if that changes nothing. */
+export function sortWithinFolders<T extends { name: string }>(
   items: T[],
-  folderOf: (item: T) => string | null,
-  sort: NameSort,
-  childSorts: ChildSorts<NameSort>
+  folderOf: (item: T) => string | null | undefined,
+  sort: NameSort
 ): T[] {
-  const groups = new Map<string | null, T[]>()
-  for (const item of items) {
+  const places = new Map<string | null, number[]>()
+  items.forEach((item, i) => {
     const folder = folderOf(item)
-    const group = groups.get(folder)
-    if (group) group.push(item)
-    else groups.set(folder, [item])
-  }
-  return [...groups].flatMap(([folder, group]) => {
-    const own = sortUnder(folder, sort, childSorts)
-    return own === 'manual' ? group : group.sort(paneComparator<T>(own))
+    if (folder === undefined) return
+    const group = places.get(folder)
+    if (group) group.push(i)
+    else places.set(folder, [i])
   })
+  const result = [...items]
+  for (const group of places.values()) {
+    const sorted = group.map((i) => items[i]).sort(paneComparator<T>(sort))
+    group.forEach((place, i) => { result[place] = sorted[i] })
+  }
+  return result.every((item, i) => item === items[i]) ? items : result
 }

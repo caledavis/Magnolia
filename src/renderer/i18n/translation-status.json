@@ -346,7 +346,6 @@
     "panel.popOutLabel": "Pop pane out into its own window",
     "panel.close": "Close panel",
     "paneSort.sortChildren": "Sort",
-    "paneSort.manual": "Manual Order",
     "paneSort.alphabetical": "Alphabetical",
     "paneSort.reverse": "Reverse Alphabetical",
     "documents.filterPlaceholder": "Filter documents...",

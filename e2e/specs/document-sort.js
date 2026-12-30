@@ -1,9 +1,9 @@
-// The Documents pane's sort button: changes how documents and folders are
-// listed, never the project's own order.
+// The Documents pane's sort button: puts the project's documents and folders
+// in order once. Nothing stays sorted, and Undo brings the old order back.
 
 async function spec(t) {
   const docs = (await t.module('stores/document-store')).useDocumentStore
-  const project = (await t.module('stores/project-store')).useProjectStore
+  const undo = (await t.module('stores/undo-store')).useUndoStore
   const button = () => document.querySelector('.panel-header-sort[aria-label="Sort documents"]')
   const tree = () => document.querySelector('[data-document-guid]').closest('[role="tree"]')
   const row = (guid) => document.querySelector(`[data-document-guid="${guid}"]`)
@@ -29,21 +29,21 @@ async function spec(t) {
 
   const original = saved()
   const manual = names()
-  const dirty = project.getState().isDirty
   t.check('several documents are listed', rows().length >= 4 && groups().some((g) => g.length > 1), manual)
 
   t.press(button())
   await t.until(() => document.querySelector('.context-menu'), 3000)
   const labels = [...document.querySelectorAll('.context-menu-item')].map((i) => i.textContent).join()
-  t.check('the menu lists three orders', labels === 'Manual Order,Alphabetical,Reverse Alphabetical', labels)
+  t.check('the menu lists two orders', labels === 'Alphabetical,Reverse Alphabetical', labels)
   t.press(button())
   await t.sleep(200)
 
   await choose('Reverse Alphabetical')
+  await t.sleep(700)
   t.check('reverse alphabetical', inOrder((a, b) => b.name.localeCompare(a.name)) && names() !== manual, names())
+  t.check('the project itself has changed', saved() !== original)
   await choose('Alphabetical')
   t.check('alphabetical', inOrder((a, b) => a.name.localeCompare(b.name)), names())
-  t.check('sorting leaves the project unchanged', saved() === original && project.getState().isDirty === dirty)
 
   const drag = async (from, to) => {
     const dt = new DataTransfer()
@@ -56,17 +56,14 @@ async function spec(t) {
     }
   }
   const [first, second] = groups().find((g) => g.length > 1)
+  await t.sleep(700)
   await drag(second, first)
-  t.check('dropping a document beside one in the same folder while sorted changes nothing', saved() === original)
-  const other = rows().find((g) => folderOf(g) !== folderOf(first))
-  if (t.check('there is a document in another folder', !!other)) {
-    await drag(first, other)
-    t.check('dropping it beside one in another folder moves it there', folderOf(first) === folderOf(other))
-    docs.getState().setFolders(JSON.parse(original)[1], JSON.parse(original)[2])
-    docs.setState({ sources: JSON.parse(original)[0].map(source) })
-  }
-  await choose('Manual Order')
-  t.check('Manual Order brings the project\'s order back', names() === manual, names())
+  const group = groups().find((g) => g.includes(first))
+  t.check('a document can be dragged to a new place after sorting', group.indexOf(second) === 0 && group.indexOf(first) === 1, names())
+  await t.sleep(700)
+  for (let i = 0; i < 3; i++) undo.getState().undo()
+  await t.sleep(200)
+  t.check('Undo takes back the drag and each sort', saved() === original && names() === manual, names())
 
   // Notes stay newest first, whichever way documents are sorted.
   const notebook = docs.getState().addFolder('Diary', null, 'notebook')
@@ -78,7 +75,7 @@ async function spec(t) {
   const newestFirst = [notes[0], notes[2], notes[1]].join()
   const listed = () => rows().filter((g) => folderOf(g) === notebook).join()
   await t.until(() => listed().length > 0, 3000)
-  for (const label of ['Manual Order', 'Alphabetical', 'Reverse Alphabetical']) {
+  for (const label of ['Alphabetical', 'Reverse Alphabetical']) {
     await choose(label)
     t.check(`notes stay newest first: ${label}`, listed() === newestFirst, listed())
   }

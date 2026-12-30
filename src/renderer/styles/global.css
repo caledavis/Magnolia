@@ -852,25 +852,6 @@ textarea:focus {
   color: var(--text-primary);
   background: none;
 }
-/* The pane is sorted, rather than in the project's own order: the icon in a
- * filled circle, which takes no more room in the header than the icon did. */
-.panel-header-sort[data-sorted],
-.panel-header-sort[data-sorted]:hover {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-block: -2px;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--btn-text, #fff);
-}
-.panel-header-sort[data-sorted]:hover {
-  background: var(--accent-hover);
-}
-
 /* "+" on a notebook row in the Document Browser — new note */
 .folder-row-add {
   background: none;

@@ -416,7 +416,6 @@
   },
   "paneSort": {
     "sortChildren": "Sort",
-    "manual": "Manual Order",
     "alphabetical": "Alphabetical",
     "reverse": "Reverse Alphabetical"
   },

@@ -5,7 +5,8 @@ import { useProjectStore } from './project-store'
 import { useDocumentStore } from './document-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteBulkReset } from './empty-save-guard'
-import { flattenCodes } from '../utils/code-tree'
+import { flattenCodes, sortCodeTree, sortSubcodes } from '../utils/code-tree'
+import type { PaneSort } from '../utils/pane-sort'
 import { childCodeColour } from '../utils/code-colours'
 
 interface CodeState {
@@ -22,6 +23,9 @@ interface CodeState {
   moveCode: (guid: string, newParentGuid: string | null) => void
   /** Insert code before or after a sibling (same parent level) */
   moveCodeNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
+  /** Put the codes in order, once: every level of them, or only those
+   *  directly under `parentGuid`. `counts` is how often each code is used. */
+  sortCodes: (sort: PaneSort, counts: ReadonlyMap<string, number>, parentGuid?: string) => void
   setCodeDescription: (guid: string, description: string) => void
   setCodeHotkey: (guid: string, hotkey: number | undefined) => void
   mergeCodes: (importedCodes: Code[]) => void
@@ -171,6 +175,14 @@ export const useCodeStore = create<CodeState>((set, get) => ({
       const withRemoved = removeFromTree(state.codes, guid)
       return { codes: insertNearSibling(withRemoved, siblingGuid, code, position) }
     })
+    useProjectStore.getState().markDirty()
+  },
+
+  sortCodes: (sort, counts, parentGuid) => {
+    const before = get().codes
+    const codes = parentGuid ? sortSubcodes(before, parentGuid, sort, counts) : sortCodeTree(before, sort, counts)
+    if (codes === before) return
+    set({ codes })
     useProjectStore.getState().markDirty()
   },
 

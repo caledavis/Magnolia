@@ -1,16 +1,18 @@
-// The Codes pane's sort button: a menu of orders that changes how the codes
-// are listed, never the project's own order, and survives a drag.
+// The Codes pane's sort button: a menu of orders, each putting the project's
+// codes in that order once. Nothing stays sorted: codes can be dragged
+// afterwards, and Undo brings the old order back.
 
 async function spec(t) {
   const codeStore = (await t.module('stores/code-store')).useCodeStore
   const project = (await t.module('stores/project-store')).useProjectStore
+  const undo = (await t.module('stores/undo-store')).useUndoStore
   const panel = document.querySelector('[data-spotlight="code-browser"]')
   const button = () => panel.querySelector('.panel-header-sort')
   const menu = () => document.querySelector('.context-menu')
   const rows = () => [...panel.querySelectorAll('[role="treeitem"]')]
   const nameOf = (row) => row.querySelector('.color-pip').parentElement.nextElementSibling.textContent
   const shown = () => rows().map(nameOf).join()
-  const saved = () => JSON.stringify(codeStore.getState().codes)
+  const own = () => codeStore.getState().flatCodes().map((c) => c.name).join()
   const choose = async (label) => {
     t.press(button())
     const item = await t.until(() => [...document.querySelectorAll('.context-menu-item')].find((i) => i.textContent === label), 3000)
@@ -20,15 +22,13 @@ async function spec(t) {
     return true
   }
 
-  const original = saved()
   const manual = shown()
-  const dirty = project.getState().isDirty
   t.check('codes start in the project\'s order', manual === 'Money,Debt,Rent,Wellbeing,Belonging', manual)
 
   t.press(button())
   await t.until(menu, 3000)
-  const items = [...menu().querySelectorAll('[role="menuitemradio"]')]
-  t.check('the menu lists four orders, Manual Order ticked', items.map((i) => i.textContent).join() === 'Manual Order,Alphabetical,Reverse Alphabetical,Code Frequency' && items.map((i) => i.getAttribute('aria-checked')).join() === 'true,false,false,false')
+  const items = [...menu().querySelectorAll('.context-menu-item')]
+  t.check('the menu lists three orders, none ticked', items.map((i) => i.textContent).join() === 'Alphabetical,Reverse Alphabetical,Code Frequency' && items.every((i) => !i.hasAttribute('aria-checked') && !i.querySelector('svg')))
   t.press(button())
   await t.sleep(200)
   t.check('the button closes its menu', !menu())
@@ -40,7 +40,7 @@ async function spec(t) {
   await choose('Code Frequency')
   const top = rows().filter((r) => r.getAttribute('aria-level') === '1').map((r) => Number(r.lastElementChild.textContent) || 0)
   t.check('by frequency, highest first', top.length === 3 && top.every((n, i) => i === 0 || top[i - 1] >= n), top.join())
-  t.check('sorting leaves the project unchanged', saved() === original && project.getState().isDirty === dirty)
+  t.check('the project itself is in that order', own() === shown(), own())
 
   const drag = async (from, to) => {
     const row = (n) => rows().find((r) => nameOf(r) === n)
@@ -54,11 +54,22 @@ async function spec(t) {
     }
   }
   await choose('Alphabetical')
+  await t.sleep(700)
   await drag('Wellbeing', 'Belonging')
-  t.check('dropping a code beside its sibling while sorted changes nothing', saved() === original)
-  await drag('Debt', 'Belonging')
-  t.check('dropping a subcode beside a top-level code moves it to the top level', shown() === 'Belonging,Debt,Money,Rent,Wellbeing' && codeStore.getState().codes.length === 4, shown())
+  t.check('a code can be dragged to a new place after sorting', shown() === 'Wellbeing,Belonging,Money,Debt,Rent', shown())
+  await t.sleep(700)
+  undo.getState().undo()
+  await t.sleep(200)
+  t.check('Undo takes back the drag', shown() === 'Belonging,Money,Debt,Rent,Wellbeing', shown())
 
-  await choose('Manual Order')
-  t.check('Manual Order brings the project\'s order back', shown() === 'Money,Rent,Wellbeing,Debt,Belonging', shown())
+  codeStore.getState().addCode('Aardvark', '#888888')
+  await t.sleep(700)
+  t.check('a new code goes last, not into order', shown() === 'Belonging,Money,Debt,Rent,Wellbeing,Aardvark', shown())
+  await choose('Reverse Alphabetical')
+  await t.sleep(700)
+  undo.getState().undo()
+  await t.sleep(200)
+  t.check('Undo takes back a sort, in one step', shown() === 'Belonging,Money,Debt,Rent,Wellbeing,Aardvark', shown())
+  await choose('Reverse Alphabetical')
+  t.check('it saves', !!(await t.until(() => !project.getState().isDirty, 20000)))
 }

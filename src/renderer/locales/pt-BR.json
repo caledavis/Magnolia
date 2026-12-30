@@ -419,7 +419,6 @@
   },
   "paneSort": {
     "sortChildren": "Ordenar",
-    "manual": "Ordem manual",
     "alphabetical": "Alfabética",
     "reverse": "Alfabética inversa"
   },

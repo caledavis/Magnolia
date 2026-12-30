@@ -1,5 +1,5 @@
 // "Sort" in the right-click menu of a parent code, or of a folder: orders
-// only what's directly inside it, until the pane's own button is used.
+// only what's directly inside it, once.
 
 async function spec(t) {
   const codes = (await t.module('stores/code-store')).useCodeStore
@@ -26,17 +26,15 @@ async function spec(t) {
     t.press(item)
     await t.sleep(200)
   }
-  const orders = () => subItems().map((i) => i.textContent + (i.getAttribute('aria-checked') === 'true' ? '*' : '')).join()
+  const orders = () => subItems().map((i) => i.textContent).join()
 
   // Codes
-  const saved = () => JSON.stringify(codes.getState().codes)
-  const original = saved()
   t.check('a code without subcodes has no Sort', !(await rightClick(codeRow('Wellbeing'))))
   await closeMenu()
   const sortItem = await rightClick(codeRow('Money'))
   await t.sleep(100)
   hover(sortItem)
-  await t.until(() => subItems().length === 4, 3000)
+  await t.until(() => subItems().length === 3, 3000)
   t.check('pointing at Sort opens a submenu beside the menu, which stays', !!main() && !!sub() && Math.abs(sub().getBoundingClientRect().left - sortItem.getBoundingClientRect().right) < 1, JSON.stringify(sub()?.getBoundingClientRect()))
   t.check('level with it', Math.abs(subItems()[0].getBoundingClientRect().top - sortItem.getBoundingClientRect().top) < 1)
   // The pointer, moved in steps from one point to another.
@@ -54,7 +52,7 @@ async function spec(t) {
   const marked = (el) => el.matches('[data-submenu-open], :focus')
   const next = items()[items().indexOf(sortItem) + 1]
   const [r, n] = [sortItem.getBoundingClientRect(), next.getBoundingClientRect()]
-  const lower = subItems()[3].getBoundingClientRect()
+  const lower = subItems()[2].getBoundingClientRect()
   await move([r.right - 60, r.top + r.height / 2], [lower.left + 20, lower.top + 5], 12)
   await t.sleep(400)
   t.check('crossing the next item on the way to it keeps it open', !!sub())
@@ -63,21 +61,14 @@ async function spec(t) {
   t.check('moving down to the next item closes it at once, and only it', !sub() && !!main())
   t.check('and unmarks Sort', !marked(sortItem) && document.activeElement === next, sortItem.outerHTML.slice(0, 200))
   hover(sortItem)
-  await t.until(() => subItems().length === 4, 3000)
-  t.check('it offers the pane\'s orders, the current one ticked', orders() === 'Manual Order*,Alphabetical,Reverse Alphabetical,Code Frequency', orders())
+  await t.until(() => subItems().length === 3, 3000)
+  t.check('it offers the pane\'s orders', orders() === 'Alphabetical,Reverse Alphabetical,Code Frequency', orders())
   await pick('Reverse Alphabetical')
   t.check('only its subcodes are sorted', shown() === 'Money,Rent,Debt,Wellbeing,Belonging', shown())
-  t.press(await rightClick(codeRow('Money')))
-  await t.until(() => subItems().length === 4, 3000)
-  t.check('its order is ticked next time', orders().includes('Reverse Alphabetical*') && !orders().includes('Manual Order*'), orders())
-  await closeMenu()
-  t.check('the project is unchanged', saved() === original)
+  t.check('in the project itself', codes.getState().flatCodes().map((c) => c.name).join() === shown())
   t.press(panel.querySelector('.panel-header-sort'))
   await pick('Alphabetical', items)
-  t.check('the pane\'s button applies to everything again', shown() === 'Belonging,Money,Debt,Rent,Wellbeing', shown())
-  t.press(panel.querySelector('.panel-header-sort'))
-  await pick('Manual Order', items)
-  t.check('Manual Order brings the project\'s order back', shown() === 'Money,Debt,Rent,Wellbeing,Belonging', shown())
+  t.check('the pane\'s button sorts everything', shown() === 'Belonging,Money,Debt,Rent,Wellbeing', shown())
 
   // By keyboard, in both directions: the arrow pointing at the submenu opens
   // it, the other closes it, and Escape goes back a menu at a time.
@@ -125,8 +116,8 @@ async function spec(t) {
   const outside = listed(false).join()
   const inside = listed(true)
   t.press(await rightClick(folderRow(folder.guid)))
-  await t.until(() => subItems().length === 3, 3000)
-  t.check('a folder offers three orders', orders() === 'Manual Order*,Alphabetical,Reverse Alphabetical', orders())
+  await t.until(() => subItems().length === 2, 3000)
+  t.check('a folder offers two orders', orders() === 'Alphabetical,Reverse Alphabetical', orders())
   await pick('Reverse Alphabetical')
   t.check('only the folder\'s documents are sorted', inside.length > 1 && listed(true).join() === [...inside].sort((a, b) => b.localeCompare(a)).join() && listed(false).join() === outside, `${listed(true)} | ${listed(false)}`)
 

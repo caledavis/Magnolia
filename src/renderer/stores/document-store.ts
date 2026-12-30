@@ -23,6 +23,9 @@ import { computeTextEdit, adjustRange } from '../utils/text-edit-offsets'
 import { promotedArchiveHandle, mediaPathField } from '../utils/binary-handles'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteName, noteData } from '../utils/notes'
+import { sortWithinFolders } from '../utils/document-sort'
+import { keepingPlaces, placeNear, withDocsAbove } from '../utils/document-order'
+import type { NameSort } from '../utils/pane-sort'
 import { noteBulkReset } from './empty-save-guard'
 import { buildPdfTextMap, forgetDrawnText, setDrawnText } from '../utils/pdf-text-map'
 
@@ -189,9 +192,15 @@ interface DocumentState {
   ) => void
   renameFolder: (guid: string, name: string) => void
   moveSourceToFolder: (sourceGuid: string, folderGuid: string | null) => void
-  /** Reorder source to before or after a sibling source */
-  moveSourceNear: (sourceGuid: string, siblingGuid: string, position: 'before' | 'after') => void
+  /** Move a document or folder to just before or after another document or
+   *  folder, in whichever folder that's in. */
+  moveNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
   moveFolderToFolder: (folderGuid: string, newParentGuid: string | null) => void
+  /** Put documents and folders in order by name, once: in every folder, or
+   *  only those directly inside `folderGuid`. Folders go above documents.
+   *  Not notes, which are always
+   *  listed newest first. */
+  sortDocuments: (sort: NameSort, folderGuid?: string) => void
   updateSourceContent: (guid: string, content: string) => void
   /** Apply an in-place transcript edit (a single contiguous change from the
    *  transcription textarea): replace the source text AND shift every
@@ -356,7 +365,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         nextViewed = nextTabs[Math.min(oldIdx, nextTabs.length - 1)] || null
       }
       return {
-        sources: state.sources.filter((s) => s.guid !== guid),
+        ...keepingPlaces(state, { ...state, sources: state.sources.filter((s) => s.guid !== guid) }),
         sourceContents: rest,
         selectedDocumentGuids: nextSelected,
         viewedDocumentGuid: nextViewed,
@@ -814,10 +823,13 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       const openTabs = state.openTabs.filter((g) => !goneTabs.has(g))
       const viewedGone = !!state.viewedDocumentGuid && goneTabs.has(state.viewedDocumentGuid)
       return {
-        folders: state.folders
-          .filter((f) => !toRemove.has(f.guid))
-          .map((f) => (rehome.has(f.guid) ? { ...f, parentGuid: null } : f)),
-        sourceFolder: newSourceFolder,
+        ...keepingPlaces(state, {
+          sources: state.sources,
+          folders: state.folders
+            .filter((f) => !toRemove.has(f.guid))
+            .map((f) => (rehome.has(f.guid) ? { ...f, parentGuid: null } : f)),
+          sourceFolder: newSourceFolder
+        }),
         openTabs,
         viewedDocumentGuid: viewedGone ? (openTabs[openTabs.length - 1] ?? null) : state.viewedDocumentGuid
       }
@@ -885,34 +897,22 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       } else {
         newSourceFolder[sourceGuid] = folderGuid
       }
-      return { sourceFolder: newSourceFolder }
+      return keepingPlaces(state, { ...state, sourceFolder: newSourceFolder })
     })
     useProjectStore.getState().markDirty()
   },
 
-  moveSourceNear: (sourceGuid, siblingGuid, position) => {
-    if (sourceGuid === siblingGuid) return
-    set((state) => {
-      const source = state.sources.find((s) => s.guid === sourceGuid)
-      if (!source) return state
-      // Move the source into the same folder as the sibling
-      const siblingFolder = state.sourceFolder[siblingGuid] || null
-      if (!canPlaceSource(state, sourceGuid, siblingFolder)) return state
-      const newSourceFolder = { ...state.sourceFolder }
-      if (siblingFolder) {
-        newSourceFolder[sourceGuid] = siblingFolder
-      } else {
-        delete newSourceFolder[sourceGuid]
-      }
-      // Reorder within the sources array
-      const without = state.sources.filter((s) => s.guid !== sourceGuid)
-      const sibIdx = without.findIndex((s) => s.guid === siblingGuid)
-      if (sibIdx < 0) return state
-      const insertIdx = position === 'before' ? sibIdx : sibIdx + 1
-      const newSources = [...without]
-      newSources.splice(insertIdx, 0, source)
-      return { sources: newSources, sourceFolder: newSourceFolder }
-    })
+  moveNear: (guid, siblingGuid, position) => {
+    const state = get()
+    if (guid === siblingGuid) return
+    const sibling = state.folders.find((f) => f.guid === siblingGuid)
+    const parent = sibling ? sibling.parentGuid : state.sourceFolder[siblingGuid] ?? null
+    if (state.folders.some((f) => f.guid === guid)) {
+      // Not into a notebook, itself, or a folder inside it.
+      for (let up = parent; up; up = state.folders.find((f) => f.guid === up)?.parentGuid ?? null) if (up === guid) return
+      if (parent && state.folders.find((f) => f.guid === parent)?.kind === 'notebook') return
+    } else if (!canPlaceSource(state, guid, parent)) return
+    set(placeNear(state, guid, siblingGuid, position))
     useProjectStore.getState().markDirty()
   },
 
@@ -935,9 +935,25 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     if (newParentGuid && get().folders.find((f) => f.guid === newParentGuid)?.kind === 'notebook') return
     set((state) => ({
       folders: state.folders.map((f) =>
-        f.guid === folderGuid ? { ...f, parentGuid: newParentGuid } : f
+        f.guid === folderGuid ? { ...withDocsAbove(f, 0), parentGuid: newParentGuid } : f
       )
     }))
+    useProjectStore.getState().markDirty()
+  },
+
+  sortDocuments: (sort, folderGuid) => {
+    const { sources, folders, sourceFolder } = get()
+    const inScope = (folder: string | null) => (folderGuid === undefined || folder === folderGuid ? folder : undefined)
+    const sortedSources = sortWithinFolders(
+      sources,
+      (s) => (s.sourceType === 'note' ? undefined : inScope(sourceFolder[s.guid] ?? null)),
+      sort
+    )
+    const onTop = sortWithinFolders(folders, (f) => inScope(f.parentGuid), sort)
+      .map((f) => (inScope(f.parentGuid) === undefined ? f : withDocsAbove(f, 0)))
+    const sortedFolders = onTop.every((f, i) => f === folders[i]) ? folders : onTop
+    if (sortedSources === sources && sortedFolders === folders) return
+    set({ sources: sortedSources, folders: sortedFolders })
     useProjectStore.getState().markDirty()
   },
 

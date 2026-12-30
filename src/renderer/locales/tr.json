@@ -416,7 +416,6 @@
   },
   "paneSort": {
     "sortChildren": "Sırala",
-    "manual": "Elle belirlenen sıra",
     "alphabetical": "Alfabetik",
     "reverse": "Ters alfabetik"
   },

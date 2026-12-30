@@ -413,7 +413,6 @@
   },
   "paneSort": {
     "sortChildren": "並べ替え",
-    "manual": "手動の順序",
     "alphabetical": "名前の昇順",
     "reverse": "名前の降順"
   },

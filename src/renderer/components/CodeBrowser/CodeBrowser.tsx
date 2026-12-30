@@ -15,8 +15,7 @@ import { codeColourPresetsFor, useCodeColourPresets } from '../../utils/code-col
 import { CODES_DRAG_TYPE, codeGuidsFromJson } from '../../utils/code-drag'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
-import { parentGuidOf, sortCodeTree } from '../../utils/code-tree'
-import { PANE_SORTS, sortUnder, usePaneSort, type PaneSort } from '../../utils/pane-sort'
+import { PANE_SORTS, type PaneSort } from '../../utils/pane-sort'
 import { SortMenuButton, SortMenuItems } from '../SortMenuButton'
 import { Submenu } from '../Submenu'
 
@@ -95,7 +94,7 @@ function CodeTreeItem({
   onRename,
   onDelete,
   onAddChild,
-  childSort,
+  onSort,
   onMoveCode,
   onMoveCodeNear,
   onMergeInto,
@@ -115,8 +114,8 @@ function CodeTreeItem({
   onRename: (guid: string, name: string) => void
   onDelete: (guid: string) => void
   onAddChild: (parentGuid: string) => void
-  /** The order of a code's subcodes, and how to give them their own. */
-  childSort: { of: (guid: string) => PaneSort; set: (guid: string, sort: PaneSort) => void }
+  /** Sort the codes directly under this one. */
+  onSort: (sort: PaneSort, parentGuid: string) => void
   onMoveCode: (guid: string, newParentGuid: string | null) => void
   onMoveCodeNear: (guid: string, siblingGuid: string, position: 'before' | 'after') => void
   onMergeInto: (sourceGuid: string, targetGuid: string) => void
@@ -500,7 +499,7 @@ function CodeTreeItem({
             onRename={onRename}
             onDelete={onDelete}
             onAddChild={onAddChild}
-            childSort={childSort}
+            onSort={onSort}
             onMoveCode={onMoveCode}
             onMoveCodeNear={onMoveCodeNear}
             onMergeInto={onMergeInto}
@@ -563,10 +562,9 @@ function CodeTreeItem({
             <Submenu label={t('paneSort.sortChildren')}>
               <SortMenuItems
                 sorts={PANE_SORTS}
-                sort={childSort.of(code.guid)}
-                onChange={(s) => {
+                onSort={(s) => {
                   setContextMenu(null)
-                  childSort.set(code.guid, s)
+                  onSort(s, code.guid)
                 }}
               />
             </Submenu>
@@ -809,6 +807,7 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
   const addCode = useCodeStore((s) => s.addCode)
   const moveCode = useCodeStore((s) => s.moveCode)
   const moveCodeNear = useCodeStore((s) => s.moveCodeNear)
+  const sortCodes = useCodeStore((s) => s.sortCodes)
   const mergeIntoCode = useCodeStore((s) => s.mergeIntoCode)
   const setCodeDescription = useCodeStore((s) => s.setCodeDescription)
   const setCodeHotkey = useCodeStore((s) => s.setCodeHotkey)
@@ -831,11 +830,6 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
     setSearchQuery('')
   }, [])
   const lastClickedRef = useRef<string | null>(null)
-  const { sort, setSort, childSorts, setChildSort } = usePaneSort('magnolia-codes-sort', PANE_SORTS)
-  const childSort = useMemo(
-    () => ({ of: (guid: string) => sortUnder(guid, sort, childSorts), set: setChildSort }),
-    [sort, childSorts, setChildSort]
-  )
 
   // Compute code occurrence counts across all documents
   const codeCounts = useMemo(() => {
@@ -850,10 +844,17 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
     return counts
   }, [sources])
 
+  // All the codes, or those directly under one: whatever a filter is hiding
+  // is sorted too.
+  const handleSort = useCallback((sort: PaneSort, parentGuid?: string) => {
+    if (lockedBy) { useProjectStore.getState().promptCheckoutConflict(); return }
+    sortCodes(sort, codeCounts, parentGuid)
+  }, [lockedBy, sortCodes, codeCounts])
+
   const trimmedSearch = searchQuery.trim()
   const filteredCodes = useMemo(
-    () => sortCodeTree(filterCodeTree(codes, trimmedSearch, editingCodeGuid), sort, codeCounts, childSorts),
-    [codes, trimmedSearch, editingCodeGuid, sort, codeCounts, childSorts]
+    () => filterCodeTree(codes, trimmedSearch, editingCodeGuid),
+    [codes, trimmedSearch, editingCodeGuid]
   )
 
   // Shift-click range selection and select-all operate over what's
@@ -990,7 +991,7 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
             <Icon icon={searchOpen ? faXmark : faMagnifyingGlass} />
           </button>
         )}
-        {codes.length > 0 && <SortMenuButton sorts={PANE_SORTS} sort={sort} onChange={setSort} title={t('codes.sort')} />}
+        {codes.length > 0 && <SortMenuButton sorts={PANE_SORTS} onSort={handleSort} title={t('codes.sort')} />}
         <button
           className="panel-header-add"
           onClick={onNewCode}
@@ -1044,16 +1045,9 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
             onRename={renameCode}
             onDelete={removeCode}
             onAddChild={handleAddChild}
-            childSort={childSort}
+            onSort={handleSort}
             onMoveCode={moveCode}
-            onMoveCodeNear={(guid, siblingGuid, position) => {
-              // While sorted, dropping beside a code can still move one to
-              // that level, but reordering codes already there would change
-              // the project's own order without anything showing it.
-              const parent = parentGuidOf(codes, siblingGuid)
-              if (sortUnder(parent, sort, childSorts) !== 'manual' && parentGuidOf(codes, guid) === parent) return
-              moveCodeNear(guid, siblingGuid, position)
-            }}
+            onMoveCodeNear={moveCodeNear}
             onMergeInto={(sourceGuid, targetGuid) => {
               // Merging a code into one of its own subcodes would remove the
               // target along with it.
