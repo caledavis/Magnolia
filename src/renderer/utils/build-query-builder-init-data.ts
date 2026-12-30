@@ -40,7 +40,7 @@ export function buildQueryBuilderInitData(opts?: {
 
   const initData: QueryBuilderInitData = {
     sources: docStore.sources.map((s) => ({ guid: s.guid, name: s.name, sourceType: s.sourceType, location: s.location })),
-    folders: docStore.folders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null })),
+    folders: docStore.folders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null, kind: f.kind })),
     sourceFolder: docStore.sourceFolder,
     codes: flattenCodesWithParent(cdStore.codes),
     tags: tgStore.tags.map((t) => ({ guid: t.guid, name: t.name, categoryGuid: t.categoryGuid, value: t.value })),

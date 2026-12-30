@@ -8,6 +8,7 @@ import { useState } from 'react'
 import type { AnalysisInitData } from '../../models/types'
 import { Icon, faChevronDown, faChevronRight } from '../Icon'
 import { DocumentSelector, type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
+import { withSurveyPart } from '../../utils/document-graph'
 import { documentsSummary } from './documents-filter'
 import { mayBeSurveyEntityDrag, parseSurveyEntityDrop, withSurveyEntity } from '../DocumentSelector/SurveyScope'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +30,13 @@ export function DocumentsSection({ data, filter, onChange, filteredSourceGuids }
     if (!dropped || !filteredSourceGuids.includes(dropped.ref.sourceGuid)) return
     e.preventDefault()
     const key = dropped.kind === 'questions' ? 'questionScope' : 'respondentScope'
-    onChange({ ...filter, [key]: withSurveyEntity(filter[key], dropped.ref) })
+    // If a box limits its survey, it goes in there too, or the box would go
+    // on leaving it out.
+    const box = filter.graph?.nodes.find((n) => n.surveyParts?.[dropped.ref.sourceGuid])
+    const graph = filter.graph && box
+      ? { ...filter.graph, nodes: filter.graph.nodes.map((n) => (n === box ? withSurveyPart(n, dropped.kind, dropped.ref) : n)) }
+      : filter.graph
+    onChange({ ...filter, ...(graph && { graph }), [key]: withSurveyEntity(filter[key], dropped.ref) })
   }
   return (
     <div

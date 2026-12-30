@@ -568,7 +568,7 @@ export interface QueryResult {
 // Data sent to the query builder window
 export interface QueryBuilderInitData {
   sources: { guid: string; name: string; sourceType?: string; location?: GeoLocation }[]
-  folders: { guid: string; name: string; parentGuid: string | null }[]
+  folders: { guid: string; name: string; parentGuid: string | null; kind?: 'notebook' }[]
   /** Map of source guid → folder guid. Lets the embedded DocumentSelector
    *  resolve a Folder input node into the documents inside that folder. */
   sourceFolder?: Record<string, string>

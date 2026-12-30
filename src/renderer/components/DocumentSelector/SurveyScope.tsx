@@ -3,7 +3,8 @@
  * Selector. Each survey in the Selected Documents list gets two lines,
  * "All questions" and "All respondents"; clicking one opens a checklist.
  * Dragging a question or respondent from the Document Browser onto the
- * selector chooses it too.
+ * canvas puts it in a Documents box instead (DNode.surveyParts); the
+ * checklists then choose among those the boxes let in.
  *
  * A survey with no entries in a scope keeps all of its questions (or
  * respondents); with entries, it's limited to them, and an entry of
@@ -14,15 +15,12 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SurveyEntityRef } from '../../models/types'
+import { NONE_CHOSEN, type SurveyScopeKind } from '../../utils/document-graph'
 import { useTranslation } from 'react-i18next'
 import { t } from '../../i18n'
 import { keyActivate } from '../../utils/key-activate'
 
-export type SurveyScopeKind = 'questions' | 'respondents'
-
-/** The id that stands for "none of them" (no real question or respondent
- *  has it). */
-export const NONE_CHOSEN = '\u0000none'
+export { NONE_CHOSEN, type SurveyScopeKind }
 
 /** The ids chosen for one survey; empty means all of them. */
 export function chosenIds(scope: SurveyEntityRef[] | undefined, surveyGuid: string): Set<string> {
@@ -40,6 +38,30 @@ export function withSurveyIds(scope: SurveyEntityRef[] | undefined, surveyGuid: 
 export function withSurveyEntity(scope: SurveyEntityRef[] | undefined, ref: SurveyEntityRef): SurveyEntityRef[] {
   const rest = (scope ?? []).filter((r) => !(r.sourceGuid === ref.sourceGuid && (r.id === ref.id || r.id === NONE_CHOSEN)))
   return [...rest, ref]
+}
+
+/** What both the boxes and the checklists let in. A survey the boxes don't
+ *  limit has the checklists' choices, and the other way round. */
+export function combineScopes(boxes: SurveyEntityRef[], own: SurveyEntityRef[]): SurveyEntityRef[] {
+  const limited = [...new Set(boxes.map((r) => r.sourceGuid))]
+  return [
+    ...own.filter((r) => !limited.includes(r.sourceGuid)),
+    ...limited.flatMap((sourceGuid) => {
+      const chosen = chosenIds(own, sourceGuid)
+      const ids = [...chosenIds(boxes, sourceGuid)]
+      const kept = chosen.size === 0 ? ids : ids.filter((id) => chosen.has(id))
+      return (kept.length > 0 ? kept : [NONE_CHOSEN]).map((id) => ({ sourceGuid, id }))
+    })
+  ]
+}
+
+/** The checklists' own choices in a saved scope: not a survey's that is just
+ *  what the boxes limit it to. */
+export function ownChoices(saved: SurveyEntityRef[], boxes: SurveyEntityRef[]): SurveyEntityRef[] {
+  return saved.filter(({ sourceGuid }) => {
+    const [a, b] = [chosenIds(saved, sourceGuid), chosenIds(boxes, sourceGuid)]
+    return b.size === 0 || a.size !== b.size || [...a].some((id) => !b.has(id))
+  })
 }
 
 /** The real entries of a scope, for counting (leaves out NONE_CHOSEN). */
@@ -82,12 +104,14 @@ export function scopeSummary(kind: SurveyScopeKind, chosen: Set<string>, ids: st
 const CHECKLIST_W = 300
 
 /** One survey's line in the Selected Documents list, with its checklist. */
-export function SurveyScopeLine({ kind, surveyName, labels, chosen, onChange, narrowedByTags }: {
+export function SurveyScopeLine({ kind, surveyName, labels, chosen, onChange, narrowedByTags, within }: {
   kind: SurveyScopeKind
   surveyName: string
   /** A tag in the selection already narrows this survey's questions (or
    *  respondents), so "All" would be misleading when none are chosen. */
   narrowedByTags?: boolean
+  /** The only ones the boxes on the canvas let in, if they limit them. */
+  within?: Set<string>
   /** Every question (or respondent) in the survey: id → text, in order. */
   labels: Record<string, string>
   chosen: Set<string>
@@ -95,13 +119,13 @@ export function SurveyScopeLine({ kind, surveyName, labels, chosen, onChange, na
   onChange: (ids: string[]) => void
 }) {
   const { t } = useTranslation()
-  const ids = useMemo(() => Object.keys(labels), [labels])
+  const ids = useMemo(() => Object.keys(labels).filter((id) => !within || within.has(id)), [labels, within])
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
-  const all = chosen.size === 0
+  const all = chosen.size === 0 && !within
   const summary = all && narrowedByTags
     ? t(`scope.choose.${kind}`)
-    : scopeSummary(kind, chosen, ids)
-  if (ids.length === 0) return null
+    : scopeSummary(kind, within && chosen.size === 0 ? within : chosen, within ? Object.keys(labels) : ids)
+  if (ids.length === 0 && !within) return null
   return (
     <>
       <div

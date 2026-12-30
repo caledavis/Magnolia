@@ -4,6 +4,12 @@ import { PaletteGroup, PaletteDivider, PaletteButton } from '../NodePalette'
 import { addsToSelection, modKey } from '../../utils/platform'
 import {
   resolveDocGraph,
+  resolveDocScopes,
+  wholeSurveys,
+  withoutDoc,
+  withoutSurveyPart,
+  withSurveyPart,
+  type SurveyScopeKind,
   type DocGraphData,
   type DNode,
   type DConn,
@@ -19,10 +25,11 @@ import {
 import { GeoMap } from '../Geo/GeoMap'
 import { PlaceSearch } from '../Geo/PlaceSearch'
 import type { SurveyEntityRef } from '../../models/types'
-import { SurveyScopeLine, chosenIds, mayBeSurveyEntityDrag, parseSurveyEntityDrop, withSurveyEntity, withSurveyIds } from './SurveyScope'
+import { SurveyScopeLine, chosenIds, combineScopes, ownChoices, mayBeSurveyEntityDrag, parseSurveyEntityDrop, withSurveyEntity, withSurveyIds } from './SurveyScope'
 import { useTranslation } from 'react-i18next'
 import { t, compareText, formatNumber } from '../../i18n'
 import { isLetterKey } from '../../utils/keys'
+import { isNotebook } from '../../utils/notes'
 import { dropZone } from '../../utils/key-activate'
 
 /** A document category's name (docSelector.category.<category>). */
@@ -60,6 +67,8 @@ export interface DocumentSelectorFolder {
   guid: string
   name: string
   parentGuid: string | null
+  /** A notebook dropped on the canvas brings its notes. */
+  kind?: 'notebook'
 }
 
 // DocumentFilterState and emptyDocumentFilter live in ../../utils/document-graph
@@ -84,6 +93,8 @@ type DragState =
    ═══════════════════════════════════════════════════ */
 let _ctxTags: DocumentSelectorTag[] = []
 let _ctxCategories: DocumentSelectorCategory[] = []
+/** Each note's notebook. */
+let _ctxNotebookOf = new Map<string, DocumentSelectorFolder>()
 
 /* ═══════════════════════════════════════════════════
    Constants
@@ -294,8 +305,38 @@ function nodeW(n: DNode): number {
   }
 }
 
+/** A line of a Documents box: a document; a notebook, with those of its
+ *  notes that are in the box beneath it; or beneath its survey, a question
+ *  or respondent it's limited to. */
+interface BoxLine {
+  guid: string
+  kind: 'document' | 'notebook' | 'note' | SurveyScopeKind
+  /** The question's or respondent's. */
+  id?: string
+}
+function boxLines(n: DNode): BoxLine[] {
+  const guids = n.docGuids ?? []
+  const listed = new Set<string>()
+  return guids.flatMap((guid): BoxLine[] => {
+    const notebook = _ctxNotebookOf.get(guid)
+    if (notebook) {
+      if (listed.has(notebook.guid)) return []
+      listed.add(notebook.guid)
+      return [
+        { guid: notebook.guid, kind: 'notebook' },
+        ...guids.filter((g) => _ctxNotebookOf.get(g) === notebook).map((g): BoxLine => ({ guid: g, kind: 'note' }))
+      ]
+    }
+    return [
+      { guid, kind: 'document' },
+      ...(['questions', 'respondents'] as const).flatMap((kind) => (n.surveyParts?.[guid]?.[kind] ?? []).map((id): BoxLine => ({ guid, kind, id })))
+    ]
+  })
+}
+const isNested = (line: BoxLine): boolean => line.kind !== 'document' && line.kind !== 'notebook'
+
 function docsNodeH(n: DNode): number {
-  const count = n.docGuids?.length ?? 0
+  const count = boxLines(n).length
   const lines = Math.min(count, MAX_VISIBLE_DOCS)
   const moreH = count > MAX_VISIBLE_DOCS ? 14 : 0
   return HDR_H + lines * DOC_LINE_H + moreH + DROP_ZONE_H
@@ -483,9 +524,18 @@ interface Props {
   onChange: (filter: DocumentFilterState) => void
 }
 
+/** Documents being dragged, or a folder that may be a notebook (which one
+ *  can only be read on drop). */
+const isDocsDrag = (e: React.DragEvent): boolean =>
+  ['application/x-magnolia-docs', 'application/x-magnolia-doc', 'application/x-magnolia-doc-reorder', 'application/x-magnolia-folder']
+    .some((type) => e.dataTransfer.types.includes(type))
+
+/** One object, so the graph's data isn't new on every render. */
+const NO_LABELS: NonNullable<Props['surveyEntityLabels']> = {}
+
 export function DocumentSelector({
   sources, tags, categories, folders, sourceFolder = {}, tagMembers = {},
-  respondentTagMembers = {}, questionTagMembers = {}, surveyEntityLabels = {}, filter, onChange, flatFilter
+  respondentTagMembers = {}, questionTagMembers = {}, surveyEntityLabels = NO_LABELS, filter, onChange, flatFilter
 }: Props) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -506,16 +556,24 @@ export function DocumentSelector({
     return kindLabel(n.kind)
   }
   const wireRef = useRef<SVGPathElement>(null)
+  const notebookOf = useMemo(() => {
+    const notebooks = new Map(folders.filter(isNotebook).map((f) => [f.guid, f]))
+    return new Map(Object.entries(sourceFolder).flatMap(([guid, folder]) => {
+      const notebook = notebooks.get(folder)
+      return notebook ? [[guid, notebook] as const] : []
+    }))
+  }, [folders, sourceFolder])
   // Update module-level context so nodeH can compute accurate tag node heights
   _ctxTags = tags
   _ctxCategories = categories
+  _ctxNotebookOf = notebookOf
 
   // Bundle the data the shared resolver needs, rebuilt when any input
   // changes. Used by both resolve sites below (and the same shape the query
   // store builds when it re-resolves a saved filter live).
   const docGraphData = useMemo<DocGraphData>(
-    () => ({ sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers }),
-    [sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers]
+    () => ({ sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers, surveyEntities: surveyEntityLabels }),
+    [sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers, surveyEntityLabels]
   )
 
   // Initialize graph from saved filter, synthesize from arrays, or default
@@ -555,8 +613,10 @@ export function DocumentSelector({
       return defaultGraph.current?.conns ?? []
     }
   )
-  const [questionScope, setQuestionScope] = useState<SurveyEntityRef[]>(filter.questionScope ?? [])
-  const [respondentScope, setRespondentScope] = useState<SurveyEntityRef[]>(filter.respondentScope ?? [])
+  // What the boxes limit surveys to, and the checklists' own choices.
+  const boxScopes = useMemo(() => resolveDocScopes(nodes, conns, docGraphData), [nodes, conns, docGraphData])
+  const [questionScope, setQuestionScope] = useState<SurveyEntityRef[]>(() => ownChoices(filter.questionScope ?? [], boxScopes.questions))
+  const [respondentScope, setRespondentScope] = useState<SurveyEntityRef[]>(() => ownChoices(filter.respondentScope ?? [], boxScopes.respondents))
   const [selNodes, setSelNodes] = useState<Set<string>>(new Set())
   const [selConn, setSelConn] = useState<string | null>(null)
   const [marqueeRect, setMarqueeRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
@@ -755,11 +815,11 @@ export function DocumentSelector({
       typeInclude: [],
       typeExclude: [],
       graph: { nodes, conns },
-      questionScope: inSelection(questionScope),
-      respondentScope: inSelection(respondentScope)
+      questionScope: inSelection(combineScopes(boxScopes.questions, questionScope)),
+      respondentScope: inSelection(combineScopes(boxScopes.respondents, respondentScope))
     }
     onChangeRef.current(newFilter)
-  }, [nodes, conns, docGraphData, questionScope, respondentScope])
+  }, [nodes, conns, docGraphData, boxScopes, questionScope, respondentScope])
 
   /* --- survey questions & respondents --- */
   const setSurveyScope = useCallback((kind: 'questions' | 'respondents', surveyGuid: string, ids: string[]) => {
@@ -767,15 +827,29 @@ export function DocumentSelector({
     set((p) => withSurveyIds(p, surveyGuid, ids))
   }, [])
 
-  // A question or respondent dropped anywhere on the selector limits its
-  // survey to it (adding to any already chosen).
-  const handleSurveyEntityDrop = useCallback((e: React.DragEvent) => {
+  /** Put a question or respondent in a Documents box: one that's there, or
+   *  a new one. */
+  const addSurveyPart = useCallback((kind: SurveyScopeKind, ref: SurveyEntityRef, to: { nodeId: string } | { x: number; y: number }) => {
+    if ('nodeId' in to) setNodes((p) => p.map((n) => (n.id === to.nodeId ? withSurveyPart(n, kind, ref) : n)))
+    else setNodes((p) => [...p, withSurveyPart({ id: uid(), kind: 'docs', ...to, docGuids: [] }, kind, ref)])
+    // Ticked too, if its survey has only some ticked.
+    const set = kind === 'questions' ? setQuestionScope : setRespondentScope
+    set((p) => (chosenIds(p, ref.sourceGuid).size > 0 ? withSurveyEntity(p, ref) : p))
+  }, [])
+
+  // A question or respondent dropped beside the canvas is chosen for its
+  // survey, as in its checklist, or put in the box that limits it. If the
+  // survey isn't selected, it gets a box.
+  const handleSurveyEntityDrop = (e: React.DragEvent) => {
     const dropped = parseSurveyEntityDrop(e)
     if (!dropped) return
     e.preventDefault()
-    const set = dropped.kind === 'questions' ? setQuestionScope : setRespondentScope
-    set((p) => withSurveyEntity(p, dropped.ref))
-  }, [])
+    const { kind, ref } = dropped
+    const box = nodes.find((n) => n.surveyParts?.[ref.sourceGuid])
+    if (box) addSurveyPart(kind, ref, { nodeId: box.id })
+    else if (!resolvedGuids.includes(ref.sourceGuid)) addSurveyPart(kind, ref, { x: 60 - pan.x, y: 40 - pan.y })
+    else (kind === 'questions' ? setQuestionScope : setRespondentScope)((p) => withSurveyEntity(p, ref))
+  }
 
   /* --- document-level mouse handlers --- */
   useEffect(() => {
@@ -918,9 +992,7 @@ export function DocumentSelector({
   /* --- HTML5 drag-and-drop: accept docs, tags, and toolbar nodes --- */
   const handleDragOver = useCallback((e: React.DragEvent) => {
     if (
-      e.dataTransfer.types.includes('application/x-magnolia-docs') ||
-      e.dataTransfer.types.includes('application/x-magnolia-doc') ||
-      e.dataTransfer.types.includes('application/x-magnolia-doc-reorder') ||
+      isDocsDrag(e) ||
       e.dataTransfer.types.includes('application/x-magnolia-tag') ||
       e.dataTransfer.types.includes('application/x-magnolia-ds-node')
     ) {
@@ -929,30 +1001,44 @@ export function DocumentSelector({
     }
   }, [])
 
+  /** The documents dropped: those dragged, or a notebook's notes. */
+  const droppedDocs = useCallback((e: React.DragEvent): string[] => {
+    const folderGuid = e.dataTransfer.getData('application/x-magnolia-folder')
+    if (folderGuid) {
+      if (!isNotebook(folders.find((f) => f.guid === folderGuid))) return []
+      // Newest first, as the notebook lists them: a note's name starts with
+      // its date and time.
+      return sources.filter((s) => sourceFolder[s.guid] === folderGuid)
+        .sort((a, b) => compareText(b.name, a.name)).map((s) => s.guid)
+    }
+    const multi = e.dataTransfer.getData('application/x-magnolia-docs')
+    const single = e.dataTransfer.getData('application/x-magnolia-doc-reorder') || e.dataTransfer.getData('application/x-magnolia-doc')
+    try {
+      if (multi) return JSON.parse(multi)
+      if (single) return [single.startsWith('{') ? JSON.parse(single).guid : single]
+    } catch { /* ignore */ }
+    return []
+  }, [folders, sources, sourceFolder])
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     const [mx, my] = cpos(e)
 
-    // Drop documents → create docs node
-    const multiData = e.dataTransfer.getData('application/x-magnolia-docs')
-    const singleData = e.dataTransfer.getData('application/x-magnolia-doc-reorder') || e.dataTransfer.getData('application/x-magnolia-doc')
-    if (multiData || singleData) {
+    // Drop a survey question or respondent → create docs node
+    const entity = parseSurveyEntityDrop(e)
+    if (entity) {
       e.preventDefault()
-      try {
-        let guids: string[]
-        if (multiData) {
-          guids = JSON.parse(multiData)
-        } else if (singleData.startsWith('{')) {
-          guids = [JSON.parse(singleData).guid]
-        } else {
-          guids = [singleData]
-        }
-        if (guids.length > 0) {
-          setNodes((p) => [
-            ...p,
-            { id: uid(), kind: 'docs', x: mx - DOCS_W / 2, y: my - 20, docGuids: guids }
-          ])
-        }
-      } catch { /* ignore */ }
+      e.stopPropagation()
+      addSurveyPart(entity.kind, entity.ref, { x: mx - DOCS_W / 2, y: my - 20 })
+      return
+    }
+
+    // Drop documents, or a notebook → create docs node
+    if (isDocsDrag(e)) {
+      e.preventDefault()
+      const guids = droppedDocs(e)
+      if (guids.length > 0) {
+        setNodes((p) => [...p, { id: uid(), kind: 'docs', x: mx - DOCS_W / 2, y: my - 20, docGuids: guids }])
+      }
       return
     }
 
@@ -1012,7 +1098,7 @@ export function DocumentSelector({
         ])
       } catch { /* ignore */ }
     }
-  }, [categories, cpos, t, tags])
+  }, [addSurveyPart, categories, cpos, droppedDocs, t, tags])
 
   /* --- source name lookup --- */
   const sourceMap = useMemo(() => {
@@ -1091,6 +1177,12 @@ export function DocumentSelector({
     return result
   }, [nodes, conns, tagMembers, respondentTagMembers, questionTagMembers, surveyEntityLabels, t])
 
+  /** The questions and respondents the boxes limit each survey to. */
+  const boxLimits = useMemo(() => {
+    const bySurvey = (refs: SurveyEntityRef[]) => new Map([...new Set(refs.map((r) => r.sourceGuid))].map((g) => [g, chosenIds(refs, g)]))
+    return { questions: bySurvey(boxScopes.questions), respondents: bySurvey(boxScopes.respondents) }
+  }, [boxScopes])
+
   /* --- a box's menu --- */
   useEffect(() => {
     if (!nodeMenu) return
@@ -1103,31 +1195,43 @@ export function DocumentSelector({
   const menuNode = nodeMenu ? nodes.find((n) => n.id === nodeMenu.id) : undefined
 
   /* --- a Documents box's documents --- */
-  const removeDocFromNode = useCallback((nodeId: string, guid: string) => {
-    setNodes((p) => p.map((nd) => (nd.id === nodeId ? { ...nd, docGuids: (nd.docGuids || []).filter((g) => g !== guid) } : nd)))
-  }, [])
-  const isDocsDrag = (e: React.DragEvent) =>
-    e.dataTransfer.types.includes('application/x-magnolia-docs') ||
-    e.dataTransfer.types.includes('application/x-magnolia-doc') ||
-    e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')
+  const removeLine = (nodeId: string, { guid, kind, id }: BoxLine) => {
+    setNodes((p) => p.map((nd) => {
+      if (nd.id !== nodeId) return nd
+      if ((kind === 'questions' || kind === 'respondents') && id) return withoutSurveyPart(nd, kind, { sourceGuid: guid, id })
+      // A notebook goes with its notes.
+      if (kind === 'notebook') return { ...nd, docGuids: (nd.docGuids ?? []).filter((g) => notebookOf.get(g)?.guid !== guid) }
+      return withoutDoc(nd, guid)
+    }))
+  }
+  const lineName = ({ guid, kind, id = '' }: BoxLine): string => {
+    if (kind === 'notebook') return folders.find((f) => f.guid === guid)?.name || kindLabel('folder')
+    if (kind === 'document' || kind === 'note') return sourceMap.get(guid) || t('docSelector.deletedDocument')
+    const labels = surveyEntityLabels[guid]?.[kind] ?? {}
+    if (kind === 'respondents') return labels[id] || t('docSelector.respondent')
+    // "Q2: Its text", numbered as in the survey.
+    const number = Object.keys(labels).indexOf(id) + 1
+    return number > 0 ? `${t('survey.questionShort', { number })}: ${labels[id]}` : t('docSelector.question')
+  }
   /** Documents dropped (or pasted, from the keyboard) anywhere on the box. */
   const dropDocsOnNode = (e: React.DragEvent, nodeId: string) => {
+    const entity = parseSurveyEntityDrop(e)
+    if (entity) {
+      e.preventDefault()
+      e.stopPropagation()
+      addSurveyPart(entity.kind, entity.ref, { nodeId })
+      return
+    }
     if (!isDocsDrag(e)) return
     e.preventDefault()
     e.stopPropagation()
-    const multi = e.dataTransfer.getData('application/x-magnolia-docs')
-    const single = e.dataTransfer.getData('application/x-magnolia-doc-reorder') || e.dataTransfer.getData('application/x-magnolia-doc')
-    let guids: string[] = []
-    try {
-      if (multi) guids = JSON.parse(multi)
-      else if (single && single.startsWith('{')) guids = [JSON.parse(single).guid]
-      else if (single) guids = [single]
-    } catch { /* ignore */ }
+    const guids = droppedDocs(e)
     if (guids.length === 0) return
     setNodes((p) => p.map((nd) => {
       if (nd.id !== nodeId) return nd
       const existing = new Set(nd.docGuids || [])
-      return { ...nd, docGuids: [...(nd.docGuids || []), ...guids.filter((g) => !existing.has(g))] }
+      // A survey dropped itself is there whole.
+      return wholeSurveys({ ...nd, docGuids: [...(nd.docGuids || []), ...guids.filter((g) => !existing.has(g))] }, guids)
     }))
   }
 
@@ -1388,24 +1492,25 @@ export function DocumentSelector({
               {/* Docs node: list + drop zone */}
               {node.kind === 'docs' && (
                 <div style={{ pointerEvents: 'auto' }}>
-                  {(node.docGuids || []).slice(0, MAX_VISIBLE_DOCS).map((guid) => (
-                    <div key={guid} style={{
+                  {boxLines(node).slice(0, MAX_VISIBLE_DOCS).map((line) => (
+                    <div key={`${line.guid}:${line.kind}:${line.id}`} data-box-line={line.kind} title={lineName(line)} style={{
                       height: DOC_LINE_H, lineHeight: `${DOC_LINE_H}px`,
-                      padding: '0 6px', fontSize: 9,
+                      padding: '0 6px', paddingInlineStart: isNested(line) ? 16 : 6, fontSize: 9,
+                      color: isNested(line) ? 'var(--text-secondary)' : undefined,
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                     }}>
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {sourceMap.get(guid) || t('docSelector.deletedDocument')}
+                        {lineName(line)}
                       </span>
                       <button
                         type="button"
-                        aria-label={t('docSelector.removeDoc', { name: sourceMap.get(guid) || t('docSelector.deletedDocument') })}
-                        title={t('docSelector.removeDoc', { name: sourceMap.get(guid) || t('docSelector.deletedDocument') })}
+                        aria-label={t('docSelector.removeDoc', { name: lineName(line) })}
+                        title={t('docSelector.removeDoc', { name: lineName(line) })}
                         onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation()
-                          removeDocFromNode(node.id, guid)
+                          removeLine(node.id, line)
                         }}
                         style={{ background: 'transparent', border: 'none', padding: 0, font: 'inherit', fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer', flexShrink: 0, marginInlineStart: 2 }}
                       >
@@ -1413,9 +1518,9 @@ export function DocumentSelector({
                       </button>
                     </div>
                   ))}
-                  {(node.docGuids?.length || 0) > MAX_VISIBLE_DOCS && (
+                  {boxLines(node).length > MAX_VISIBLE_DOCS && (
                     <div style={{ fontSize: 8, color: 'var(--text-muted)', padding: '0 6px', height: 14, lineHeight: '14px' }}>
-                      {t('docSelector.more', { count: (node.docGuids?.length || 0) - MAX_VISIBLE_DOCS })}
+                      {t('docSelector.more', { count: boxLines(node).length - MAX_VISIBLE_DOCS })}
                     </div>
                   )}
                   <div
@@ -2053,6 +2158,7 @@ export function DocumentSelector({
                         chosen={chosenIds(kind === 'questions' ? questionScope : respondentScope, guid)}
                         onChange={(ids) => setSurveyScope(kind, guid, ids)}
                         narrowedByTags={(scope?.[kind].length ?? 0) > 0}
+                        within={boxLimits[kind].get(guid)}
                       />
                     ))}
                     {narrowed && (
@@ -2129,9 +2235,9 @@ export function DocumentSelector({
                 {targets.length > 0 && <div className="context-menu-separator" />}
                 <div style={{ padding: '4px 14px', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>{t('docSelector.documentsInBox')}</div>
                 <div style={{ maxHeight: 240, overflowY: 'auto' }}>
-                  {(menuNode.docGuids ?? []).map((g) => (
-                    <div key={'doc-' + g} className="context-menu-item" onClick={() => { removeDocFromNode(menuNode.id, g); done() }}>
-                      {t('docSelector.removeDoc', { name: sourceMap.get(g) || t('docSelector.deletedDocument') })}
+                  {boxLines(menuNode).map((line) => (
+                    <div key={`${line.guid}:${line.kind}:${line.id}`} className="context-menu-item" onClick={() => { removeLine(menuNode.id, line); done() }}>
+                      {t('docSelector.removeDoc', { name: lineName(line) })}
                     </div>
                   ))}
                 </div>

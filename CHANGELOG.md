@@ -11,11 +11,14 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Recolour child codes.** Right-click a code that has subcodes and choose **Recolour Child Codes** to give them all a lighter shade of its colour, lighter again at each level down.
 
 ### Changed
+- **Drag a whole notebook onto the Document Selector.** It goes into a Documents box, or joins the box you drop it on, with its notes listed beneath it, newest first. Remove a note on its own, or the notebook with all of them.
 - **Arrange the Documents pane however you like.** Documents can now be dragged above folders, and folders and notebooks above, below or between documents and each other: drop on the top or bottom edge of a folder to put something beside it, or on its middle to put it inside. Surveys can be dropped beside too. Sorting puts folders back on top.
 - **Query a code with its subcodes.** A code's right-click menu, in the Codes pane and the Codebook, has a new **Query** menu in place of Show in All Documents and Show in Active Document. Tick **Include Subcodes** to query the code's subcodes as well, then choose the active document or all documents.
 - **A code's right-click menu is shorter.** Change Colour is gone from it, in the Codes pane and the Codebook: change a code's colour in **Edit Code**, by clicking the colour beside its name.
 
 ### Fixed
+- **Survey questions and respondents dropped on the Document Selector show on its canvas.** Dropping one used to change nothing you could see there, and did nothing at all if its survey wasn't already selected. It now makes a Documents box, as dropping a document does, or joins the one you drop it on: the survey, with the questions (numbered, as Q1) and respondents chosen listed beneath it, each with a button to remove it. Connect the box to Result to use it.
+- **An open Query Builder keeps up with the project.** Documents, folders and tags made or renamed after its tab was opened were missing from its Document Selector until it was opened again.
 - **Clicking in a PDF no longer moves the view.** After coding a selection with a new code, clicking between two lines of a PDF jumped to the top of the page, and clicking beside the page went back to the selection. A click now leaves the view where it is, and one between two lines puts the caret in the nearest text.
 
 ## [2.4.2]

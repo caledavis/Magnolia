@@ -23,6 +23,16 @@ export type DNodeKind = 'docs' | 'tag' | 'type' | 'folder' | 'location' | 'allDo
 export type GeoMode = 'inside' | 'within' | 'has' | 'none'
 export type SetOp = 'union' | 'intersect' | 'subtract'
 
+export type SurveyScopeKind = 'questions' | 'respondents'
+/** Some of a survey: the ids of the questions and of the respondents chosen
+ *  (a kind left out: all of them). Both: those respondents' answers to
+ *  those questions. */
+export type SurveyPart = Partial<Record<SurveyScopeKind, string[]>>
+
+/** The id that stands for "none of them" (no real question or respondent
+ *  has it). */
+export const NONE_CHOSEN = '\u0000none'
+
 export interface DNode {
   id: string
   kind: DNodeKind
@@ -30,6 +40,8 @@ export interface DNode {
   y: number
   /** docs node: list of source guids */
   docGuids?: string[]
+  /** docs node: the surveys in docGuids it holds only some of, by guid */
+  surveyParts?: Record<string, SurveyPart>
   /** tag node */
   tagCategoryGuid?: string
   tagGuid?: string
@@ -179,16 +191,109 @@ export interface DocGraphData {
   respondentTagMembers: Record<string, SurveyEntityRef[]>
   /** tag guid → survey questions tagged with it */
   questionTagMembers: Record<string, SurveyEntityRef[]>
+  /** Every question and respondent of each survey (keyed by id), to know
+   *  what's left of one after a Subtract. Only resolveDocScopes needs it. */
+  surveyEntities?: Record<string, Record<SurveyScopeKind, Record<string, string>>>
+}
+
+/** What a node selects: each document, and for a survey which part of it
+ *  (null: the whole document). */
+type Picked = Map<string, SurveyPart | null>
+const whole = (guids: Iterable<string>): Picked => new Map([...guids].map((g) => [g, null]))
+const KINDS = ['questions', 'respondents'] as const
+
+/** Either part. Where only one of them limits a kind, that limit stands, as
+ *  it does for a question and a respondent chosen in one box. */
+function unionParts(a: SurveyPart | null, b: SurveyPart | null): SurveyPart | null {
+  if (!a || !b) return null
+  const part: SurveyPart = {}
+  for (const k of KINDS) if (a[k] || b[k]) part[k] = [...new Set([...(a[k] ?? []), ...(b[k] ?? [])])]
+  return part
+}
+
+/** What's in both parts; undefined if nothing is. */
+function intersectParts(a: SurveyPart | null, b: SurveyPart | null): SurveyPart | null | undefined {
+  if (!a || !b) return a ?? b
+  const part: SurveyPart = {}
+  for (const k of KINDS) {
+    const [x, y] = [a[k], b[k]]
+    const both = x && y ? x.filter((id) => y.includes(id)) : x ?? y
+    if (both?.length === 0) return undefined
+    if (both) part[k] = both
+  }
+  return part
+}
+
+/** A survey without the questions and respondents of a part of it. */
+function subtractPart(a: SurveyPart | null, b: SurveyPart, all?: Record<SurveyScopeKind, Record<string, string>>): SurveyPart | null {
+  const part: SurveyPart = { ...a }
+  for (const k of KINDS) {
+    const out = b[k]
+    const from = a?.[k] ?? (all && Object.keys(all[k]))
+    if (!out || !from) continue
+    const left = from.filter((id) => !out.includes(id))
+    part[k] = left.length > 0 ? left : [NONE_CHOSEN]
+  }
+  return part.questions || part.respondents ? part : null
+}
+
+/** A Documents box with a question or respondent added. A survey that was
+ *  in it whole is now only what's been added. */
+export function withSurveyPart(n: DNode, kind: SurveyScopeKind, ref: SurveyEntityRef): DNode {
+  const part = n.surveyParts?.[ref.sourceGuid] ?? {}
+  const ids = part[kind] ?? []
+  return {
+    ...n,
+    docGuids: n.docGuids?.includes(ref.sourceGuid) ? n.docGuids : [...(n.docGuids ?? []), ref.sourceGuid],
+    surveyParts: { ...n.surveyParts, [ref.sourceGuid]: { ...part, [kind]: ids.includes(ref.id) ? ids : [...ids, ref.id] } }
+  }
+}
+
+/** A Documents box without a document. */
+export function withoutDoc(n: DNode, guid: string): DNode {
+  return wholeSurveys({ ...n, docGuids: (n.docGuids ?? []).filter((g) => g !== guid) }, [guid])
+}
+
+/** A Documents box with these surveys no longer limited to a part. */
+export function wholeSurveys(n: DNode, guids: string[]): DNode {
+  if (!n.surveyParts) return n
+  const { surveyParts, ...rest } = n
+  const left = Object.entries(surveyParts).filter(([g]) => !guids.includes(g))
+  return left.length > 0 ? { ...rest, surveyParts: Object.fromEntries(left) } : rest
+}
+
+/** A Documents box without one question or respondent; without its survey
+ *  too, if that was the last of it. */
+export function withoutSurveyPart(n: DNode, kind: SurveyScopeKind, ref: SurveyEntityRef): DNode {
+  const { [kind]: ids, ...other } = n.surveyParts?.[ref.sourceGuid] ?? {}
+  const left = (ids ?? []).filter((id) => id !== ref.id)
+  const part: SurveyPart = left.length > 0 ? { ...other, [kind]: left } : other
+  if (!part.questions && !part.respondents) return withoutDoc(n, ref.sourceGuid)
+  return { ...n, surveyParts: { ...n.surveyParts, [ref.sourceGuid]: part } }
 }
 
 /** Resolve a Document Selector graph to the set of source guids it selects. */
 export function resolveDocGraph(nodes: DNode[], conns: DConn[], data: DocGraphData): string[] {
+  return [...pickDocs(nodes, conns, data).keys()]
+}
+
+/** The questions and respondents a graph's boxes limit surveys to. A survey
+ *  with none of a kind listed isn't limited in it. */
+export function resolveDocScopes(nodes: DNode[], conns: DConn[], data: DocGraphData): Record<SurveyScopeKind, SurveyEntityRef[]> {
+  const scopes: Record<SurveyScopeKind, SurveyEntityRef[]> = { questions: [], respondents: [] }
+  for (const [sourceGuid, part] of pickDocs(nodes, conns, data)) {
+    for (const k of KINDS) for (const id of part?.[k] ?? []) scopes[k].push({ sourceGuid, id })
+  }
+  return scopes
+}
+
+function pickDocs(nodes: DNode[], conns: DConn[], data: DocGraphData): Picked {
   const allSet = new Set(data.sources.map((s) => s.guid))
   const res = nodes.find((n) => n.kind === 'result')
-  if (!res) return []
+  if (!res) return new Map()
   const inp = conns.find((c) => c.to === res.id)
-  if (!inp) return [] // nothing wired to Result = no documents selected
-  return Array.from(walkNode(inp.from, nodes, conns, data, allSet, new Set()))
+  if (!inp) return new Map() // nothing wired to Result = no documents selected
+  return walkNode(inp.from, nodes, conns, data, allSet, new Set())
 }
 
 function walkNode(
@@ -198,16 +303,51 @@ function walkNode(
   data: DocGraphData,
   allSet: Set<string>,
   visited: Set<string>
-): Set<string> {
-  if (visited.has(id)) return new Set()
+): Picked {
+  if (visited.has(id)) return new Map()
   visited.add(id)
   const n = nodes.find((nd) => nd.id === id)
-  if (!n) return new Set()
+  if (!n) return new Map()
 
   if (n.kind === 'docs') {
-    return new Set((n.docGuids || []).filter((g) => allSet.has(g)))
+    return new Map((n.docGuids || []).filter((g) => allSet.has(g)).map((g) => [g, n.surveyParts?.[g] ?? null]))
   }
 
+  if (n.kind === 'setOp') {
+    const ops = n.setOps ?? ['union']
+    const ins = conns.filter((c) => c.to === id).sort((a, b) => a.toPort - b.toPort)
+    const sets = ins.map((c) => walkNode(c.from, nodes, conns, data, allSet, visited))
+    if (sets.length === 0) return new Map()
+
+    let result = sets[0]
+    for (let i = 0; i < ops.length && i + 1 < sets.length; i++) {
+      const op = ops[i] ?? 'union'
+      const next = sets[i + 1]
+      const combined: Picked = new Map()
+      for (const [g, part] of result) {
+        const other = next.get(g)
+        if (other === undefined) {
+          if (op !== 'intersect') combined.set(g, part)
+        } else if (op === 'union') {
+          combined.set(g, unionParts(part, other))
+        } else if (op === 'intersect') {
+          const both = intersectParts(part, other)
+          if (both !== undefined) combined.set(g, both)
+        } else if (other) {
+          combined.set(g, subtractPart(part, other, data.surveyEntities?.[g]))
+        }
+      }
+      if (op === 'union') for (const [g, part] of next) if (!result.has(g)) combined.set(g, part)
+      result = combined
+    }
+    return result
+  }
+
+  return whole(matchingDocs(n, data, allSet))
+}
+
+/** The documents a box finds by itself (not a Documents or Logical one). */
+function matchingDocs(n: DNode, data: DocGraphData, allSet: Set<string>): Set<string> {
   if (n.kind === 'tag') {
     // Between / Not Between on dates, typed or picked
     if ((n.betweenMode === 'between' || n.betweenMode === 'not-between') && n.tagCategoryGuid) {
@@ -290,27 +430,6 @@ function walkNode(
 
   if (n.kind === 'allDocs') {
     return new Set(allSet)
-  }
-
-  if (n.kind === 'setOp') {
-    const ops = n.setOps ?? ['union']
-    const ins = conns.filter((c) => c.to === id).sort((a, b) => a.toPort - b.toPort)
-    const sets = ins.map((c) => walkNode(c.from, nodes, conns, data, allSet, visited))
-    if (sets.length === 0) return new Set()
-
-    let result = sets[0]
-    for (let i = 0; i < ops.length && i + 1 < sets.length; i++) {
-      const op = ops[i] ?? 'union'
-      const next = sets[i + 1]
-      if (op === 'union') {
-        result = new Set([...result, ...next])
-      } else if (op === 'intersect') {
-        result = new Set([...result].filter((g) => next.has(g)))
-      } else if (op === 'subtract') {
-        result = new Set([...result].filter((g) => !next.has(g)))
-      }
-    }
-    return result
   }
 
   return new Set()

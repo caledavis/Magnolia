@@ -10,6 +10,7 @@ import type { CodeCondition, Query, QueryBuilderInitData, SurveyEntityRef, Query
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { chosenEntries } from '../DocumentSelector/SurveyScope'
 import { documentsSummary } from '../Analysis/documents-filter'
+import { useLiveAnalysisData } from '../Analysis/use-live-analysis-data'
 import { useQueryStore } from '../../stores/query-store'
 import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
@@ -145,7 +146,16 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
     return emptyDocumentFilter()
   }
 
-  const [data, setData] = useState<QueryBuilderInitData | null>(initData ?? null)
+  const [loaded, setData] = useState<QueryBuilderInitData | null>(initData ?? null)
+  // The project's documents, folders and tags as they are now, not as they
+  // were when the tab opened: what's made since can be chosen too.
+  const live = useLiveAnalysisData()
+  const data = useMemo((): QueryBuilderInitData | null => {
+    if (!loaded || !inTab) return loaded
+    const { sources, folders, sourceFolder, tags, categories, tagMembers, respondentTagMembers, questionTagMembers, surveyEntityLabels } = live
+    return { ...loaded, sources, folders, sourceFolder, tags, categories, tagMembers, respondentTagMembers, questionTagMembers, surveyEntityLabels }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- inTab is a new object each render
+  }, [loaded, live, !inTab])
   const [editGuid, setEditGuid] = useState<string | undefined>(initData?.editSavedQueryGuid)
   const [initialCondition, setInitialCondition] = useState<CodeCondition | undefined>(
     initData?.editQuery?.codeCondition
