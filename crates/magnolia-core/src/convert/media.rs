@@ -48,7 +48,7 @@ pub fn video_duration(bytes: &[u8]) -> Option<f64> {
     } else {
         (be_u32(mvhd, 12)? as f64, be_u32(mvhd, 16)? as f64)
     };
-    (timescale > 0.0).then(|| duration / timescale)
+    (timescale > 0.0).then_some(duration / timescale)
 }
 
 /// `video_duration` for a file on disk: steps over the top-level boxes by
