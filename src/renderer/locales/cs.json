@@ -1551,7 +1551,7 @@
     "onlyTheseWords": "Jen tato slova",
     "leaveOutWords": "Vynechat tato slova",
     "wordsPlaceholder": "slovo1, slovo2, ...",
-    "buildGridHint": "Mřížku sestavíte přetažením kódů z prohlížeče kódů",
+    "buildGridHint": "Výsledky zobrazíte přetažením kódů z prohlížeče kódů",
     "rowTotalPct": "Součet řádku v % celkového součtu",
     "fromDocuments": "Z těchto dokumentů",
     "respondentsOf": "{{survey}}: respondenti",

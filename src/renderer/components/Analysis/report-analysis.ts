@@ -48,7 +48,7 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codeRowDepths } from '../../utils/code-tree'
-import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView } from './code-frequency-chart'
+import { barsPages, chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView } from './code-frequency-chart'
 import { cloudSvg, PAPER_ACCENT, topWords, wordBarsPages } from './word-frequency-chart'
 import { ordersHtml, rowSegments } from './code-orders-chart'
 import { escHtml } from '../../utils/pdf-export'
@@ -402,15 +402,17 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     const col = at >= 0 ? columns[at] : { label: t('codeFreq.gridAll'), sourceGuids: filtered }
     const label = averaged(col) ? t('codeFreq.averageLabel', { label: col.label }) : col.label
     const caption = `<p class="report-note">${escHtml(t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: label }))}</p>`
-    viz = values.some((v) => v > 0)
-      ? views.map((view) => {
-          const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl')
-          // On paper, what doesn't fit its block can't be pointed at.
-          const rest = chart.items.filter((b) => !b.labelled)
-          const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.label}`)}</span>`).join(' &nbsp; ')
-          return `<div class="report-wf-viz">${caption}${chartSvg(chart)}${rest.length ? `<p class="report-note">${names}</p>` : ''}</div>`
-        }).join('')
-      : `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
+    const empty = `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
+    viz = views.map((view) => {
+      // The bars have the codes not used too.
+      if (view === 'grid' && !values.some((v) => v > 0)) return empty
+      const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl')
+      // On paper, what doesn't fit its block can't be pointed at.
+      const rest = chart.items.filter((b) => !b.labelled)
+      const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.label}`)}</span>`).join(' &nbsp; ')
+      const drawings = view === 'bars' ? barsPages(chart) : [chartSvg(chart)]
+      return drawings.map((svg, i) => `<div class="report-wf-viz">${i === 0 ? caption : ''}${svg}${i === drawings.length - 1 && rest.length ? `<p class="report-note">${names}</p>` : ''}</div>`).join('')
+    }).join('')
   }
   const table = showsTable(config, options) ? wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) : ''
   return table + basis + note + viz

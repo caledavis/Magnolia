@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "केवल ये शब्द",
     "leaveOutWords": "ये शब्द छोड़ें",
     "wordsPlaceholder": "शब्द1, शब्द2, …",
-    "buildGridHint": "ग्रिड बनाने के लिए कोड पैनल से कोड खींचें",
+    "buildGridHint": "परिणाम देखने के लिए कोड पैनल से कोड खींचकर छोड़ें",
     "rowTotalPct": "पंक्ति कुल, कुल योग के % के रूप में",
     "fromDocuments": "इन दस्तावेज़ों से",
     "respondentsOf": "{{survey}}: उत्तरदाता",

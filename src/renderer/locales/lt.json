@@ -1551,7 +1551,7 @@
     "onlyTheseWords": "Tik šie žodžiai",
     "leaveOutWords": "Praleisti šiuos žodžius",
     "wordsPlaceholder": "žodis1, žodis2, …",
-    "buildGridHint": "Nutempkite kodus iš kodų naršyklės, kad sudarytumėte tinklelį",
+    "buildGridHint": "Nutempkite kodus iš kodų naršyklės, kad pamatytumėte rezultatus",
     "rowTotalPct": "Eilutės suma kaip bendros sumos %",
     "fromDocuments": "Iš šių dokumentų",
     "respondentsOf": "{{survey}}: respondentai",

@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Vain nämä sanat",
     "leaveOutWords": "Jätä pois nämä sanat",
     "wordsPlaceholder": "sana1, sana2, …",
-    "buildGridHint": "Rakenna ruudukko vetämällä koodeja Koodit-paneelista",
+    "buildGridHint": "Näet tulokset, kun vedät ja pudotat koodeja Koodit-paneelista",
     "rowTotalPct": "Rivin summa prosentteina kokonaissummasta",
     "fromDocuments": "Näistä dokumenteista",
     "respondentsOf": "{{survey}}: vastaajat",

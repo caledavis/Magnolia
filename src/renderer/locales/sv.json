@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Bara dessa ord",
     "leaveOutWords": "Utelämna dessa ord",
     "wordsPlaceholder": "ord1, ord2, …",
-    "buildGridHint": "Dra koder från kodpanelen för att bygga rutnätet",
+    "buildGridHint": "Dra och släpp koder från kodpanelen för att se resultat",
     "rowTotalPct": "Radsumma i % av totalsumman",
     "fromDocuments": "Från dessa dokument",
     "respondentsOf": "{{survey}}: respondenter",

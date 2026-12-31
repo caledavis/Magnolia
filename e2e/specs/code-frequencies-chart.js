@@ -52,7 +52,11 @@ async function spec(t) {
 
   await open('grid', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() })
   const has = (label) => !!button(label)
-  t.check('it starts with the table, alone', button('Table')?.getAttribute('aria-checked') === 'true' && !!table() && listed().length === 0 && button('Codings')?.getAttribute('aria-checked') === 'true')
+  await t.until(() => listed().length > 0, 5000)
+  t.check('it starts with the bar chart', button('Bar Chart')?.getAttribute('aria-checked') === 'true' && !table() && blocks().length > 0 && button('Codings')?.getAttribute('aria-checked') === 'true')
+  t.press(button('Table'))
+  await t.until(table, 5000)
+  t.check('Table shows the table, alone', !!table() && listed().length === 0)
   const columnCount = table().querySelectorAll('thead tr:last-child th').length - 1
   // The table indents subcodes, as the other tools' do.
   const indents = [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(getComputedStyle(r.children[0]).paddingLeft))
@@ -83,6 +87,7 @@ async function spec(t) {
 
   // As bars: the same shares, longest first, to scale; or of the document.
   const lengths = () => blocks().map((g) => g.querySelector('.mark').width.baseVal.value)
+  const bars = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop().previousElementSibling
   const toScale = () => { const [l, v] = [lengths(), shown()]; return l.length > 1 && l.every((x, i) => Math.abs(x / l[0] - v[i] / v[0]) < 0.02 && (i === 0 || x <= l[i - 1])) }
   const most = options().map((_, j) => percents(j).length).reduce((best, n, j, all) => (n > all[best] ? j : best), 0)
   t.press(options()[most])
@@ -90,6 +95,8 @@ async function spec(t) {
   await t.sleep(150)
   t.check('bars are the shares, longest first and to scale', toScale() && same(shown(), sharesOf(percents(most))), `${shown()} | ${lengths().map(Math.round)}`)
   const spilling = blocks().flatMap((g) => [...g.querySelectorAll('text')]).filter((x) => { const [r, s] = [x.getBoundingClientRect(), x.closest('svg').getBoundingClientRect()]; return r.left < s.left - 1 || r.right > s.right + 1 })
+  const every = bars().querySelectorAll('g[aria-label]:not(.frequency-chart-remove)').length
+  t.check('codes not used there are listed too', every === names.length && blocks().length < every, `${blocks().length} of ${every}`)
   t.check('their names and percentages fit', spilling.length === 0, spilling.map((x) => x.textContent).join())
   // The scale beneath: its last line is as far along as its percentage.
   const barScale = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop()
@@ -104,19 +111,45 @@ async function spec(t) {
   // Nested: each subcode beneath its parent, with the same percentage.
   const nest = [...document.querySelectorAll('label')].filter(t.visible).find((l) => l.textContent === 'Nest Subcodes')?.querySelector('input')
   const flat = shown()
-  const bars = () => [...document.querySelectorAll('.frequency-chart-scale')].filter((s) => s.getBoundingClientRect().width > 0).pop().previousElementSibling
   t.press(nest)
   nest.checked || nest.click()
   await t.sleep(150)
-  const nested = [...bars().querySelectorAll('g[aria-label]')].map((g) => { const x = g.querySelector('text'); return { name: x.textContent, x: x.x.baseVal[0].value } })
-  const placed = nested.every((r, i) => { const p = parentOf(r.name); if (!p || !names.includes(p)) return r.x === 0; const above = nested.slice(0, i).reverse().find((o) => o.x < r.x); return above?.name === p })
-  t.check('Nest Subcodes puts them beneath their parents', placed && nested.some((r) => r.x > 0) && same(shown(), flat), nested.map((r) => `${r.name}@${r.x}`).join())
+  const nested = [...bars().querySelectorAll('g[aria-label]:not(.frequency-chart-remove)')].map((g) => { const x = g.querySelector('text'); return { name: x.textContent, x: x.x.baseVal[0].value } })
+  const first = Math.min(...nested.map((r) => r.x))
+  const placed = nested.every((r, i) => { const p = parentOf(r.name); if (!p || !names.includes(p)) return r.x === first; const above = nested.slice(0, i).reverse().find((o) => o.x < r.x); return above?.name === p })
+  t.check('Nest Subcodes puts them beneath their parents', placed && nested.some((r) => r.x > first) && same(shown(), flat), nested.map((r) => `${r.name}@${r.x}`).join())
   nest.checked && nest.click()
   await t.sleep(100)
   t.press(button('Codings'))
   t.press(button('Grid'))
   await t.sleep(150)
   t.check('the document chosen stays chosen', options()[most].getAttribute('aria-selected') === 'true')
+
+  // A code can be removed from either chart, without opening its passages.
+  const removers = () => [...document.querySelectorAll('.frequency-chart-remove')].filter((g) => g.getBoundingClientRect().width > 0)
+  await open('remove', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter(), view: 'bars' })
+  await t.until(() => removers().length === names.length, 5000)
+  t.check('every bar has a button to remove its code', removers().length === names.length, `${removers().length}`)
+  const clear = removers().every((g) => { const [r, x] = [g.getBoundingClientRect(), g.previousElementSibling.querySelector('text').getBoundingClientRect()]; return r.right <= x.left + 1 && r.left >= g.closest('svg').getBoundingClientRect().left - 1 })
+  t.check('to the left of its name', clear)
+  queries.getState().clearQuery()
+  const gone = []
+  const removeOne = async (act) => {
+    const button = removers()[0]
+    gone.push(button.getAttribute('aria-label').replace(/^Remove /, ''))
+    act(button)
+    await t.sleep(200)
+  }
+  await removeOne((g) => g.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  t.check('which removes it', removers().length === names.length - 1 && !blocks().some((g) => g.getAttribute('aria-label').startsWith(`${gone[0]}: `)), gone[0])
+  t.press(button('Grid'))
+  await t.until(() => blocks().length > 0 && !table() && removers().length > 0, 5000)
+  const before = blocks().length
+  await removeOne((g) => key(g, 'Enter'))
+  t.check('as do the Grid\'s, by keyboard too', blocks().length === before - 1 && !queries.getState().isActive, gone[1])
+  t.press(button('Table'))
+  await t.until(table, 5000)
+  t.check('and they\'re gone from the table', table().querySelectorAll('tbody tr').length === names.length - 2, `${table().querySelectorAll('tbody tr').length}`)
 
   // One saved before there was a choice goes on showing what it did.
   const project = (await t.module('stores/project-store')).useProjectStore
@@ -227,7 +260,7 @@ async function spec(t) {
 
   // With no codes yet, the information opens over the hint to add some.
   docs.getState().openToolTab((() => { const id = tabIds.makeAnalysisTabId('code-frequencies', 'empty'); tabs.getState().add(id, { toolType: 'code-frequencies', title: 'Code Frequencies', poppedOut: false }); return id })())
-  const hint = await t.until(() => [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.textContent === 'Drag codes from the Code Browser to build the grid'), 5000)
+  const hint = await t.until(() => [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.textContent === 'Drag and drop codes from the Code Browser to see results'), 5000)
   ;[...document.querySelectorAll('button[aria-label="How are these percentages calculated?"]')].find(t.visible).click()
   await t.sleep(200)
   const info = [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.textContent === 'How frequencies are calculated').parentElement

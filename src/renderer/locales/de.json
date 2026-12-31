@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Nur diese Wörter",
     "leaveOutWords": "Diese Wörter auslassen",
     "wordsPlaceholder": "Wort1, Wort2, …",
-    "buildGridHint": "Ziehen Sie Codes aus dem Bereich „Codes“, um das Raster aufzubauen",
+    "buildGridHint": "Ziehen Sie Codes aus dem Bereich „Codes“ hierher, um Ergebnisse zu sehen",
     "rowTotalPct": "Zeilensumme in % der Gesamtsumme",
     "fromDocuments": "Aus diesen Dokumenten",
     "respondentsOf": "{{survey}}: Befragte",

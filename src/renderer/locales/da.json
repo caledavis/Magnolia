@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Kun disse ord",
     "leaveOutWords": "Udelad disse ord",
     "wordsPlaceholder": "ord1, ord2, …",
-    "buildGridHint": "Træk koder fra kodepanelet for at bygge gitteret",
+    "buildGridHint": "Træk og slip koder fra kodepanelet for at se resultater",
     "rowTotalPct": "Rækketotal i % af hovedtotalen",
     "fromDocuments": "Fra disse dokumenter",
     "respondentsOf": "{{survey}}: respondenter",

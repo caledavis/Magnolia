@@ -1157,6 +1157,18 @@ div:hover > .folder-row-add,
 .frequency-chart-item { outline: none; cursor: pointer; }
 .frequency-chart-item:hover .mark { opacity: 0.85; }
 .frequency-chart-item:focus-visible .mark { stroke: var(--text-primary); stroke-width: 3; }
+/* The x that removes a code: before a bar's name, or in the corner of a
+ * block while that's pointed at or focused. */
+.frequency-chart-remove { outline: none; cursor: pointer; }
+.frequency-chart-remove rect { fill: transparent; }
+.frequency-chart-remove path { stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; }
+.frequency-chart-remove:hover path { stroke: var(--text-primary); }
+.frequency-chart-remove:focus-visible rect { stroke: var(--text-primary); stroke-width: 1.5; }
+.frequency-chart-remove.on-block { opacity: 0; }
+.frequency-chart-row:hover .on-block,
+.frequency-chart-row:focus-within .on-block { opacity: 1; }
+.frequency-chart-remove.on-block rect { fill: var(--bg-panel); }
+.frequency-chart-remove.on-block path { stroke: var(--text-primary); }
 
 /* The line above an analysis tool's results: its heading and options on one
  * side, which wrap where there isn't room, and its buttons on the other,

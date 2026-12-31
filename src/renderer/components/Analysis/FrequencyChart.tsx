@@ -5,7 +5,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chartShades, paintOf, shadeId, SCALE_FONT, SCALE_HEIGHT, type Chart, type ChartItem } from './code-frequency-chart'
+import { chartShades, paintOf, shadeId, REMOVE_SIZE, SCALE_FONT, SCALE_HEIGHT, type Chart, type ChartItem } from './code-frequency-chart'
 
 export const CHART_HEIGHT = 420
 
@@ -101,10 +101,13 @@ interface DrawingProps {
   label: string | undefined
   titleOf: (item: ChartItem) => string
   onOpen: (guid: string) => void
+  /** For the items with a button to remove them. */
+  onRemove?: (guid: string) => void
 }
 
 /** The bars, with their scale, or the blocks. */
-export function ChartDrawing({ chart, font, label, titleOf, onOpen }: DrawingProps) {
+export function ChartDrawing({ chart, font, label, titleOf, onOpen, onRemove }: DrawingProps) {
+  const { t } = useTranslation()
   // (Without the colons of React's ids, which url(#…) may not take.)
   const shades = `chart-shade-${useId().replace(/[^\w-]/g, '')}`
   return (
@@ -122,42 +125,65 @@ export function ChartDrawing({ chart, font, label, titleOf, onOpen }: DrawingPro
         {chart.items.map((b) => {
           const { code } = b
           const title = titleOf(b)
-          // One there only to head its subcodes has no passages to open.
+          // One that isn't used here has no passages to open.
           const used = b.width > 0
+          const remove = onRemove && b.remove
+          const removeName = t('docSelector.removeDoc', { name: code.name })
+          // (The button is beside the item, not in it: one can't hold another.)
           return (
-            <g
-              key={code.guid}
-              role={used ? 'button' : 'img'}
-              tabIndex={used ? 0 : undefined}
-              aria-label={title}
-              className={used ? 'frequency-chart-item' : undefined}
-              onClick={used ? () => onOpen(code.guid) : undefined}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return
-                e.preventDefault()
-                onOpen(code.guid)
-              }}
-            >
-              <title>{title}</title>
-              {/* A bar's whole row can be clicked. */}
-              {chart.ticks.length > 0 && <rect className="row" x={0} y={b.y - 2} width={chart.width} height={b.height + 4} fill="transparent" />}
-              <rect className="mark" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.radius} fill={paintOf(shades, b)} />
-              {b.texts.map((l, i) => l.clear && <rect key={`clear-${i}`} x={l.clear.x} y={b.y} width={l.clear.width} height={b.height} fill="var(--bg-panel)" />)}
-              {b.texts.map((l, i) => (
-                <text
-                  key={i}
-                  x={l.x}
-                  y={l.y}
-                  direction={l.direction}
-                  textAnchor={l.anchor}
-                  fontSize={l.size}
-                  fontWeight={l.bold ? 600 : 400}
-                  fontFamily={font}
-                  fill={l.ink ?? 'var(--text-primary)'}
+            <g key={code.guid} className="frequency-chart-row">
+              <g
+                role={used ? 'button' : 'img'}
+                tabIndex={used ? 0 : undefined}
+                aria-label={title}
+                className={used ? 'frequency-chart-item' : undefined}
+                onClick={used ? () => onOpen(code.guid) : undefined}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  e.preventDefault()
+                  onOpen(code.guid)
+                }}
+              >
+                <title>{title}</title>
+                {/* A bar's whole row can be clicked. */}
+                {chart.ticks.length > 0 && <rect className="row" x={0} y={b.y - 2} width={chart.width} height={b.height + 4} fill="transparent" />}
+                <rect className="mark" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.radius} fill={paintOf(shades, b)} />
+                {b.texts.map((l, i) => l.clear && <rect key={`clear-${i}`} x={l.clear.x} y={b.y} width={l.clear.width} height={b.height} fill="var(--bg-panel)" />)}
+                {b.texts.map((l, i) => (
+                  <text
+                    key={i}
+                    x={l.x}
+                    y={l.y}
+                    direction={l.direction}
+                    textAnchor={l.anchor}
+                    fontSize={l.size}
+                    fontWeight={l.bold ? 600 : 400}
+                    fontFamily={font}
+                    fill={l.ink ?? 'var(--text-primary)'}
+                  >
+                    {l.text}
+                  </text>
+                ))}
+              </g>
+              {remove && (
+                <g
+                  role="button"
+                  tabIndex={0}
+                  aria-label={removeName}
+                  className={chart.ticks.length > 0 || !used ? 'frequency-chart-remove' : 'frequency-chart-remove on-block'}
+                  transform={`translate(${remove.x}, ${remove.y})`}
+                  onClick={() => onRemove(code.guid)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    e.preventDefault()
+                    onRemove(code.guid)
+                  }}
                 >
-                  {l.text}
-                </text>
-              ))}
+                  <title>{removeName}</title>
+                  <rect x={-REMOVE_SIZE / 2} y={-REMOVE_SIZE / 2} width={REMOVE_SIZE} height={REMOVE_SIZE} rx={3} />
+                  <path d="M-2.5 -2.5 L2.5 2.5 M2.5 -2.5 L-2.5 2.5" />
+                </g>
+              )}
             </g>
           )
         })}

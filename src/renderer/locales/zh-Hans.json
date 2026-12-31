@@ -1416,7 +1416,7 @@
     "onlyTheseWords": "仅限这些词",
     "leaveOutWords": "排除这些词",
     "wordsPlaceholder": "词1, 词2, …",
-    "buildGridHint": "从“代码”窗格拖入代码以构建网格",
+    "buildGridHint": "从“代码”窗格拖放代码以查看结果",
     "rowTotalPct": "行合计占总计的百分比",
     "fromDocuments": "来自这些文档",
     "respondentsOf": "{{survey}}：受访者",

@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "Solo queste parole",
     "leaveOutWords": "Escludi queste parole",
     "wordsPlaceholder": "parola1, parola2, …",
-    "buildGridHint": "Trascina i codici dal riquadro Codici per costruire la griglia",
+    "buildGridHint": "Trascina qui i codici dal riquadro Codici per vedere i risultati",
     "rowTotalPct": "Totale di riga in % del totale generale",
     "fromDocuments": "Da questi documenti",
     "respondentsOf": "{{survey}}: rispondenti",

@@ -1247,7 +1247,7 @@
     "analysis.onlyTheseWords": "Only these words",
     "analysis.leaveOutWords": "Leave out these words",
     "analysis.wordsPlaceholder": "word1, word2, ...",
-    "analysis.buildGridHint": "Drag codes from the Code Browser to build the grid",
+    "analysis.buildGridHint": "Drag and drop codes from the Code Browser to see results",
     "analysis.rowTotalPct": "Row total as % of grand total",
     "analysis.fromDocuments": "From these documents",
     "analysis.respondentsOf": "{{survey}}: respondents",

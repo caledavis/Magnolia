@@ -24,6 +24,12 @@ export function percentOfConfig(config: { percentOf?: PercentOf; guid?: string }
   return config?.percentOf ?? (saved ? 'document' : 'coding')
 }
 
+/** How an analysis is shown: a new one as bars. One saved before there was
+ *  a choice stays the table it was. */
+export function viewOfConfig(config: { view?: FrequencyView; guid?: string } | undefined): FrequencyView {
+  return config?.view ?? (config?.guid ? 'table' : 'bars')
+}
+
 /** The space between blocks. */
 const GAP = 3
 const RADIUS = 8
@@ -35,6 +41,8 @@ const BAR = 14
 const BAR_FONT = 12
 /** From a parent's name to its subcodes'. */
 const INDENT = 14
+/** The button that removes a code, for which bars leave room. */
+export const REMOVE_SIZE = 14
 /** The scale beneath the bars. */
 export const SCALE_HEIGHT = 20
 export const SCALE_FONT = 10
@@ -84,6 +92,8 @@ export interface ChartItem {
   texts: ChartText[]
   /** Its name and percentage are shown whole. */
   labelled: boolean
+  /** The middle of the button that removes it, where there's to be one. */
+  remove?: { x: number; y: number }
 }
 
 /** The percentages shown, by code and then column, from how much each
@@ -177,7 +187,7 @@ function textAt(edge: 'left' | 'right', name: string, rest: Omit<ChartText, 'dir
   return { ...rest, direction: rtl ? 'rtl' : 'ltr', anchor: (edge === 'right') === rtl ? 'start' : 'end' }
 }
 
-function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, font: string): ChartItem[] {
+function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, font: string, removable: boolean): ChartItem[] {
   // Each block's gap is after it, so the last ones' fall outside.
   const placed = treemap(codes.map((code, i) => ({ code, value: values[i] ?? 0 })), (c) => c.value, width + GAP, height + GAP)
   return placed.map(({ item: { code, value }, x, y, width: w, height: h }) => {
@@ -201,7 +211,8 @@ function blocks(codes: ChartCode[], values: number[], width: number, height: num
           bold: i < name.length
         })
       ),
-      labelled: both && !(name[name.length - 1].endsWith('…') && !code.name.endsWith('…'))
+      labelled: both && !(name[name.length - 1].endsWith('…') && !code.name.endsWith('…')),
+      ...(removable && Math.min(bw, bh) >= REMOVE_SIZE + 4 && { remove: { x: rtl ? x + 2 + REMOVE_SIZE / 2 : x + bw - 2 - REMOVE_SIZE / 2, y: y + 2 + REMOVE_SIZE / 2 } })
     }
   })
 }
@@ -213,8 +224,7 @@ function stepFor(max: number, most: number): number {
 }
 
 /** The codes' rows, longest first. Those with a parent are beneath it, and
- *  a family is placed by what it comes to: a parent not used itself is
- *  still there to head its subcodes. */
+ *  a family is placed by what it comes to. Those not used come last. */
 function rowsOf(codes: ChartCode[], values: number[]): { code: ChartCode; value: number; depth: number }[] {
   const nodes = codes.map((code, i) => ({ code, value: values[i] ?? 0 }))
   type Node = (typeof nodes)[number]
@@ -224,7 +234,6 @@ function rowsOf(codes: ChartCode[], values: number[]): { code: ChartCode; value:
   const list = (parent: string | undefined, depth: number): { code: ChartCode; value: number; depth: number }[] =>
     (under.get(parent) ?? [])
       .map((n) => ({ n, total: total(n) }))
-      .filter((x) => x.total > 0)
       .sort((a, b) => b.total - a.total)
       .flatMap(({ n }) => [{ ...n, depth }, ...list(n.code.guid, depth + 1)])
   return list(undefined, 0)
@@ -232,24 +241,27 @@ function rowsOf(codes: ChartCode[], values: number[]): { code: ChartCode; value:
 
 /** Each code's name, its bar, and its percentage, row by row; and the
  *  scale, from nothing to a round number no less than the longest. */
-function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean, font: string, counts: boolean): { items: ChartItem[]; ticks: ChartTick[] } {
+function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean, font: string, counts: boolean, removable: boolean): { items: ChartItem[]; ticks: ChartTick[] } {
   const format = counts ? (v: number) => formatNumber(v) : formatPercent
   const shown = rowsOf(codes, values).map((r) => ({ ...r, percent: format(r.value), indent: r.depth * INDENT }))
   if (shown.length === 0 || width <= 0) return { items: [], ticks: [] }
   const longest = Math.max(...shown.map((c) => c.value))
   const names = Math.min(width * 0.4, Math.max(...shown.map((c) => c.indent + widthOf(c.code.name, BAR_FONT, font))))
   const percents = Math.max(...shown.map((c) => widthOf(c.percent, BAR_FONT, font)))
-  const from = names + 10
+  // The buttons that remove them are in a column before their names.
+  const lead = removable ? REMOVE_SIZE + 2 : 0
+  const from = lead + names + 10
   const room = Math.max(10, width - from - percents - 8)
   // From the side reading starts on.
   const at = (x: number) => (rtl ? width - x : x)
   const edge = rtl ? 'right' : 'left'
-  const roundStep = stepFor(longest, Math.min(5, Math.max(1, Math.floor(room / 50))))
+  // With none used there's nothing to scale.
+  const roundStep = stepFor(longest || 1, Math.min(5, Math.max(1, Math.floor(room / 50))))
   // There's no half of a count.
   const step = counts ? Math.max(1, roundStep) : roundStep
   const steps = Math.ceil(longest / step - 1e-9)
   const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
-  const ticks = Array.from({ length: steps + 1 }, (_, i) => ({ x: at(from + (i / steps) * room), label: format(i * step, digits) }))
+  const ticks = longest === 0 ? [] : Array.from({ length: steps + 1 }, (_, i) => ({ x: at(from + (i / steps) * room), label: format(i * step, digits) }))
   const items = shown.map(({ code, value, percent, indent }, i) => {
     const long = value > 0 ? Math.max(2, (value / (steps * step)) * room) : 0
     const y = i * ROW + (ROW - BAR) / 2
@@ -260,13 +272,14 @@ function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean,
       code, label: percent, x: rtl ? width - from - long : from, y, width: long, height: BAR, fill, shade: shadeOf(fill),
       radius: Math.min(3, long / 2),
       texts: [
-        textAt(edge, code.name, { text: name, size: BAR_FONT, x: at(indent), y: base, bold: false }),
+        textAt(edge, code.name, { text: name, size: BAR_FONT, x: at(lead + indent), y: base, bold: false }),
         textAt(edge, percent, {
           text: percent, size: BAR_FONT, x: at(from + long + 6), y: base, bold: false,
           clear: { x: rtl ? width - from - long - 8 - widthOf(percent, BAR_FONT, font) : from + long + 4, width: widthOf(percent, BAR_FONT, font) + 4 }
         })
       ],
-      labelled: name === code.name.trim()
+      labelled: name === code.name.trim(),
+      ...(removable && { remove: { x: at(REMOVE_SIZE / 2), y: i * ROW + ROW / 2 } })
     }
   })
   return { items, ticks }
@@ -281,11 +294,23 @@ export interface Chart { items: ChartItem[]; ticks: ChartTick[]; width: number; 
 /** The chart of `values` (one per code), `width` wide: the grid `height`
  *  high, the bars as high as they need. A right-to-left interface (`rtl`)
  *  has it the other way round. `font` is what it will be
- *  drawn in; with `counts`, bars' values are counts, not percentages. */
-export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, { font = SVG_FONT_FAMILY, counts = false }: { font?: string; counts?: boolean } = {}): Chart {
-  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl, font), ticks: [], width, height }
-  const { items, ticks } = bars(codes, values, width, rtl, font, counts)
+ *  drawn in; with `counts`, bars' values are counts, not percentages; and
+ *  `removable` ones have a button to remove them. */
+export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, { font = SVG_FONT_FAMILY, counts = false, removable = false }: { font?: string; counts?: boolean; removable?: boolean } = {}): Chart {
+  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl, font, removable), ticks: [], width, height }
+  const { items, ticks } = bars(codes, values, width, rtl, font, counts, removable)
   return { items, ticks, width, height: items.length * ROW }
+}
+
+/** The bars for paper: a drawing for every so many, each with the scale
+ *  beneath it, as one that's taller than a page would be cut. */
+export function barsPages(chart: Chart): string[] {
+  const PER_PAGE = 40
+  return Array.from({ length: Math.ceil(chart.items.length / PER_PAGE) }, (_, page) => {
+    const top = page * PER_PAGE * ROW
+    const items = chart.items.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((b) => ({ ...b, y: b.y - top, texts: b.texts.map((l) => ({ ...l, y: l.y - top })) }))
+    return chartSvg({ ...chart, items, height: items.length * ROW })
+  })
 }
 
 /** Each chart's gradients have their own ids: one in a hidden tab with the

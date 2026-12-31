@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Only these words",
     "leaveOutWords": "Leave out these words",
     "wordsPlaceholder": "word1, word2, ...",
-    "buildGridHint": "Drag codes from the Code Browser to build the grid",
+    "buildGridHint": "Drag and drop codes from the Code Browser to see results",
     "rowTotalPct": "Row total as % of grand total",
     "fromDocuments": "From these documents",
     "respondentsOf": "{{survey}}: respondents",

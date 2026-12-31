@@ -7,7 +7,7 @@ import { DocumentsSection } from './DocumentsSection'
 import { SegmentedControl } from './SegmentedControl'
 import { CodeFrequencyChart } from './CodeFrequencyChart'
 import { codeRowDepths } from '../../utils/code-tree'
-import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type FrequencyView, type PercentOf } from './code-frequency-chart'
+import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, viewOfConfig, type FrequencyView, type PercentOf } from './code-frequency-chart'
 import { documentFilterFromConfig } from './documents-filter'
 import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
 import { usePageSizes } from '../../utils/region-sizes'
@@ -50,7 +50,7 @@ interface Props {
     docFilter: DocumentFilterState
     groupByTags?: string[]
     groupBy?: GroupByEntry[]
-    /** How the results are shown: the table, unless it says otherwise. */
+    /** How the results are shown (see viewOfConfig). */
     view?: FrequencyView
     /** What 100% is (see percentOfConfig). */
     percentOf?: PercentOf
@@ -87,7 +87,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const [groupBy, setGroupBy] = useState<GroupByEntry[]>(
     () => savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags)
   )
-  const [view, setView] = useState<FrequencyView>(savedConfig?.view ?? 'table')
+  const [view, setView] = useState<FrequencyView>(viewOfConfig(savedConfig))
   /** The chart shown, if it's one: Table and Visual are both the table. */
   const chartView = view === 'table' || view === 'visual' ? null : view
   const [percentOf, setPercentOf] = useState<PercentOf>(percentOfConfig(savedConfig))
@@ -141,7 +141,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     codeGuids: savedConfig?.codeGuids ?? [],
     docFilter: documentFilterFromConfig(savedConfig),
     groupBy: savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags),
-    view: savedConfig?.view ?? 'table',
+    view: viewOfConfig(savedConfig),
     percentOf: percentOfConfig(savedConfig),
     nestSubcodes: savedConfig?.nestSubcodes ?? false,
   }))
@@ -277,6 +277,8 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
       return [...prev, ...guids.filter((g) => !existing.has(g))]
     })
   }, [])
+
+  const removeCode = useCallback((guid: string) => setCodeGuids((prev) => prev.filter((g) => g !== guid)), [])
 
   const handleExportCsv = useCallback(() => {
     const colNames = columns.map((c) => columnLabel(c, percentOf))
@@ -586,6 +588,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
               values={values}
               selected={chartAt}
               onSelect={(j) => setChartColumn(chartColumns[j].id)}
+              onRemove={removeCode}
               // As in the table: the code in the column's cells.
               onOpen={(codeGuid, j) => window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, chartColumns[j].sourceGuids, filteredSourceGuids, chartColumns[j].scope)}
             />
@@ -651,7 +654,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       <td style={{ padding: '4px 6px', paddingInlineStart: 6 + rowDepths[i] * 14, borderBottom: '1px solid var(--border-color)', fontWeight: 600, maxWidth: 150 + rowDepths[i] * 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: codeMap.get(codeGuid)?.color || '#888', marginInlineEnd: 4, verticalAlign: 'middle' }} />
                         {truncate(codeMap.get(codeGuid)?.name || '', 16)}
-                        <span {...keyActivate({ label: t('common.remove') })} onClick={() => setCodeGuids((p) => p.filter((g) => g !== codeGuid))} style={{ marginInlineStart: 4, fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer' }}>x</span>
+                        <span {...keyActivate({ label: t('common.remove') })} onClick={() => removeCode(codeGuid)} style={{ marginInlineStart: 4, fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer' }}>x</span>
                       </td>
                       {spacer(win.before)}
                       {shown.map((col, k) => {

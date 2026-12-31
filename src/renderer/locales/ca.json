@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "Només aquestes paraules",
     "leaveOutWords": "Exclou aquestes paraules",
     "wordsPlaceholder": "paraula1, paraula2, ...",
-    "buildGridHint": "Arrossegueu codis des del navegador de codis per construir la graella",
+    "buildGridHint": "Arrossegueu i deixeu anar codis des del navegador de codis per veure els resultats",
     "rowTotalPct": "Total de la fila en % del total general",
     "fromDocuments": "D’aquests documents",
     "respondentsOf": "{{survey}}: enquestats",

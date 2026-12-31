@@ -1416,7 +1416,7 @@
     "onlyTheseWords": "これらの単語のみ",
     "leaveOutWords": "これらの単語を除く",
     "wordsPlaceholder": "単語1, 単語2, …",
-    "buildGridHint": "コードブラウザからコードをドラッグしてグリッドを作ります",
+    "buildGridHint": "コードブラウザからコードをドラッグ＆ドロップすると結果が表示されます",
     "rowTotalPct": "総計に対する行合計の %",
     "fromDocuments": "対象のドキュメント",
     "respondentsOf": "{{survey}}：回答者",

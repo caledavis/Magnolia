@@ -3,7 +3,7 @@
  * Frequencies' with counts for percentages, and the word cloud. The tool,
  * its exports and Reports all draw from this, so they're the same.
  */
-import { chartSvg, layoutChart, type Chart } from './code-frequency-chart'
+import { barsPages, layoutChart, type Chart } from './code-frequency-chart'
 import { SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
 import { measureInk } from '../../utils/measure-text'
 import { escHtml } from '../../utils/pdf-export'
@@ -24,18 +24,9 @@ export function layoutWordBars(words: WordCount[], width: number, colour: string
   return layoutChart('bars', words.map(([word]) => ({ guid: word, name: word, color: colour })), words.map(([, count]) => count), width, 0, rtl, { font, counts: true })
 }
 
-/** The bars for paper: a drawing for every so many words, each with the
- *  scale beneath it, as one that's taller than a page would be cut. */
+/** The bars for paper (see barsPages). */
 export function wordBarsPages(words: WordCount[], width: number, rtl: boolean): string[] {
-  const PER_PAGE = 40
-  const chart = layoutWordBars(words, width, PAPER_ACCENT, rtl)
-  const count = Math.ceil(chart.items.length / PER_PAGE)
-  const rowHeight = chart.height / Math.max(1, chart.items.length)
-  return Array.from({ length: count }, (_, page) => {
-    const top = page * PER_PAGE * rowHeight
-    const items = chart.items.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((b) => ({ ...b, y: b.y - top, texts: b.texts.map((l) => ({ ...l, y: l.y - top })) }))
-    return chartSvg({ ...chart, items, height: items.length * rowHeight })
-  })
+  return barsPages(layoutWordBars(words, width, PAPER_ACCENT, rtl))
 }
 
 export interface CloudWord {

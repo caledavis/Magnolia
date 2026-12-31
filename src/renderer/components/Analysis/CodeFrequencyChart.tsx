@@ -16,18 +16,19 @@ interface Props {
   selected: number
   onSelect: (column: number) => void
   onOpen: (codeGuid: string, column: number) => void
+  onRemove: (codeGuid: string) => void
 }
 
 /** Code Frequencies' chart: the chosen document's (or group's) codes, as
  *  bars or as a grid of blocks. */
-export function CodeFrequencyChart({ view, percentOf, codes, columns, values, selected, onSelect, onOpen }: Props) {
+export function CodeFrequencyChart({ view, percentOf, codes, columns, values, selected, onSelect, onOpen, onRemove }: Props) {
   const { t } = useTranslation()
   const { font } = useChartFont()
   const [boxRef, width] = useBoxWidth()
   const column = columns[selected]
   const rtl = document.documentElement.dir === 'rtl'
   const chart = useMemo(
-    () => layoutChart(view, codes, values.map((row) => row[selected] ?? 0), width, CHART_HEIGHT, rtl, { font }),
+    () => layoutChart(view, codes, values.map((row) => row[selected] ?? 0), width, CHART_HEIGHT, rtl, { font, removable: true }),
     [view, codes, values, selected, width, rtl, font]
   )
   return (
@@ -42,6 +43,7 @@ export function CodeFrequencyChart({ view, percentOf, codes, columns, values, se
             ? t('codeFreq.gridShareAll', { code: code.name, value: label })
             : t('codeFreq.gridShare', { code: code.name, value: label, column: column?.label })}
         onOpen={(guid) => onOpen(guid, selected)}
+        onRemove={onRemove}
       />
     </ChartFrame>
   )

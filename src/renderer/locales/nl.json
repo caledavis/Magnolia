@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Alleen deze woorden",
     "leaveOutWords": "Deze woorden weglaten",
     "wordsPlaceholder": "woord1, woord2, ...",
-    "buildGridHint": "Sleep codes vanuit het paneel Codes om het raster op te bouwen",
+    "buildGridHint": "Sleep codes vanuit het paneel Codes hierheen om resultaten te zien",
     "rowTotalPct": "Rijtotaal als % van het eindtotaal",
     "fromDocuments": "Uit deze documenten",
     "respondentsOf": "{{survey}}: respondenten",

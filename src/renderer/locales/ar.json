@@ -1641,7 +1641,7 @@
     "onlyTheseWords": "هذه الكلمات فقط",
     "leaveOutWords": "استبعاد هذه الكلمات",
     "wordsPlaceholder": "كلمة1، كلمة2، …",
-    "buildGridHint": "اسحب الرموز من لوحة الرموز لبناء الشبكة",
+    "buildGridHint": "اسحب الرموز من لوحة الرموز وأفلتها لرؤية النتائج",
     "rowTotalPct": "مجموع الصف كنسبة مئوية من المجموع الكلي",
     "fromDocuments": "من هذه المستندات",
     "respondentsOf": "{{survey}}: المستجيبون",

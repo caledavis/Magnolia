@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "Só estas palavras",
     "leaveOutWords": "Excluir estas palavras",
     "wordsPlaceholder": "palavra1, palavra2, ...",
-    "buildGridHint": "Arraste códigos do painel Códigos para montar a grade",
+    "buildGridHint": "Arraste e solte códigos do painel Códigos para ver os resultados",
     "rowTotalPct": "Total da linha como % do total geral",
     "fromDocuments": "Destes documentos",
     "respondentsOf": "{{survey}}: respondentes",

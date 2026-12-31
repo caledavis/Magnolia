@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "רק המילים האלה",
     "leaveOutWords": "השמטת המילים האלה",
     "wordsPlaceholder": "מילה1, מילה2, …",
-    "buildGridHint": "יש לגרור קודים מדפדפן הקודים כדי לבנות את הרשת",
+    "buildGridHint": "יש לגרור ולשחרר קודים מדפדפן הקודים כדי לראות תוצאות",
     "rowTotalPct": "סכום השורה כאחוז מהסכום הכולל",
     "fromDocuments": "מתוך המסמכים האלה",
     "respondentsOf": "{{survey}}: משיבים",

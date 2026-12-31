@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "Solo estas palabras",
     "leaveOutWords": "Excluir estas palabras",
     "wordsPlaceholder": "palabra1, palabra2, ...",
-    "buildGridHint": "Arrastra códigos desde el panel Códigos para crear la cuadrícula",
+    "buildGridHint": "Arrastra y suelta códigos desde el panel Códigos para ver los resultados",
     "rowTotalPct": "Total de la fila como % del total general",
     "fromDocuments": "De estos documentos",
     "respondentsOf": "{{survey}}: encuestados",

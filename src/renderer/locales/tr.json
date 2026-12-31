@@ -1461,7 +1461,7 @@
     "onlyTheseWords": "Yalnızca bu sözcükler",
     "leaveOutWords": "Bu sözcükleri dışarıda bırak",
     "wordsPlaceholder": "sözcük1, sözcük2, ...",
-    "buildGridHint": "Izgarayı oluşturmak için Kod tarayıcısından kodları sürükleyin",
+    "buildGridHint": "Sonuçları görmek için Kod tarayıcısından kodları sürükleyip bırakın",
     "rowTotalPct": "Genel toplamın %’si olarak satır toplamı",
     "fromDocuments": "Şu belgelerden",
     "respondentsOf": "{{survey}}: katılımcılar",

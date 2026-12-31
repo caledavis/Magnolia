@@ -1506,7 +1506,7 @@
     "onlyTheseWords": "Seulement ces mots",
     "leaveOutWords": "Exclure ces mots",
     "wordsPlaceholder": "mot1, mot2, …",
-    "buildGridHint": "Faites glisser des codes depuis le volet Codes pour construire la grille",
+    "buildGridHint": "Glissez-déposez des codes depuis le volet Codes pour voir les résultats",
     "rowTotalPct": "Total de la ligne en % du total général",
     "fromDocuments": "À partir de ces documents",
     "respondentsOf": "{{survey}} : répondants",

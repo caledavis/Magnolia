@@ -44,7 +44,7 @@ async function spec(t) {
     ['a code’s menu', menuOn(() => document.querySelector('[role="tree"][aria-label="Codes"] [role="treeitem"]')), closeMenu],
     ['survey', () => docs.getState().viewDocument(docs.getState().sources.find((s) => s.sourceType === 'survey').guid)],
     ['Codes in Documents', tool('codes-in-documents', { codeGuids: allCodes })],
-    ['Code Frequencies', tool('code-frequencies', { codeGuids: allCodes })],
+    ['Code Frequencies', tool('code-frequencies', { codeGuids: allCodes, view: 'table' })],
     ['Code Frequencies as Visual', tool('code-frequencies', { codeGuids: allCodes, view: 'visual' })],
     ['Code Frequencies as bars', tool('code-frequencies', { codeGuids: allCodes, view: 'bars' })],
     ['Code Frequencies as a grid', tool('code-frequencies', { codeGuids: allCodes, view: 'grid' })],
