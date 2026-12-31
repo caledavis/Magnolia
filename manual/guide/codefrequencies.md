@@ -16,13 +16,13 @@ The tool contains:
 
 ## Adding codes
 
-**To add codes to the table:**
+**To add codes:**
 
 1. Drag the codes from the Code Browser into the `Results` box.
 
-2. Each code appears as a row in the table. Subcodes are indented beneath their parent code.
+2. The results appear as a bar chart. Click `Table` to see each code as a row in a table, with subcodes indented beneath their parent code.
 
-3. To remove a code, click the `x` beside its name.
+3. To remove a code, click the `x` beside its name. In the `Grid`, point at the code's block and click the `x` in its corner. Very small blocks don't have an `x`, so remove those codes in another view.
 
 ## Reading the results
 
@@ -31,7 +31,7 @@ The tool contains:
      <figcaption>The frequency table, grouped by the Student type tag category.</figcaption>
 </figure>
 
-Each cell shows a percentage for that code in that document. What it is a percentage *of* is up to you.
+Each cell of the table shows a percentage for that code in that document. What it is a percentage *of* is up to you.
 
 ### What 100% means
 
@@ -82,13 +82,13 @@ If Magnolia can't read the size of an image or a PDF's pages, or the length of a
 
 ## Changing the view
 
-The buttons beside `Results` change how the results are shown:
+The buttons beside `Results` change how the results are shown. New analyses start on `Bar Chart`.
 
 | View | Shows |
 | --- | --- |
 | `Table` | The percentages, as numbers |
 | `Visual` | The same table, with each percentage drawn as a coloured square. The higher the percentage, the larger and stronger the square. |
-| `Bar Chart` | A bar for each code, for one document or group at a time, longest first |
+| `Bar Chart` | A bar for each code, for one document or group at a time, longest first. Codes that aren't used there are at the bottom, at 0%. |
 | `Grid` | A rectangle divided between the codes, for one document or group at a time. The more a code is used, the more of the rectangle it fills. |
 
 <figure>
