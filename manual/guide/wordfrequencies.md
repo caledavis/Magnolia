@@ -90,14 +90,14 @@ You can change which words are counted using the two boxes above the results:
 
 | Box | Use |
 | --- | --- |
-| `Only these words` | Counts only the words listed here. Leave it empty to count every word. |
+| `Count only these words` | Counts only the words listed here, including any stop words. Leave it empty to count every word. While there are words in it, `Leave out these words` is greyed out, because it no longer applies. |
 | `Leave out these words` | Ignores the words listed here. It starts with the list of stop words, which you can edit. |
 
 Separate the words in either box with commas.
 
 <figure>
-     <img src="./images/WordFrequenciesWords.png" alt="The Only these words and Leave out these words boxes.">
-     <figcaption>The Only these words and Leave out these words boxes.</figcaption>
+     <img src="./images/WordFrequenciesWords.png" alt="The Count only these words and Leave out these words boxes.">
+     <figcaption>The Count only these words and Leave out these words boxes.</figcaption>
 </figure>
 
 ::: tip
