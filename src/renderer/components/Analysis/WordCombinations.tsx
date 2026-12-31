@@ -51,7 +51,7 @@ import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
 import { SegmentedControl } from './SegmentedControl'
 import { buildWordTree, connectedNodes, flattenWordTree, layoutWordTree, svgTextDirection, type TreeLayout } from './word-tree'
-import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
+import { useChartFont, useThemeSvgColors } from '../../utils/use-theme-svg-colors'
 import { buildPhraseNetwork, layoutPhraseNetwork, linkTitle, neighbours, LABEL_GAP, type NetworkLayout } from './phrase-network'
 import { useTranslation } from 'react-i18next'
 import { formatPercent, formatFixed, formatNumber, currentLanguage } from '../../i18n'
@@ -150,8 +150,9 @@ interface Props {
 
 /** The word tree, with each branch searchable. Hovering a branch
  *  highlights the sentences running through it, on both sides. */
-function WordTreeChart({ layout, svgRef, onSearch }: {
+function WordTreeChart({ layout, font, svgRef, onSearch }: {
   layout: TreeLayout
+  font: string
   svgRef: React.Ref<SVGSVGElement>
   onSearch: (phrase: string) => void
 }) {
@@ -161,7 +162,7 @@ function WordTreeChart({ layout, svgRef, onSearch }: {
   const lit = useMemo(() => (hovered === null ? null : connectedNodes(layout, hovered)), [layout, hovered])
   const litEdges = useMemo(() => new Set(lit ? [...lit].map((i) => layout.nodes[i].edge) : []), [layout, lit])
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} fontFamily={SVG_FONT_FAMILY} style={{ display: 'block' }}>
+    <svg ref={svgRef} viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} fontFamily={font} style={{ display: 'block' }}>
       {layout.edges.map((d, i) => (
         <path key={i} d={d} fill="none" stroke={litEdges.has(i) ? colors.accent : colors.borderColor} strokeWidth={litEdges.has(i) ? 1.5 : 1} />
       ))}
@@ -197,8 +198,9 @@ function WordTreeChart({ layout, svgRef, onSearch }: {
 /** The phrase network. Hovering a word lights up the words it's joined
  *  to; clicking a line searches for its phrase, and clicking a word
  *  opens it in the Word Tree. */
-function PhraseNetworkChart({ layout, svgRef, onSearch, onWord }: {
+function PhraseNetworkChart({ layout, font, svgRef, onSearch, onWord }: {
   layout: NetworkLayout
+  font: string
   svgRef: React.Ref<SVGSVGElement>
   onSearch: (phrase: string) => void
   onWord: (word: string) => void
@@ -219,7 +221,7 @@ function PhraseNetworkChart({ layout, svgRef, onSearch, onWord }: {
     return l.source === hovered.node || l.target === hovered.node
   }
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} fontFamily={SVG_FONT_FAMILY} style={{ display: 'block' }}>
+    <svg ref={svgRef} viewBox={`0 0 ${layout.width} ${layout.height}`} width={layout.width} height={layout.height} fontFamily={font} style={{ display: 'block' }}>
       {layout.links.map((l, i) => {
         const s = layout.nodes[l.source], e = layout.nodes[l.target]
         const on = linkLit(i)
@@ -342,6 +344,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
     [networkShown, phrases, filter]
   )
   const networkLayout = useMemo(() => (network && network.links.length > 0 ? layoutPhraseNetwork(network) : null), [network])
+  const { font, forExport } = useChartFont()
   const networkRef = useRef<SVGSVGElement>(null)
 
   // A word clicked in the network opens in the Word Tree.
@@ -362,7 +365,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
     () => (view === 'tree' && focus ? buildWordTree(passages, focus) : null),
     [view, focus, passages]
   )
-  const treeLayout = useMemo(() => (tree && tree.count > 0 ? layoutWordTree(tree) : null), [tree])
+  const treeLayout = useMemo(() => (tree && tree.count > 0 ? layoutWordTree(tree, undefined, font) : null), [tree, font])
   const treeRef = useRef<SVGSVGElement>(null)
 
   // Searches run in the same documents, survey questions and (when
@@ -407,12 +410,12 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
 
   const handleExportSvg = useCallback(() => {
     if (networkShown) {
-      if (networkRef.current) window.api.exportSvg(networkRef.current.outerHTML, `phrase-network-${phraseLength}-words.svg`).catch(reportExportFailure)
+      if (networkRef.current) window.api.exportSvg(forExport(() => networkRef.current!.outerHTML), `phrase-network-${phraseLength}-words.svg`).catch(reportExportFailure)
       return
     }
     if (!treeRef.current) return
-    window.api.exportSvg(treeRef.current.outerHTML, `word-tree-${focus}.svg`).catch(reportExportFailure)
-  }, [focus, networkShown, phraseLength])
+    window.api.exportSvg(forExport(() => treeRef.current!.outerHTML), `word-tree-${focus}.svg`).catch(reportExportFailure)
+  }, [focus, networkShown, phraseLength, forExport])
 
   const handleRename = useCallback((newName: string) => {
     setAnalysisName(newName)
@@ -640,7 +643,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
                   {network.phraseCount === phrases.length ? t('combos.phraseCount', { count: phrases.length }) : t('combos.commonestOf', { n: network.phraseCount, count: phrases.length })}
                 </div>
                 <div style={{ maxHeight: 620, overflow: 'auto' }}>
-                  <PhraseNetworkChart layout={networkLayout} svgRef={networkRef} onSearch={searchFor} onWord={showInTree} />
+                  <PhraseNetworkChart layout={networkLayout} font={font} svgRef={networkRef} onSearch={searchFor} onWord={showInTree} />
                 </div>
               </>
             )
@@ -683,7 +686,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
                   {t('combos.appearsTimes', { word: focus, count: tree.count })}
                 </div>
                 <div style={{ maxHeight: 560, overflow: 'auto' }}>
-                  <WordTreeChart layout={treeLayout} svgRef={treeRef} onSearch={(phrase) => searchFor(phrase)} />
+                  <WordTreeChart layout={treeLayout} font={font} svgRef={treeRef} onSearch={(phrase) => searchFor(phrase)} />
                 </div>
               </>
             )

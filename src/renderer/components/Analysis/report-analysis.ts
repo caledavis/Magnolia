@@ -49,6 +49,7 @@ import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codeRowDepths } from '../../utils/code-tree'
 import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, type ChartView } from './code-frequency-chart'
+import { cloudSvg, PAPER_ACCENT, topWords, wordBarsPages } from './word-frequency-chart'
 import { ordersHtml, rowSegments } from './code-orders-chart'
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
@@ -335,13 +336,15 @@ export function codeFrequencyColumns(config: any): { id: string; label: string; 
 }
 
 /** Whether a report shows a Code Frequencies analysis's table as Visual, its
- *  Bar Chart, and its Grid: until it's chosen either way, if that's the view it was saved in. */
+ *  Bar Chart and its Grid, and a Word Frequencies one's Bar Chart and Word Cloud: until it's chosen either way, if that's the view it was saved in. */
 export const showsVisual = (config: any, options: AnalysisItemOptions): boolean => options.visual ?? config?.view === 'visual'
 export const showsBars = (config: any, options: AnalysisItemOptions): boolean => options.barChart ?? config?.view === 'bars'
 export const showsGrid = (config: any, options: AnalysisItemOptions): boolean => options.grid ?? config?.view === 'grid'
 
-/** Whether there are charts to include. (Only Code Frequencies saves views called bars and grid.) */
-export const showsCharts = (config: any, options: AnalysisItemOptions): boolean => showsBars(config, options) || !!options.wordCloud || showsGrid(config, options)
+export const showsCloud = (config: any, options: AnalysisItemOptions): boolean => options.wordCloud ?? config?.view === 'cloud'
+
+/** Whether there are charts to include. (Only Code and Word Frequencies save views with these names.) */
+export const showsCharts = (config: any, options: AnalysisItemOptions): boolean => showsBars(config, options) || showsCloud(config, options) || showsGrid(config, options)
 
 /** The table is there unless it's been left out, which it can be only for
  *  charts: without them there'd be nothing. */
@@ -400,7 +403,7 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
           const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl')
           // On paper, what doesn't fit its block can't be pointed at.
           const rest = chart.items.filter((b) => !b.labelled)
-          const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.percent}`)}</span>`).join(' &nbsp; ')
+          const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.label}`)}</span>`).join(' &nbsp; ')
           return `<div class="report-wf-viz">${caption}${chartSvg(chart)}${rest.length ? `<p class="report-note">${names}</p>` : ''}</div>`
         }).join('')
       : `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
@@ -482,127 +485,31 @@ function codeOrdersHtml(config: any, options: AnalysisItemOptions): string {
   return `<p class="report-note">${key}</p><div class="report-orders">${ordersHtml(stripes, headerGroups, excludeUncoded)}</div>`
 }
 
-// ── Word Frequencies visualisations (bar chart + word cloud) ───────
-// Faithful headless SVG versions of the on-screen Word Frequencies
-// charts, so a report can include them as well as the table.
-
-const WF_ACCENT_HSL = { h: 222, s: 65, l: 50 }
-const WF_SERIES_COLORS = ['#4f6bed', '#e8703a', '#2ba84a', '#9b59b6', '#e4b400', '#16a2b8']
 const WF_BORDER = '#cfd6df'
 const WF_TEXT = '#333'
 
-function hslToRgb(h: number, s: number, l: number): string {
-  s /= 100; l /= 100
-  const k = (n: number) => (n + h / 30) % 12
-  const a = s * Math.min(l, 1 - l)
-  const f = (n: number) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))
-  return `rgb(${f(0)},${f(8)},${f(4)})`
-}
-
-/** Archimedean-spiral word-cloud layout, ported from the tool so the
- *  placement matches. */
-function wordCloudSvg(words: [string, number][], maxFreq: number): string {
-  if (words.length === 0) return ''
-  const cloudW = 600, cloudH = 380
-  const cx = cloudW / 2, cy = cloudH / 2
-  const minSize = 11, maxSize = 48, padding = 1
-  const placed: { x: number; y: number; w: number; h: number }[] = []
-  const palette = words.map((_, i) => {
-    const t = words.length > 1 ? 1 - i / (words.length - 1) : 1
-    const sat = Math.round(WF_ACCENT_HSL.s * t)
-    const light = Math.round(WF_ACCENT_HSL.l + (1 - t) * (60 - WF_ACCENT_HSL.l))
-    return hslToRgb(WF_ACCENT_HSL.h, sat, light)
-  })
-  const texts: string[] = []
-  for (let i = 0; i < words.length; i++) {
-    const [word, count] = words[i]
-    const size = minSize + Math.pow(count / maxFreq, 0.6) * (maxSize - minSize)
-    const estW = word.length * size * 0.55 + padding * 2
-    const estH = size * 0.95 + padding * 2
-    let px = cx, py = cy, found = false
-    for (let step = 0; step < 1600; step++) {
-      px = cx + Math.cos(step * 0.18) * (step * 0.22)
-      py = cy + Math.sin(step * 0.18) * (step * 0.22) * 0.65
-      const rect = { x: px - estW / 2, y: py - estH / 2, w: estW, h: estH }
-      if (rect.x < 2 || rect.y < 2 || rect.x + rect.w > cloudW - 2 || rect.y + rect.h > cloudH - 2) continue
-      if (!placed.some((p) => rect.x < p.x + p.w && rect.x + rect.w > p.x && rect.y < p.y + p.h && rect.y + rect.h > p.y)) {
-        placed.push(rect); found = true; break
-      }
-    }
-    if (found) {
-      const weight = size > 30 ? 700 : size > 20 ? 600 : 500
-      texts.push(`<text x="${px.toFixed(1)}" y="${py.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${palette[i]}" opacity="0.9">${escHtml(word)}</text>`)
-    }
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cloudW} ${cloudH}" class="wf-viz">${texts.join('')}</svg>`
-}
-
-/** Grouped vertical bar chart, ported from the tool. */
-function wordBarChartSvg(words: [string, number][], series: WordSeries[], seriesFreqs: Map<string, number>[], maxFreq: number): string {
-  if (words.length === 0) return ''
-  const barW = 600, barH = 380, barMaxH = 200, marginB = 160
-  const nSeries = series.length
-  const yAxisW = 38, plotPad = 4
-  const maxPlotW = barW - yAxisW * 2
-  let groupW: number, subBarW: number, groupGap: number
-  if (nSeries <= 1) {
-    const gap = Math.max(1, Math.min(4, (maxPlotW / words.length) * 0.15))
-    subBarW = Math.max(2, (maxPlotW - gap * words.length) / words.length)
-    groupW = subBarW; groupGap = gap
-  } else {
-    subBarW = Math.max(2, Math.min(14, (maxPlotW / words.length - 4) / nSeries))
-    groupW = subBarW * nSeries
-    groupGap = Math.max(2, Math.min(8, subBarW * 0.4))
-  }
-  const step = groupW + groupGap
-  const plotContentW = words.length * step
-  const labelFontSize = Math.round(Math.min(17, Math.max(7, 24 - words.length * 0.45)))
-  const charW = labelFontSize * 0.6
-  const firstWord = words[0]?.[0] || ''
-  const requiredLeftPad = (firstWord.length * charW) / Math.SQRT2 - plotPad - groupW / 2 + 4
-  const plotLeft = Math.max(Math.max(yAxisW, (barW - plotContentW) / 2), requiredLeftPad)
-  const plotRight = plotLeft + plotContentW + plotPad
-  const effectiveBarW = Math.max(barW, plotRight + 10)
-  const tickCount = 5
-  const rawInterval = maxFreq / tickCount
-  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(rawInterval, 1))))
-  const niceInterval = Math.ceil(rawInterval / mag) * mag
-  const yMax = niceInterval * tickCount
-  const xAxisY = barH - marginB
-  const xAxisLabelOffsetY = Math.round(7 + labelFontSize * 0.6)
-
-  const parts: string[] = []
-  parts.push(`<line x1="${plotLeft}" y1="${xAxisY - barMaxH - 5}" x2="${plotLeft}" y2="${xAxisY}" stroke="${WF_BORDER}"/>`)
-  parts.push(`<line x1="${plotLeft}" y1="${xAxisY}" x2="${plotRight}" y2="${xAxisY}" stroke="${WF_BORDER}"/>`)
-  for (let t = 0; t <= tickCount; t++) {
-    const value = niceInterval * t
-    const y = xAxisY - (value / yMax) * barMaxH
-    parts.push(`<line x1="${plotLeft - 4}" y1="${y}" x2="${plotLeft}" y2="${y}" stroke="${WF_BORDER}"/>`)
-    parts.push(`<line x1="${plotLeft}" y1="${y}" x2="${plotRight}" y2="${y}" stroke="${WF_BORDER}" opacity="0.15"/>`)
-    parts.push(`<text x="${plotLeft - 7}" y="${(y + labelFontSize * 0.35).toFixed(1)}" text-anchor="end" font-size="${labelFontSize}" fill="${WF_TEXT}">${formatNumber(value)}</text>`)
-  }
-  words.forEach(([word], wi) => {
-    const groupX = plotLeft + plotPad + wi * step
-    const tickX = groupX + groupW / 2
-    series.forEach((_s, si) => {
-      const count = seriesFreqs[si].get(word) || 0
-      const bH = count > 0 ? (count / yMax) * barMaxH : 0
-      const bX = groupX + (nSeries > 1 ? si * subBarW : 0)
-      const color = _s.color || WF_SERIES_COLORS[si % WF_SERIES_COLORS.length]
-      parts.push(`<rect x="${bX.toFixed(1)}" y="${(xAxisY - bH).toFixed(1)}" width="${subBarW.toFixed(1)}" height="${bH.toFixed(1)}" fill="${color}" opacity="0.85" rx="${Math.min(2, subBarW / 4).toFixed(1)}"/>`)
-    })
-    parts.push(`<line x1="${tickX.toFixed(1)}" y1="${xAxisY}" x2="${tickX.toFixed(1)}" y2="${xAxisY + 4}" stroke="${WF_BORDER}"/>`)
-    const ly = xAxisY + xAxisLabelOffsetY
-    parts.push(`<text x="${tickX.toFixed(1)}" y="${ly}" text-anchor="end" font-size="${labelFontSize}" fill="${WF_TEXT}" transform="rotate(-45, ${tickX.toFixed(1)}, ${ly})">${escHtml(word)}</text>`)
-  })
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${effectiveBarW} ${barH}" class="wf-viz">${parts.join('')}</svg>`
-}
-
 /** A Word Frequencies series: a group-by column, one code's passages, or
  *  one saved query's results. */
-type WordSeries = AnalysisColumn & { codeGuid?: string; queryGuid?: string; color?: string }
+type WordSeries = AnalysisColumn & { codeGuid?: string; queryGuid?: string }
 
 // ── Word Frequencies (top words × series) ──────────────────────────
+
+/** What a report's charts of Word Frequencies can show, besides All. */
+export function wordFrequencyColumns(config: any): { id: string; label: string; band: string | null }[] {
+  const { data, docFilter } = scopedData('word-frequencies', config)
+  if (config?.textSource === 'query') {
+    const names = new Map((data.savedQueries ?? []).map((q) => [q.guid, q.name]))
+    return (config?.queryGuids ?? []).filter((g: string) => names.has(g)).map((g: string) => ({ id: g, label: names.get(g)!, band: null }))
+  }
+  if (config?.textSource === 'coded') {
+    const names = new Map(data.codes.map((c) => [c.guid, c.name]))
+    return (config?.codeGuids ?? []).filter((g: string) => names.has(g)).map((g: string) => ({ id: g, label: names.get(g)!, band: null }))
+  }
+  const names = new Map<string, string>(data.sources.map((s) => [s.guid, s.name]))
+  const { columns, headerGroups } = buildSurveyAwareColumns(config?.groupBy ?? [], data, filteredSourcesOf(data, docFilter), names, { includeSubtotals: true })
+  const bands = headerGroups.flatMap((g) => new Array<string | null>(g.span).fill(g.label))
+  return columns.map((c, j) => ({ id: c.id, label: c.label, band: bands[j] ?? null }))
+}
 
 function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string {
   const { data, docFilter } = scopedData('word-frequencies', config)
@@ -628,16 +535,13 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     const codeGuids: string[] = (config?.codeGuids ?? []).filter((g: string) => codeMap.has(g))
     const includeSubcodes: boolean = config?.includeSubcodes ?? true
     for (const g of codeGuids) codeSets.set(g, codeSet(data.codes, g, includeSubcodes))
-    series = codeGuids.map((g) => ({ id: g, label: codeMap.get(g)!.name, sourceGuids: filtered, codeGuid: g, color: codeMap.get(g)!.color }))
+    series = codeGuids.map((g) => ({ id: g, label: codeMap.get(g)!.name, sourceGuids: filtered, codeGuid: g }))
     const all = new Set<string>()
     for (const set of codeSets.values()) for (const g of set) all.add(g)
     total = countWords(codedPassageTexts(data, filtered, all).passages.map((p) => p.text), filter)
     if (series.length === 0) return `<div class="empty">${escHtml(t('reports.noCodes'))}</div>`
   } else {
-    series =
-      groupBy.length === 0
-        ? [{ id: '__all', label: t('words.all'), sourceGuids: filtered }]
-        : buildSurveyAwareColumns(groupBy, data, filtered, sourceMap, { includeSubtotals: true }).columns
+    series = buildSurveyAwareColumns(groupBy, data, filtered, sourceMap, { includeSubtotals: true }).columns
     // Counted once over the filtered sources, as on screen: summing the
     // series would count subtotals and multiply-tagged documents twice.
     total = countWords(filtered.flatMap((g) => sourceTexts(data, g)), filter)
@@ -648,28 +552,30 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     const sd = columnData(s, data)
     return countWords(s.sourceGuids.flatMap((g) => sourceTexts(sd, g)), filter)
   })
-  const ranked = Array.from(total.entries()).sort((a, b) => b[1] - a[1]).slice(0, wordCount)
+  const ranked = topWords(total, wordCount)
   if (ranked.length === 0) return `<div class="empty">${escHtml(t('reports.noWords'))}</div>`
 
-  const single = series.length === 1
-  const thead = single
-    ? `<tr><th class="rowhead">${escHtml(t('words.word'))}</th><th>${escHtml(t('words.frequency'))}</th></tr>`
-    : `<tr><th class="rowhead">${escHtml(t('words.word'))}</th>${series.map((s) => colHead(s.label, series.length + 1)).join('')}${colHead(t('analysis.total'), series.length + 1)}</tr>`
+  const thead = `<tr><th class="rowhead">${escHtml(t('words.word'))}</th>${colHead(t('words.all'), series.length + 1)}${series.map((s) => colHead(s.label, series.length + 1)).join('')}</tr>`
   const body = ranked
     .map(([w, tot]) => {
-      if (single) return `<tr><td class="rowhead">${escHtml(w)}</td><td>${formatNumber(tot)}</td></tr>`
-      const cells = series.map((_, j) => { const c = seriesFreqs[j].get(w) || 0; return `<td class="${c === 0 ? 'zero' : ''}">${formatNumber(c)}</td>` }).join('')
-      return `<tr><td class="rowhead">${escHtml(w)}</td>${cells}<td>${formatNumber(tot)}</td></tr>`
+      const cells = seriesFreqs.map((f) => { const c = f.get(w) || 0; return `<td class="${c === 0 ? 'zero' : ''}">${formatNumber(c)}</td>` }).join('')
+      return `<tr><td class="rowhead">${escHtml(w)}</td><td>${formatNumber(tot)}</td>${cells}</tr>`
     })
     .join('')
-  const table = wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, single ? 1 : series.length)
+  const table = wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, series.length + 1)
 
-  // Optional visualisations, matching the entry count of the table.
-  let maxFreq = 1
-  for (const [w] of ranked) for (const fm of seriesFreqs) maxFreq = Math.max(maxFreq, fm.get(w) || 0)
+  // The charts: of the column chosen, or All (as when it's no longer there).
   let viz = ''
-  if (options.barChart) viz += `<div class="report-wf-viz">${wordBarChartSvg(ranked, series, seriesFreqs, maxFreq)}</div>`
-  if (options.wordCloud) viz += `<div class="report-wf-viz">${wordCloudSvg(ranked, maxFreq)}</div>`
+  if (showsCharts(config, options)) {
+    const at = series.findIndex((s) => s.id === options.chartColumn)
+    const words = topWords(at >= 0 ? seriesFreqs[at] : total, wordCount)
+    const caption = `<p class="report-note">${escHtml(at >= 0 ? series[at].label : t('words.all'))}</p>`
+    if (words.length === 0) viz = `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('reports.noWords'))}</div></div>`
+    else {
+      if (showsBars(config, options)) viz += wordBarsPages(words, 698, i18n.dir() === 'rtl').map((svg, i) => `<div class="report-wf-viz">${i === 0 ? caption : ''}${svg}</div>`).join('')
+      if (showsCloud(config, options)) viz += `<div class="report-wf-viz">${caption}${cloudSvg(words, 698, 420)}</div>`
+    }
+  }
   return (showsTable(config, options) ? table : '') + viz
 }
 
@@ -726,7 +632,7 @@ function wordCombinationsHtml(config: any): string {
     return intro + `<div class="report-wf-viz">${phraseNetworkSvg(layoutPhraseNetwork(net), {
       text: WF_TEXT,
       line: WF_BORDER,
-      node: hslToRgb(WF_ACCENT_HSL.h, WF_ACCENT_HSL.s, WF_ACCENT_HSL.l),
+      node: PAPER_ACCENT,
       background: '#fff'
     })}</div>`
   }

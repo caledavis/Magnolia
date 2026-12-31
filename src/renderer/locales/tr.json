@@ -1507,7 +1507,6 @@
     "all": "Tümü",
     "word": "Sözcük",
     "showCount": "Göster:",
-    "frequency": "Sıklık",
     "count": "Sayı",
     "freqCodedTitle": "Seçilen kodlarla kodlanmış pasajlardaki sözcükleri, her kod için bir seri olarak say.",
     "freqQueryTitle": "Seçilen kayıtlı sorguların sonuçlarındaki sözcükleri, her sorgu için bir seri olarak say. Her sorgu, içinde seçilen belgelerde arama yapar.",

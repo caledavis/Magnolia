@@ -1557,7 +1557,6 @@
     "all": "Tous",
     "word": "Mot",
     "showCount": "Afficher :",
-    "frequency": "Fréquence",
     "count": "Nombre",
     "freqCodedTitle": "Compter les mots des passages codés avec les codes choisis, une série par code.",
     "freqQueryTitle": "Compter les mots des résultats des requêtes enregistrées choisies, une série par requête. Chaque requête cherche dans les documents qu’elle a choisis.",

@@ -1557,7 +1557,6 @@
     "all": "Tudo",
     "word": "Palavra",
     "showCount": "Mostrar:",
-    "frequency": "Frequência",
     "count": "Contagem",
     "freqCodedTitle": "Conta as palavras dos trechos codificados com os códigos escolhidos, uma série por código.",
     "freqQueryTitle": "Conta as palavras dos resultados das consultas guardadas escolhidas, uma série por consulta. Cada consulta inquérito os documentos escolhidos nela.",

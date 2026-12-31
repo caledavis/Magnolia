@@ -1607,7 +1607,6 @@
     "all": "Vše",
     "word": "Slovo",
     "showCount": "Zobrazit:",
-    "frequency": "Četnost",
     "count": "Počet",
     "freqCodedTitle": "Počítat slova v pasážích kódovaných vybranými kódy, jedna řada na kód.",
     "freqQueryTitle": "Počítat slova ve výsledcích vybraných uložených dotazů, jedna řada na dotaz. Každý dotaz prohledává dokumenty, které jsou v něm vybrány.",

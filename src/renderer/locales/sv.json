@@ -1507,7 +1507,6 @@
     "all": "Alla",
     "word": "Ord",
     "showCount": "Visa:",
-    "frequency": "Frekvens",
     "count": "Antal",
     "freqCodedTitle": "Räkna orden i avsnitt som kodats med de valda koderna, en serie per kod.",
     "freqQueryTitle": "Räkna orden i resultaten av de valda sparade sökfrågorna, en serie per sökfråga. Varje sökfråga söker i de dokument som valts i den.",

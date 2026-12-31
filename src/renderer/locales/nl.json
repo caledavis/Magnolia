@@ -1507,7 +1507,6 @@
     "all": "Alles",
     "word": "Woord",
     "showCount": "Tonen:",
-    "frequency": "Frequentie",
     "count": "Aantal",
     "freqCodedTitle": "Tel de woorden in passages die met de gekozen codes gecodeerd zijn, één reeks per code.",
     "freqQueryTitle": "Tel de woorden in de resultaten van de gekozen bewaarde query's, één reeks per query. Elke query doorzoekt de documenten die erin gekozen zijn.",

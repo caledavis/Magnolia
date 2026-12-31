@@ -1507,7 +1507,6 @@
     "all": "Alle",
     "word": "Ord",
     "showCount": "Vis:",
-    "frequency": "Frekvens",
     "count": "Antall",
     "freqCodedTitle": "Tell ordene i avsnitt kodet med de valgte kodene, én serie per kode.",
     "freqQueryTitle": "Tell ordene i resultatene av de valgte lagrede spørringene, én serie per spørring. Hver spørring søker i dokumentene som er valgt i den.",

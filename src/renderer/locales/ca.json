@@ -1557,7 +1557,6 @@
     "all": "Tot",
     "word": "Paraula",
     "showCount": "Mostra:",
-    "frequency": "Freqüència",
     "count": "Recompte",
     "freqCodedTitle": "Compta les paraules dels passatges codificats amb els codis triats, una sèrie per codi.",
     "freqQueryTitle": "Compta les paraules dels resultats de les consultes desades triades, una sèrie per consulta. Cada consulta cerca als documents que s’hi han triat.",

@@ -12,7 +12,7 @@
  */
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react'
 import type { AnalysisInitData, AnalysisToolType } from '../../models/types'
-import { codeFrequencyColumns, showsBars, showsCharts, showsGrid, showsTable, showsVisual } from './report-analysis'
+import { codeFrequencyColumns, wordFrequencyColumns, showsBars, showsCharts, showsCloud, showsGrid, showsTable, showsVisual } from './report-analysis'
 import { percentOfConfig, type PercentOf } from './code-frequency-chart'
 import {
   Icon,
@@ -73,14 +73,14 @@ const REORDER_MIME = 'application/x-magnolia-report-reorder'
 
 /** Which display options each analysis tool exposes (the toggles the
  *  tool itself shows). Drives the per-item options row. */
-const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; grid?: boolean; uncoded?: boolean }> = {
+const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; wordCloud?: boolean; grid?: boolean; uncoded?: boolean }> = {
   'codes-in-documents': { totalsOnly: true, binary: true, visual: true },
   'framework-matrix': {},
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
   'code-frequencies': { visual: true, grid: true },
   'code-orders': { uncoded: true },
-  'word-frequencies': { barChart: true, wordCloud: true },
+  'word-frequencies': { wordCloud: true },
   'word-combinations': {},
   'relationship-map': {},
   'intercoder-agreement': {}
@@ -681,9 +681,9 @@ function ReportRow({
       )}
 
       {/* Analysis: display options. */}
-      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.grid || caps.uncoded) && (
+      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.wordCloud || caps.grid || caps.uncoded) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
-          {(caps.barChart || caps.wordCloud || caps.grid) && <TableOption item={item} onSetOption={onSetOption} />}
+          {(caps.wordCloud || caps.grid) && <TableOption item={item} onSetOption={onSetOption} />}
           {caps.totalsOnly && (
             <OptionToggle label={t('reports.totalsOnly')} checked={!!item.options.totalsOnly} onChange={(v) => onSetOption('totalsOnly', v)} />
           )}
@@ -693,14 +693,8 @@ function ReportRow({
           {caps.visual && (
             <VisualOption item={item} onSetOption={onSetOption} />
           )}
-          {caps.barChart && (
-            <OptionToggle label={t('reports.barChart')} checked={!!item.options.barChart} onChange={(v) => onSetOption('barChart', v)} />
-          )}
-          {caps.wordCloud && (
-            <OptionToggle label={t('reports.wordCloud')} checked={!!item.options.wordCloud} onChange={(v) => onSetOption('wordCloud', v)} />
-          )}
           {caps.uncoded && <UncodedOption item={item} onSetOption={onSetOption} />}
-          {caps.grid && <ChartOptions item={item} onSetOption={onSetOption} />}
+          {(caps.grid || caps.wordCloud) && <ChartOptions item={item} onSetOption={onSetOption} />}
         </div>
       )}
     </div>
@@ -735,19 +729,22 @@ function TableOption({ item, onSetOption }: { item: Extract<ReportItem, { kind: 
   )
 }
 
-/** Code Frequencies' charts, what they show (All, or one of the table's
- *  documents or groups), and what their 100% is. */
+/** Code and Word Frequencies' charts, what they show (All, or one of the
+ *  table's documents or groups), and what Code Frequencies' 100% is. */
 function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind: 'analysis' }>; onSetOption: SetOption }) {
   const { t } = useTranslation()
   const config = useProjectStore((s) => s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config)
   const sources = useDocumentStore((s) => s.sources)
-  const grid = showsGrid(config, item.options)
+  const ofWords = item.toolType === 'word-frequencies'
+  const grid = !ofWords && showsGrid(config, item.options)
+  const cloud = ofWords && showsCloud(config, item.options)
   const bars = showsBars(config, item.options)
-  const shown = grid || bars
+  const shown = grid || bars || cloud
   const columns = useMemo(() => {
     void sources
-    return shown && config ? codeFrequencyColumns(config) : []
-  }, [shown, config, sources])
+    if (!shown || !config) return []
+    return ofWords ? wordFrequencyColumns(config) : codeFrequencyColumns(config)
+  }, [shown, ofWords, config, sources])
   const bands: { band: string | null; columns: typeof columns }[] = []
   for (const c of columns) {
     if (bands.length && bands[bands.length - 1].band === c.band) bands[bands.length - 1].columns.push(c)
@@ -756,8 +753,10 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
   return (
     <>
       <OptionToggle label={t('reports.barChart')} checked={bars} onChange={(v) => onSetOption('barChart', v)} />
-      <OptionToggle label={t('codeFreq.grid')} checked={grid} onChange={(v) => onSetOption('grid', v)} />
-      {bars && (
+      {ofWords
+        ? <OptionToggle label={t('reports.wordCloud')} checked={cloud} onChange={(v) => onSetOption('wordCloud', v)} />
+        : <OptionToggle label={t('codeFreq.grid')} checked={grid} onChange={(v) => onSetOption('grid', v)} />}
+      {bars && !ofWords && (
         <OptionToggle
           label={t('codeFreq.nestSubcodes')}
           checked={item.options.nestSubcodes ?? !!(config as { nestSubcodes?: boolean } | undefined)?.nestSubcodes}
@@ -778,7 +777,7 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
           })}
         </select>
       )}
-      {shown && (
+      {shown && !ofWords && (
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)' }}>
           {t('codeFreq.percentOf')}
           <select

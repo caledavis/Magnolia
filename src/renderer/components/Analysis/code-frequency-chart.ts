@@ -6,7 +6,7 @@
  */
 import { treemap } from '../../utils/treemap'
 import { SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
-import { formatPercent } from '../../i18n'
+import { formatNumber, formatPercent } from '../../i18n'
 import { escHtml } from '../../utils/pdf-export'
 
 export type ChartView = 'bars' | 'grid'
@@ -71,14 +71,16 @@ export interface ChartText {
 /** A code's bar or block. */
 export interface ChartItem {
   code: ChartCode
-  /** Its percentage, as shown. */
-  percent: string
+  /** Its percentage (or count), as shown. */
+  label: string
   x: number
   y: number
   width: number
   height: number
   radius: number
   fill: string
+  /** A block's colour at its top and at its foot. */
+  shade?: [string, string]
   texts: ChartText[]
   /** Its name and percentage are shown whole. */
   labelled: boolean
@@ -104,25 +106,51 @@ function textOn(hex: string): string {
   return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? '#000000' : '#ffffff'
 }
 
+/** How far a block's gradient goes from its code's colour. */
+const SHADE = 0.14
+
+/** `hex` as a block's gentle gradient, lighter at the top. Its own colour is
+ *  at one end and the other is further from its text's, so that the text
+ *  reads no worse for it. */
+function shadeOf(hex: string): [string, string] {
+  const dark = textOn(hex) === '#000000'
+  const to = dark ? 255 : 0
+  const mixed = '#' + [1, 3, 5].map((at) => {
+    const c = parseInt(hex.slice(at, at + 2), 16)
+    return Math.round(c + (to - c) * SHADE).toString(16).padStart(2, '0')
+  }).join('')
+  return dark ? [mixed, hex] : [hex, mixed]
+}
+
+/** The gradients of a chart's blocks, one for each colour. */
+export function chartShades(items: ChartItem[]): { fill: string; shade: [string, string] }[] {
+  return [...new Map(items.flatMap((b) => (b.shade ? [[b.fill, { fill: b.fill, shade: b.shade }] as const] : []))).values()]
+}
+
+/** What fills an item: its gradient, whose id starts with the chart's own
+ *  `prefix`, or its colour. */
+export const shadeId = (prefix: string, fill: string): string => `${prefix}-${fill.slice(1)}`
+export const paintOf = (prefix: string, { fill, shade }: ChartItem): string => (shade ? `url(#${shadeId(prefix, fill)})` : fill)
+
 let ruler: CanvasRenderingContext2D | null = null
-function widthOf(text: string, size: number): number {
+function widthOf(text: string, size: number, font: string): number {
   if (typeof document !== 'undefined') ruler ??= document.createElement('canvas').getContext('2d')
   if (!ruler) return text.length * size * 0.6
-  ruler.font = `600 ${size}px ${SVG_FONT_FAMILY}`
+  ruler.font = `600 ${size}px ${font}`
   return ruler.measureText(text).width
 }
 
 /** `text` in at most `max` lines of `width`, cut short with an ellipsis
  *  where it doesn't fit. Empty when not even a few letters would show. */
-function wrap(text: string, size: number, width: number, max: number): string[] {
+function wrap(text: string, size: number, width: number, max: number, font: string): string[] {
   const lines: string[] = []
   let rest = text.trim()
   while (rest) {
-    if (widthOf(rest, size) <= width) return [...lines, rest]
+    if (widthOf(rest, size, font) <= width) return [...lines, rest]
     const chars = [...rest]
     const fitting = (end: string): string => {
       let n = chars.length
-      while (n > 0 && widthOf(chars.slice(0, n).join('') + end, size) > width) n--
+      while (n > 0 && widthOf(chars.slice(0, n).join('') + end, size, font) > width) n--
       return chars.slice(0, n).join('')
     }
     const fits = fitting('')
@@ -149,7 +177,7 @@ function textAt(edge: 'left' | 'right', name: string, rest: Omit<ChartText, 'dir
   return { ...rest, direction: rtl ? 'rtl' : 'ltr', anchor: (edge === 'right') === rtl ? 'start' : 'end' }
 }
 
-function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean): ChartItem[] {
+function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, font: string): ChartItem[] {
   // Each block's gap is after it, so the last ones' fall outside.
   const placed = treemap(codes.map((code, i) => ({ code, value: values[i] ?? 0 })), (c) => c.value, width + GAP, height + GAP)
   return placed.map(({ item: { code, value }, x, y, width: w, height: h }) => {
@@ -159,11 +187,11 @@ function blocks(codes: ChartCode[], values: number[], width: number, height: num
     const line = size * 1.3
     // The name, with its percentage beneath if there's room.
     const rows = Math.floor((bh - PADDING * 1.5) / line)
-    const name = rows > 0 ? wrap(code.name, size, bw - PADDING * 2, Math.min(3, Math.max(1, rows - 1))) : []
+    const name = rows > 0 ? wrap(code.name, size, bw - PADDING * 2, Math.min(3, Math.max(1, rows - 1)), font) : []
     const percent = formatPercent(value)
-    const both = name.length > 0 && rows > name.length && widthOf(percent, size) <= bw - PADDING * 2
+    const both = name.length > 0 && rows > name.length && widthOf(percent, size, font) <= bw - PADDING * 2
     return {
-      code, percent, x, y, width: bw, height: bh, fill,
+      code, label: percent, x, y, width: bw, height: bh, fill, shade: shadeOf(fill),
       radius: Math.min(RADIUS, bw / 4, bh / 4),
       texts: (both ? [...name, percent] : name).map((text, i) =>
         textAt(rtl ? 'right' : 'left', code.name, {
@@ -204,34 +232,37 @@ function rowsOf(codes: ChartCode[], values: number[]): { code: ChartCode; value:
 
 /** Each code's name, its bar, and its percentage, row by row; and the
  *  scale, from nothing to a round number no less than the longest. */
-function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean): { items: ChartItem[]; ticks: ChartTick[] } {
-  const shown = rowsOf(codes, values).map((r) => ({ ...r, percent: formatPercent(r.value), indent: r.depth * INDENT }))
+function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean, font: string, counts: boolean): { items: ChartItem[]; ticks: ChartTick[] } {
+  const format = counts ? (v: number) => formatNumber(v) : formatPercent
+  const shown = rowsOf(codes, values).map((r) => ({ ...r, percent: format(r.value), indent: r.depth * INDENT }))
   if (shown.length === 0 || width <= 0) return { items: [], ticks: [] }
   const longest = Math.max(...shown.map((c) => c.value))
-  const names = Math.min(width * 0.4, Math.max(...shown.map((c) => c.indent + widthOf(c.code.name, BAR_FONT))))
-  const percents = Math.max(...shown.map((c) => widthOf(c.percent, BAR_FONT)))
+  const names = Math.min(width * 0.4, Math.max(...shown.map((c) => c.indent + widthOf(c.code.name, BAR_FONT, font))))
+  const percents = Math.max(...shown.map((c) => widthOf(c.percent, BAR_FONT, font)))
   const from = names + 10
   const room = Math.max(10, width - from - percents - 8)
   // From the side reading starts on.
   const at = (x: number) => (rtl ? width - x : x)
   const edge = rtl ? 'right' : 'left'
-  const step = stepFor(longest, Math.min(5, Math.max(1, Math.floor(room / 50))))
+  const roundStep = stepFor(longest, Math.min(5, Math.max(1, Math.floor(room / 50))))
+  // There's no half of a count.
+  const step = counts ? Math.max(1, roundStep) : roundStep
   const steps = Math.ceil(longest / step - 1e-9)
   const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
-  const ticks = Array.from({ length: steps + 1 }, (_, i) => ({ x: at(from + (i / steps) * room), label: formatPercent(i * step, digits) }))
+  const ticks = Array.from({ length: steps + 1 }, (_, i) => ({ x: at(from + (i / steps) * room), label: format(i * step, digits) }))
   const items = shown.map(({ code, value, percent, indent }, i) => {
     const long = value > 0 ? Math.max(2, (value / (steps * step)) * room) : 0
     const y = i * ROW + (ROW - BAR) / 2
     const base = i * ROW + ROW / 2 + BAR_FONT * 0.35
-    const name = wrap(code.name, BAR_FONT, names - indent + 1, 1)[0] ?? ''
+    const name = wrap(code.name, BAR_FONT, names - indent + 1, 1, font)[0] ?? ''
     return {
-      code, percent, x: rtl ? width - from - long : from, y, width: long, height: BAR, fill: hexOf(code.color),
+      code, label: percent, x: rtl ? width - from - long : from, y, width: long, height: BAR, fill: hexOf(code.color),
       radius: Math.min(3, long / 2),
       texts: [
         textAt(edge, code.name, { text: name, size: BAR_FONT, x: at(indent), y: base, bold: false }),
         textAt(edge, percent, {
           text: percent, size: BAR_FONT, x: at(from + long + 6), y: base, bold: false,
-          clear: { x: rtl ? width - from - long - 8 - widthOf(percent, BAR_FONT) : from + long + 4, width: widthOf(percent, BAR_FONT) + 4 }
+          clear: { x: rtl ? width - from - long - 8 - widthOf(percent, BAR_FONT, font) : from + long + 4, width: widthOf(percent, BAR_FONT, font) + 4 }
         })
       ],
       labelled: name === code.name.trim()
@@ -248,12 +279,17 @@ export interface Chart { items: ChartItem[]; ticks: ChartTick[]; width: number; 
 
 /** The chart of `values` (one per code), `width` wide: the grid `height`
  *  high, the bars as high as they need. A right-to-left interface (`rtl`)
- *  has it the other way round. */
-export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean): Chart {
-  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl), ticks: [], width, height }
-  const { items, ticks } = bars(codes, values, width, rtl)
+ *  has it the other way round. `font` is what it will be
+ *  drawn in; with `counts`, bars' values are counts, not percentages. */
+export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, { font = SVG_FONT_FAMILY, counts = false }: { font?: string; counts?: boolean } = {}): Chart {
+  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl, font), ticks: [], width, height }
+  const { items, ticks } = bars(codes, values, width, rtl, font, counts)
   return { items, ticks, width, height: items.length * ROW }
 }
+
+/** Each chart's gradients have their own ids: one in a hidden tab with the
+ *  same ids would leave the blocks of the one in sight unpainted. */
+let drawings = 0
 
 /** The chart as SVG, for a page of paper, beneath `heading` if there is one. */
 export function chartSvg({ items, ticks, width, height: high }: Chart, heading?: string): string {
@@ -264,8 +300,12 @@ export function chartSvg({ items, ticks, width, height: high }: Chart, heading?:
     `<line x1="${n(k.x)}" y1="0" x2="${n(k.x)}" y2="${high + 4}" stroke="#dddddd"/>` +
     `<text x="${n(k.x)}" y="${high + 15}" text-anchor="middle" font-size="${SCALE_FONT}" ${font} fill="#666666">${escHtml(k.label)}</text>`
   ).join('')
-  const drawn = scale + items.map((b) =>
-    `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.width)}" height="${n(b.height)}" rx="${n(b.radius)}" fill="${b.fill}"/>` +
+  const prefix = `chart-shade-${++drawings}`
+  const shades = chartShades(items).map(({ fill, shade: [top, foot] }) =>
+    `<linearGradient id="${shadeId(prefix, fill)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${foot}"/></linearGradient>`
+  ).join('')
+  const drawn = (shades && `<defs>${shades}</defs>`) + scale + items.map((b) =>
+    `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.width)}" height="${n(b.height)}" rx="${n(b.radius)}" fill="${paintOf(prefix, b)}"/>` +
     b.texts.map((l) => `${l.clear ? `<rect x="${n(l.clear.x)}" y="${n(b.y)}" width="${n(l.clear.width)}" height="${n(b.height)}" fill="#ffffff"/>` : ''}<text x="${n(l.x)}" y="${n(l.y)}" direction="${l.direction}" text-anchor="${l.anchor}" font-size="${l.size}" font-weight="${l.bold ? 600 : 400}" ${font} fill="${l.ink ?? '#222222'}">${escHtml(l.text)}</text>`).join('')
   ).join('')
   if (heading === undefined) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" class="wf-viz">${drawn}</svg>`

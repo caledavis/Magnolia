@@ -1557,7 +1557,6 @@
     "all": "Tutti",
     "word": "Parola",
     "showCount": "Mostra:",
-    "frequency": "Frequenza",
     "count": "Conteggio",
     "freqCodedTitle": "Conta le parole nei passaggi codificati con i codici scelti, una serie per codice.",
     "freqQueryTitle": "Conta le parole nei risultati delle query salvate scelte, una serie per query. Ogni query cerca nei documenti scelti al suo interno.",

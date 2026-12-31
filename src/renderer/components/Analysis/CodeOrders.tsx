@@ -28,7 +28,7 @@ import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
 import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
-import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
+import { useChartFont, useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
 import { useTranslation } from 'react-i18next'
 import { isCodeDrag, draggedCodeGuids } from '../../utils/code-drag'
 import type { CellScope } from '../../utils/narrow-query'
@@ -222,6 +222,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
 
   // Only the rows in view are drawn (a survey's respondents can be a
   // thousand rows), except while the chart is exported.
+  const { font, forExport } = useChartFont()
   const [drawAllRows, setDrawAllRows] = useState(false)
   const windowed = rows.length > 100 && !drawAllRows
   const vview = useVerticalView(svgRef, rows.length > 100)
@@ -300,12 +301,12 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
     const totalH = legendH + svgH
     // Every row, not just those in view.
     flushSync(() => setDrawAllRows(true))
-    const chartHtml = svgRef.current.outerHTML
+    const chartHtml = forExport(() => svgRef.current!.outerHTML)
     setDrawAllRows(false)
     const combined = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${totalH}" viewBox="0 0 ${svgW} ${totalH}"><rect width="${svgW}" height="${totalH}" fill="#ffffff"/>${legendParts.join('')}<g transform="translate(0, ${legendH})">${chartHtml}</g></svg>`
 
     window.api.exportSvg(combined, 'code-orders.svg').catch(reportExportFailure)
-  }, [codeGuids, codeMap, themeColors, svgW, svgH])
+  }, [codeGuids, codeMap, themeColors, svgW, svgH, forExport])
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -472,7 +473,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                         y={y + bandTotalH / 2 + 3}
                         fontSize={10}
                         fontWeight={700}
-                        fontFamily={SVG_FONT_FAMILY}
+                        fontFamily={font}
                         fill={themeColors.textSecondary}
                         style={{ dominantBaseline: 'middle' } as any}
                       >
@@ -499,7 +500,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                         x={groupLabelW + 4}
                         y={y + stripeH / 2 + 3}
                         fontSize={10}
-                        fontFamily={SVG_FONT_FAMILY}
+                        fontFamily={font}
                         fill={themeColors.textPrimary}
                         style={{ dominantBaseline: 'middle' } as any}
                       >

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 /**
  * Resolve a fixed set of theme CSS variables into concrete colours.
@@ -20,7 +21,8 @@ import { useEffect, useMemo, useState } from 'react'
  * live when the user switches themes.
  */
 /**
- * Proportional UI font stack used in SVG charts and exports.
+ * Proportional font stack for charts that leave the app: SVG files and
+ * reports. On screen they're in the interface's font (see useChartFont).
  *
  * Why not the global `--font-family` stack: that one starts with
  * `-apple-system` / `BlinkMacSystemFont`, which are CSS keywords
@@ -34,6 +36,28 @@ import { useEffect, useMemo, useState } from 'react'
  */
 export const SVG_FONT_FAMILY =
   "'Helvetica Neue', Helvetica, Arial, sans-serif"
+
+/** The interface's own font, as a list a canvas can measure with too. */
+function interfaceFont(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--font-family').replace(/\s+/g, ' ').trim() || SVG_FONT_FAMILY
+}
+
+/** The font for a chart: the interface's (`onScreen`), except in
+ *  `forExport`, which draws the chart in SVG_FONT_FAMILY while `read` takes
+ *  a copy of it. */
+export function useChartFont(): { font: string; onScreen: string; forExport: <T>(read: () => T) => T } {
+  const [exporting, setExporting] = useState(false)
+  const [onScreen] = useState(interfaceFont)
+  const forExport = useCallback(<T,>(read: () => T): T => {
+    flushSync(() => setExporting(true))
+    try {
+      return read()
+    } finally {
+      setExporting(false)
+    }
+  }, [])
+  return { font: exporting ? SVG_FONT_FAMILY : onScreen, onScreen, forExport }
+}
 
 interface ThemeSvgColors {
   textPrimary: string

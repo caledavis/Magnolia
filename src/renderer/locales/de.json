@@ -1507,7 +1507,6 @@
     "all": "Alle",
     "word": "Wort",
     "showCount": "Anzeigen:",
-    "frequency": "Häufigkeit",
     "count": "Anzahl",
     "freqCodedTitle": "Die Wörter in Passagen zählen, die mit den gewählten Codes codiert sind, eine Reihe pro Code.",
     "freqQueryTitle": "Die Wörter in den Ergebnissen der gewählten gespeicherten Abfragen zählen, eine Reihe pro Abfrage. Jede Abfrage durchsucht die in ihr gewählten Dokumente.",

@@ -53,15 +53,16 @@ export interface AnalysisItemOptions {
    *  alone (see showsTable). */
   table?: boolean
   /** Word and Code Frequencies: also include a bar chart below the table.
-   *  For Code Frequencies, until it's chosen either way, it's there if the
-   *  analysis was saved showing it. */
+   *  Until it's chosen either way, it's there if the analysis was saved
+   *  showing it. */
   barChart?: boolean
-  /** Word Frequencies: also include a word cloud below the table. */
+  /** Word Frequencies: also include a word cloud below the table, or not,
+   *  as with the bar chart. */
   wordCloud?: boolean
   /** Code Frequencies: also include its Grid below the table. Until it's
    *  chosen either way, it's there if the analysis was saved showing it. */
   grid?: boolean
-  /** Code Frequencies: the column the charts show (its id), instead of All. */
+  /** Word and Code Frequencies: the column the charts show (its id), instead of All. */
   chartColumn?: string
   /** Code Frequencies: what the charts' 100% is, if not the analysis's own. */
   percentOf?: PercentOf

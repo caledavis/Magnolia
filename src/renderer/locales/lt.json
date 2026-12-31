@@ -1607,7 +1607,6 @@
     "all": "Visi",
     "word": "Žodis",
     "showCount": "Rodyti:",
-    "frequency": "Dažnis",
     "count": "Kiekis",
     "freqCodedTitle": "Skaičiuoti žodžius ištraukose, užkoduotose pasirinktais kodais, po atskirą seką kiekvienam kodui.",
     "freqQueryTitle": "Skaičiuoti žodžius pasirinktų įrašytų užklausų rezultatuose, po atskirą seką kiekvienai užklausai. Kiekviena užklausa ieško joje pasirinktuose dokumentuose.",

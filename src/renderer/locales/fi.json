@@ -1507,7 +1507,6 @@
     "all": "Kaikki",
     "word": "Sana",
     "showCount": "Näytä:",
-    "frequency": "Yleisyys",
     "count": "Lukumäärä",
     "freqCodedTitle": "Laske valituilla koodeilla koodattujen katkelmien sanat, yksi sarja koodia kohden.",
     "freqQueryTitle": "Laske valittujen tallennettujen hakujen tulosten sanat, yksi sarja hakua kohden. Kukin haku etsii siinä valituista dokumenteista.",

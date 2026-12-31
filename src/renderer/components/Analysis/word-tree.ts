@@ -188,12 +188,12 @@ const PAD = 4
 const GAP = 26
 const MARGIN = 12
 
-function fontFor(size: number, weight: number): string {
-  return `${weight} ${size}px ${SVG_FONT_FAMILY}`
+function fontFor(size: number, weight: number, family: string): string {
+  return `${weight} ${size}px ${family}`
 }
 
-
-export function layoutWordTree(tree: WordTree, rootLabel = tree.focus): TreeLayout {
+/** `font` is what it will be drawn in: the lines start where the words end. */
+export function layoutWordTree(tree: WordTree, rootLabel = tree.focus, font = SVG_FONT_FAMILY): TreeLayout {
   const nodes: TreeLayoutNode[] = []
   const lines: [number, number, number, number][] = []
   const heights = new Map<TreeBranch, number>()
@@ -220,7 +220,7 @@ export function layoutWordTree(tree: WordTree, rootLabel = tree.focus): TreeLayo
       nodes.push({ text, x: edge, y, anchor: dir > 0 ? 'start' : 'end', fontSize, fontWeight, branch: b, edge: lines.length })
       lines.push([from.x, from.y, edge - dir * PAD, y])
       if (b.children.length > 0) {
-        const w = measureTextWidth(text, fontFor(fontSize, fontWeight))
+        const w = measureTextWidth(text, fontFor(fontSize, fontWeight, font))
         const kidsTop = y0 + (h - blockHeight(b.children)) / 2
         place(b.children, edge + dir * (w + GAP), kidsTop, dir, { x: edge + dir * (w + PAD), y })
       }
@@ -232,7 +232,7 @@ export function layoutWordTree(tree: WordTree, rootLabel = tree.focus): TreeLayo
   const hAfter = blockHeight(tree.after)
   const height = Math.max(hBefore, hAfter, ROW_H)
   const mid = height / 2
-  const rootW = measureTextWidth(rootLabel, fontFor(FONT_SIZE, 400))
+  const rootW = measureTextWidth(rootLabel, fontFor(FONT_SIZE, 400, font))
   nodes.push({ text: rootLabel, x: 0, y: mid, anchor: 'middle', fontSize: FONT_SIZE, fontWeight: 400, branch: null, edge: -1 })
   // The words after the word go the way the text reads.
   const rtl = isRtlText(tree.focus)
@@ -245,7 +245,7 @@ export function layoutWordTree(tree: WordTree, rootLabel = tree.focus): TreeLayo
   let minX = -rootW / 2
   let maxX = rootW / 2
   for (const n of nodes) {
-    const w = measureTextWidth(n.text, fontFor(n.fontSize, n.fontWeight))
+    const w = measureTextWidth(n.text, fontFor(n.fontSize, n.fontWeight, font))
     const left = n.anchor === 'start' ? n.x : n.anchor === 'end' ? n.x - w : n.x - w / 2
     minX = Math.min(minX, left)
     maxX = Math.max(maxX, left + w)

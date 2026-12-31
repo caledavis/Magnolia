@@ -1291,7 +1291,6 @@
     "words.all": "All",
     "words.word": "Word",
     "words.showCount": "Show:",
-    "words.frequency": "Frequency",
     "words.count": "Count",
     "words.freqCodedTitle": "Count the words in passages coded with the chosen codes, one series per code.",
     "words.freqQueryTitle": "Count the words in the results of the chosen saved queries, one series per query. Each query searches the documents chosen in it.",
