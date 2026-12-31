@@ -79,8 +79,8 @@ export interface ChartItem {
   height: number
   radius: number
   fill: string
-  /** A block's colour at its top and at its foot. */
-  shade?: [string, string]
+  /** Its colour at its top and at its foot. */
+  shade: [string, string]
   texts: ChartText[]
   /** Its name and percentage are shown whole. */
   labelled: boolean
@@ -106,12 +106,12 @@ function textOn(hex: string): string {
   return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? '#000000' : '#ffffff'
 }
 
-/** How far a block's gradient goes from its code's colour. */
+/** How far a bar's or block's gradient goes from its code's colour. */
 const SHADE = 0.14
 
-/** `hex` as a block's gentle gradient, lighter at the top. Its own colour is
- *  at one end and the other is further from its text's, so that the text
- *  reads no worse for it. */
+/** `hex` as a gentle gradient, lighter at the top. Its own colour is at one
+ *  end and the other is further from that of a block's text, so that the
+ *  text reads no worse for it. */
 function shadeOf(hex: string): [string, string] {
   const dark = textOn(hex) === '#000000'
   const to = dark ? 255 : 0
@@ -122,15 +122,15 @@ function shadeOf(hex: string): [string, string] {
   return dark ? [mixed, hex] : [hex, mixed]
 }
 
-/** The gradients of a chart's blocks, one for each colour. */
+/** The gradients of a chart's items, one for each colour. */
 export function chartShades(items: ChartItem[]): { fill: string; shade: [string, string] }[] {
-  return [...new Map(items.flatMap((b) => (b.shade ? [[b.fill, { fill: b.fill, shade: b.shade }] as const] : []))).values()]
+  return [...new Map(items.map((b) => [b.fill, { fill: b.fill, shade: b.shade }] as const)).values()]
 }
 
 /** What fills an item: its gradient, whose id starts with the chart's own
- *  `prefix`, or its colour. */
+ *  `prefix`. */
 export const shadeId = (prefix: string, fill: string): string => `${prefix}-${fill.slice(1)}`
-export const paintOf = (prefix: string, { fill, shade }: ChartItem): string => (shade ? `url(#${shadeId(prefix, fill)})` : fill)
+export const paintOf = (prefix: string, { fill }: ChartItem): string => `url(#${shadeId(prefix, fill)})`
 
 let ruler: CanvasRenderingContext2D | null = null
 function widthOf(text: string, size: number, font: string): number {
@@ -255,8 +255,9 @@ function bars(codes: ChartCode[], values: number[], width: number, rtl: boolean,
     const y = i * ROW + (ROW - BAR) / 2
     const base = i * ROW + ROW / 2 + BAR_FONT * 0.35
     const name = wrap(code.name, BAR_FONT, names - indent + 1, 1, font)[0] ?? ''
+    const fill = hexOf(code.color)
     return {
-      code, label: percent, x: rtl ? width - from - long : from, y, width: long, height: BAR, fill: hexOf(code.color),
+      code, label: percent, x: rtl ? width - from - long : from, y, width: long, height: BAR, fill, shade: shadeOf(fill),
       radius: Math.min(3, long / 2),
       texts: [
         textAt(edge, code.name, { text: name, size: BAR_FONT, x: at(indent), y: base, bold: false }),
@@ -288,7 +289,7 @@ export function layoutChart(view: ChartView, codes: ChartCode[], values: number[
 }
 
 /** Each chart's gradients have their own ids: one in a hidden tab with the
- *  same ids would leave the blocks of the one in sight unpainted. */
+ *  same ids would leave the items of the one in sight unpainted. */
 let drawings = 0
 
 /** The chart as SVG, for a page of paper, beneath `heading` if there is one. */
