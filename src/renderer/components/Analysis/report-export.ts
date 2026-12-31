@@ -64,7 +64,7 @@ export interface AnalysisItemOptions {
   grid?: boolean
   /** Word and Code Frequencies: the column the charts show (its id), instead of All. */
   chartColumn?: string
-  /** Code Frequencies: what the charts' 100% is, if not the analysis's own. */
+  /** Code Frequencies: what 100% is, if not the analysis's own. */
   percentOf?: PercentOf
   /** Code Frequencies: nest subcodes' bars, or not, if not as the analysis does. */
   nestSubcodes?: boolean

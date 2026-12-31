@@ -1648,7 +1648,7 @@
     "howPdfMixed": "<b>PDF, ambas:</b> si un código tiene codificaciones de texto y de recuadros en un PDF, el promedio de los dos porcentajes.",
     "howImage": "<b>Imagen:</b> su área, de modo que un recuadro que cubre la mitad de la imagen es el 50%.",
     "howGroups": "<b>Las columnas marcadas «(promedio)»</b> reúnen varios documentos y muestran el promedio de sus porcentajes, así que cada documento cuenta igual, sea cual sea su longitud.",
-    "howChart": "<b>Gráfico:</b> el 100 % puede ser la codificación, de la que cada código tiene una parte, de modo que suman el 100 %, o la longitud del documento, como en la tabla. En Todos, cada documento cuenta por igual.",
+    "howChart": "El 100 % puede ser la codificación, de la que cada código tiene una parte, de modo que suman el 100 %, o la longitud del documento. En Todos, cada documento cuenta por igual.",
     "howEstimated": "Si el tamaño de una imagen o página, o la duración de una grabación, no puede leerse de su archivo, se estima a partir de lo codificado y se indica bajo la tabla.",
     "estimatedNote": "No se pudo leer el tamaño de {{names}} (el área de una página o imagen, o la duración de una grabación), así que se estimó a partir de lo codificado.",
     "averageLabel": "{{label}} (promedio)",

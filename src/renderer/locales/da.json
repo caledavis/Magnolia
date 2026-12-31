@@ -1588,7 +1588,7 @@
     "howPdfMixed": "<b>PDF, begge:</b> har en kode både tekst- og rektangelkodninger i en PDF, gennemsnittet af de to procenter.",
     "howImage": "<b>Billede:</b> dets areal, så et rektangel over halvdelen af billedet er 50 %.",
     "howGroups": "<b>Kolonner mærket »(gennemsnit)«</b> rummer flere dokumenter og viser gennemsnittet af deres procenter, så hvert dokument tæller lige meget, uanset længde.",
-    "howChart": "<b>Diagram:</b> 100 % kan være kodningen, som hver kode har en andel af, så de giver 100 % tilsammen, eller dokumentets længde som i tabellen. Under Alle tæller hvert dokument lige meget.",
+    "howChart": "100 % kan være kodningen, som hver kode har en andel af, så de giver 100 % tilsammen, eller dokumentets længde. Under Alle tæller hvert dokument lige meget.",
     "howEstimated": "Kan et billedes eller en sides størrelse, eller en optagelses længde, ikke læses fra filen, anslås den ud fra det kodede og nævnes under tabellen.",
     "estimatedNote": "Størrelsen af {{names}} kunne ikke læses (arealet af en side eller et billede eller længden af en optagelse), så den blev anslået ud fra det kodede.",
     "averageLabel": "{{label}} (gennemsnit)",

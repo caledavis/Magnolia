@@ -13,7 +13,7 @@ export type ChartView = 'bars' | 'grid'
 /** How the tool shows its results. */
 export type FrequencyView = 'table' | 'visual' | ChartView
 
-/** What the chart's 100% is: all the coding, of which each code has a
+/** What 100% is: all the coding, of which each code has a
  *  share, or the document, of which each code covers some (and which, as
  *  codes overlap and leave gaps, they needn't add up to). */
 export type PercentOf = 'coding' | 'document'
@@ -86,7 +86,7 @@ export interface ChartItem {
   labelled: boolean
 }
 
-/** The chart's percentages, by code and then column, from how much each
+/** The percentages shown, by code and then column, from how much each
  *  code covers there: as they are, or as shares, which add up to 100. */
 export function chartValues(covers: number[][], percentOf: PercentOf): number[][] {
   if (percentOf === 'document') return covers

@@ -54,7 +54,6 @@ export function WordFrequencyChart({ view, columns, selected, words, onSelect, o
               x={c.x}
               y={c.y}
               textAnchor="middle"
-              dominantBaseline="middle"
               fontSize={c.size}
               fontFamily={font}
               fontWeight={c.weight}

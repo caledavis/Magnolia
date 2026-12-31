@@ -1708,7 +1708,7 @@
     "howPdfMixed": "<b>PDF, abu:</b> jei kodas PDF faile turi ir teksto, ir stačiakampių kodavimų, abiejų procentų vidurkis.",
     "howImage": "<b>Paveikslėlis:</b> jo plotas, tad stačiakampis per pusę paveikslėlio yra 50 %.",
     "howGroups": "<b>Stulpeliai, pažymėti „(vidurkis)“,</b> apima kelis dokumentus ir rodo jų procentų vidurkį, tad kiekvienas dokumentas skaičiuojamas vienodai, kad ir koks ilgas būtų.",
-    "howChart": "<b>Diagrama:</b> 100 % gali būti kodavimas, kurio dalį turi kiekvienas kodas, todėl kartu jie sudaro 100 %, arba dokumento ilgis, kaip lentelėje. Pasirinkus „Visi“, kiekvienas dokumentas skaičiuojamas vienodai.",
+    "howChart": "100 % gali būti kodavimas, kurio dalį turi kiekvienas kodas, todėl kartu jie sudaro 100 %, arba dokumento ilgis. Pasirinkus „Visi“, kiekvienas dokumentas skaičiuojamas vienodai.",
     "howEstimated": "Jei paveikslėlio ar puslapio dydžio arba įrašo trukmės nepavyksta nuskaityti iš failo, jie įvertinami pagal tai, kas užkoduota, ir nurodomi po lentele.",
     "estimatedNote": "Nepavyko nuskaityti {{names}} dydžio (puslapio ar paveikslėlio ploto arba įrašo trukmės), todėl jis įvertintas pagal tai, kas užkoduota.",
     "averageLabel": "{{label}} (vidurkis)",

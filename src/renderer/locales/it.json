@@ -1648,7 +1648,7 @@
     "howPdfMixed": "<b>PDF, entrambe:</b> se un codice ha sia codifiche di testo sia codifiche rettangolari in un PDF, la media delle due percentuali.",
     "howImage": "<b>Immagine:</b> la sua area, quindi un rettangolo che copre metà dell’immagine vale il 50%.",
     "howGroups": "<b>Le colonne contrassegnate «(media)»</b> riuniscono più documenti e mostrano la media delle loro percentuali, quindi ogni documento conta allo stesso modo, qualunque sia la sua lunghezza.",
-    "howChart": "<b>Grafico:</b> il 100% può essere la codifica, di cui ogni codice ha una quota, così che in totale diano il 100%, oppure la lunghezza del documento, come nella tabella. In Tutti, ogni documento conta allo stesso modo.",
+    "howChart": "Il 100% può essere la codifica, di cui ogni codice ha una quota, così che in totale diano il 100%, oppure la lunghezza del documento. In Tutti, ogni documento conta allo stesso modo.",
     "howEstimated": "Se la dimensione di un’immagine o di una pagina, o la durata di una registrazione, non può essere letta dal file, viene stimata da ciò che è stato codificato e segnalata sotto la tabella.",
     "estimatedNote": "Non è stato possibile leggere la dimensione di {{names}} (l’area di una pagina o di un’immagine, o la durata di una registrazione), quindi è stata stimata da ciò che è stato codificato.",
     "averageLabel": "{{label}} (media)",

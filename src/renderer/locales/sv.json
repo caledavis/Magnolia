@@ -1588,7 +1588,7 @@
     "howPdfMixed": "<b>PDF, båda:</b> om en kod har både text- och rutkodningar i en PDF, medelvärdet av de två procentsatserna.",
     "howImage": "<b>Bild:</b> dess yta, så en ruta som täcker halva bilden är 50 %.",
     "howGroups": "<b>Kolumner märkta ”(medelvärde)”</b> rymmer flera dokument och visar medelvärdet av deras procentsatser, så varje dokument väger lika mycket oavsett längd.",
-    "howChart": "<b>Diagram:</b> 100 % kan vara kodningen, som varje kod har en andel av, så att de tillsammans blir 100 %, eller dokumentets längd, som i tabellen. Under Alla räknas varje dokument lika.",
+    "howChart": "100 % kan vara kodningen, som varje kod har en andel av, så att de tillsammans blir 100 %, eller dokumentets längd. Under Alla räknas varje dokument lika.",
     "howEstimated": "Om en bilds eller sidas storlek, eller en inspelnings längd, inte kan läsas från filen uppskattas den utifrån det som kodats och anges under tabellen.",
     "estimatedNote": "Storleken på {{names}} kunde inte läsas (ytan på en sida eller bild, eller längden på en inspelning), så den uppskattades utifrån det som kodats.",
     "averageLabel": "{{label}} (medelvärde)",

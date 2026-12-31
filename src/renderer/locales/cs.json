@@ -1708,7 +1708,7 @@
     "howPdfMixed": "<b>PDF, obojí:</b> má-li kód v PDF kódování textu i obdélníků, průměr obou procent.",
     "howImage": "<b>Obrázek:</b> jeho plocha, takže obdélník přes polovinu obrázku je 50 %.",
     "howGroups": "<b>Sloupce označené „(průměr)“</b> obsahují více dokumentů a ukazují průměr jejich procent, takže každý dokument se počítá stejně, ať je jakkoli dlouhý.",
-    "howChart": "<b>Graf:</b> 100 % může být kódování, na němž má každý kód podíl, takže dohromady dávají 100 %, nebo délka dokumentu jako v tabulce. V položce Vše se každý dokument počítá stejně.",
+    "howChart": "100 % může být kódování, na němž má každý kód podíl, takže dohromady dávají 100 %, nebo délka dokumentu. V položce Vše se každý dokument počítá stejně.",
     "howEstimated": "Pokud velikost obrázku či stránky nebo délku nahrávky nejde přečíst ze souboru, odhadne se z toho, co bylo zakódováno, a uvede se pod tabulkou.",
     "estimatedNote": "Velikost {{names}} nešlo přečíst (plochu stránky či obrázku nebo délku nahrávky), takže byla odhadnuta z toho, co bylo zakódováno.",
     "averageLabel": "{{label}} (průměr)",

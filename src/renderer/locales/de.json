@@ -1588,7 +1588,7 @@
     "howPdfMixed": "<b>PDF, beides:</b> Hat ein Code in einem PDF Text- und Rechteckcodierungen, der Durchschnitt der beiden Prozentwerte.",
     "howImage": "<b>Bild:</b> seine Fläche; ein Rechteck über die Hälfte des Bildes ergibt also 50 %.",
     "howGroups": "<b>Mit „(Durchschnitt)“ markierte Spalten</b> fassen mehrere Dokumente zusammen und zeigen den Durchschnitt ihrer Prozentwerte, sodass jedes Dokument gleich zählt, wie lang es auch ist.",
-    "howChart": "<b>Diagramm:</b> 100 % kann die Codierung sein, an der jeder Code einen Anteil hat, sodass sie zusammen 100 % ergeben, oder die Länge des Dokuments wie in der Tabelle. Unter „Alle“ zählt jedes Dokument gleich.",
+    "howChart": "100 % kann die Codierung sein, an der jeder Code einen Anteil hat, sodass sie zusammen 100 % ergeben, oder die Länge des Dokuments. Unter „Alle“ zählt jedes Dokument gleich.",
     "howEstimated": "Lässt sich die Größe eines Bildes oder einer Seite oder die Länge einer Aufnahme nicht aus der Datei lesen, wird sie anhand des Codierten geschätzt und unter der Tabelle vermerkt.",
     "estimatedNote": "Die Größe von {{names}} konnte nicht gelesen werden (die Fläche einer Seite oder eines Bildes oder die Länge einer Aufnahme), daher wurde sie anhand des Codierten geschätzt.",
     "averageLabel": "{{label}} (Durchschnitt)",

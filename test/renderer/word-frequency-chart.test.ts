@@ -32,16 +32,29 @@ describe('Word Frequencies’ charts', () => {
     expect(wordBarsPages([], 698, false)).toEqual([])
   })
 
-  it('places the cloud’s words apart, the most frequent biggest', () => {
-    const cloud = layoutCloud(words(30), 700, 420, '#2563eb')
-    expect(cloud).toHaveLength(30)
-    expect(cloud[0].size).toBeGreaterThan(cloud[29].size)
-    expect(cloud[0].colour).toBe('#2563eb')
-    for (const c of cloud) expect(c.colour).toMatch(/^#[0-9a-f]{6}$/)
-    for (const [i, a] of cloud.entries()) for (const b of cloud.slice(i + 1)) {
-      const [w, h] = [((a.word.length * a.size + b.word.length * b.size) * 0.55) / 2, ((a.size + b.size) * 0.95) / 2]
-      expect(Math.abs(a.x - b.x) >= w || Math.abs(a.y - b.y) >= h).toBe(true)
+  it('fits every word of the cloud in its box, apart, the most frequent biggest', () => {
+    for (const [n, width] of [[1, 700], [8, 700], [30, 600], [200, 900]]) {
+      const cloud = layoutCloud(words(n), width, 420, '#2563eb')
+      expect(cloud.map((c) => c.word)).toEqual(words(n).map(([w]) => w))
+      expect(cloud[0].colour).toBe('#2563eb')
+      // (As measured without a canvas: see measureInk.)
+      const boxes = cloud.map((c) => {
+        const half = (c.word.length * c.size * 0.55) / 2
+        return { left: c.x - half, right: c.x + half, top: c.y - c.size * 0.75, bottom: c.y + c.size * 0.2 }
+      })
+      for (const [i, a] of boxes.entries()) {
+        expect(a.left >= 0 && a.right <= width && a.top >= 0 && a.bottom <= 420).toBe(true)
+        if (i > 0) expect(cloud[i].size).toBeLessThanOrEqual(cloud[i - 1].size)
+        for (const b of boxes.slice(i + 1)) expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true)
+      }
     }
+    expect(layoutCloud([], 700, 420, '#2563eb')).toEqual([])
+  })
+
+  it('gives words with the same count the same size and colour', () => {
+    const cloud = layoutCloud([['a', 9], ['b', 4], ['c', 4], ['d', 1]], 700, 420, '#5B8FFF')
+    expect([cloud[1].size, cloud[1].colour]).toEqual([cloud[2].size, cloud[2].colour])
+    for (const c of cloud) expect(c.colour).toMatch(/^#[0-9a-f]{6}$/i)
     expect(cloudSvg([['a & b', 1]], 698, 420)).toContain('a &amp; b')
   })
 })

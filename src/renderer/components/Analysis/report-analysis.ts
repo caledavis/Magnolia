@@ -367,16 +367,19 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
       return total / col.sourceGuids.length
     })
   )
+  const percentOf = options.percentOf ?? percentOfConfig(config, true)
+  const shares = chartValues(grid, percentOf)
+  const averaged = (c: { sourceGuids: string[] }) => percentOf === 'document' && isAverageColumn(c)
   const visual = showsVisual(config, options)
-  const maxVal = Math.max(1, ...grid.map((row) => Math.max(0, ...row)))
+  const maxVal = Math.max(1, ...shares.map((row) => Math.max(0, ...row)))
   const depths = codeRowDepths(codeGuids, codeMap)
-  // A column of several documents shows their average, and says so.
-  const thead = `<tr><th class="rowhead">${escHtml(t('analysis.code'))}</th>${columns.map((c) => colHead(isAverageColumn(c) ? t('codeFreq.averageLabel', { label: c.label }) : c.label, columns.length)).join('')}</tr>`
+  // As percentages of the document, a column of several shows their average, and says so.
+  const thead = `<tr><th class="rowhead">${escHtml(t('analysis.code'))}</th>${columns.map((c) => colHead(averaged(c) ? t('codeFreq.averageLabel', { label: c.label }) : c.label, columns.length)).join('')}</tr>`
   const body = codeGuids
     .map((cg, i) => {
       const cells = columns
         .map((_, j) => {
-          const v = grid[i][j]
+          const v = shares[i][j]
           return visual ? `<td><div class="cw">${visualBox(v, maxVal)}</div></td>` : `<td class="${v === 0 ? 'zero' : ''}">${formatPercent(v)}</td>`
         })
         .join('')
@@ -384,19 +387,20 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     })
     .join('')
   const estimated = filtered.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? '')
+  // What the table's percentages are of. (The charts' captions say it too.)
+  const basis = showsTable(config, options) ? `<p class="report-note">${escHtml(t(percentOf === 'document' ? 'codeFreq.documentTitle' : 'codeFreq.codingTitle'))}</p>` : ''
   const note = estimated.length ? `<p class="report-note">${escHtml(t('codeFreq.estimatedNote', { names: estimated.join(', ') }))}</p>` : ''
   const views: ChartView[] = [...(showsBars(config, options) ? ['bars' as const] : []), ...(showsGrid(config, options) ? ['grid' as const] : [])]
   let viz = ''
   if (views.length) {
     // The column chosen, or All (as when it's no longer there).
     const at = columns.findIndex((c) => c.id === options.chartColumn)
-    const percentOf = options.percentOf ?? percentOfConfig(config, true)
     const n = Math.max(1, filtered.length)
     const covers = codeGuids.map((cg, i) => [at >= 0 ? grid[i][at] : filtered.reduce((sum, sg) => sum + codeFrequencyInSource(data, sg, cg), 0) / n])
     const values = chartValues(covers, percentOf).map((row) => row[0])
     const codes = chartCodes(codeGuids, codeMap, options.nestSubcodes ?? !!config?.nestSubcodes, t('analysis.code'))
     const col = at >= 0 ? columns[at] : { label: t('codeFreq.gridAll'), sourceGuids: filtered }
-    const label = percentOf === 'document' && isAverageColumn(col) ? t('codeFreq.averageLabel', { label: col.label }) : col.label
+    const label = averaged(col) ? t('codeFreq.averageLabel', { label: col.label }) : col.label
     const caption = `<p class="report-note">${escHtml(t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: label }))}</p>`
     viz = values.some((v) => v > 0)
       ? views.map((view) => {
@@ -409,7 +413,7 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
       : `<div class="report-wf-viz">${caption}<div class="empty">${escHtml(t('codeFreq.gridEmpty'))}</div></div>`
   }
   const table = showsTable(config, options) ? wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) : ''
-  return table + note + viz
+  return table + basis + note + viz
 }
 
 // ── Code Co-Occurrences ────────────────────────────────────────────

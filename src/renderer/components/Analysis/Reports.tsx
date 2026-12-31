@@ -777,7 +777,7 @@ function ChartOptions({ item, onSetOption }: { item: Extract<ReportItem, { kind:
           })}
         </select>
       )}
-      {shown && !ofWords && (
+      {!ofWords && (
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)' }}>
           {t('codeFreq.percentOf')}
           <select

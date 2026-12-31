@@ -52,7 +52,7 @@ interface Props {
     groupBy?: GroupByEntry[]
     /** How the results are shown: the table, unless it says otherwise. */
     view?: FrequencyView
-    /** What the charts' 100% is (see percentOfConfig). */
+    /** What 100% is (see percentOfConfig). */
     percentOf?: PercentOf
     /** Bars for subcodes go beneath their parent's. */
     nestSubcodes?: boolean
@@ -71,12 +71,12 @@ interface Props {
   }
 }
 
-/** A column's heading: a column of several documents shows the average of
- *  their percentages, and says so. The name is shortened to `max`
+/** A column's heading: as percentages of the document, a column of several
+ *  shows the average of theirs, and says so. The name is shortened to `max`
  *  characters, the "(average)" kept whole. */
-function columnLabel(col: { label: string; sourceGuids: string[] }, max?: number): string {
+function columnLabel(col: { label: string; sourceGuids: string[] }, percentOf: PercentOf, max?: number): string {
   const name = max ? truncate(col.label, max) : col.label
-  return isAverageColumn(col) ? tr('codeFreq.averageLabel', { label: name }) : name
+  return percentOf === 'document' && isAverageColumn(col) ? tr('codeFreq.averageLabel', { label: name }) : name
 }
 
 export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
@@ -225,8 +225,15 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     )
   }, [codeGuids, columns, data])
 
+  // The percentages shown, of what 100% is: All's, which the charts have,
+  // and then each column's. In All, every document counts equally, as in a
+  // column of several.
+  const values = useMemo(() => {
+    const n = Math.max(1, filteredSourceGuids.length)
+    return chartValues(codeGuids.map((code, i) => [filteredSourceGuids.reduce((sum, sg) => sum + codeFrequencyInSource(data, sg, code), 0) / n, ...grid[i]]), percentOf)
+  }, [percentOf, codeGuids, data, filteredSourceGuids, grid])
   // Visual's boxes are sized against the highest percentage.
-  const maxVal = useMemo(() => Math.max(1, ...grid.map((row) => Math.max(0, ...row))), [grid])
+  const maxVal = useMemo(() => Math.max(1, ...values.map((row) => Math.max(0, ...row.slice(1)))), [values])
 
   // Per-column band membership + reusable tint constants. Replaces the
   // bracket-of-vertical-lines around the band with a faint background
@@ -272,13 +279,13 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   }, [])
 
   const handleExportCsv = useCallback(() => {
-    const colNames = columns.map((c) => columnLabel(c))
+    const colNames = columns.map((c) => columnLabel(c, percentOf))
     const rows: string[][] = [[t('analysis.code'), ...colNames]]
     for (let i = 0; i < codeGuids.length; i++) {
-      rows.push([codeMap.get(codeGuids[i])?.name || '', ...grid[i].map((v) => v.toFixed(1) + '%')])
+      rows.push([codeMap.get(codeGuids[i])?.name || '', ...values[i].slice(1).map((v) => v.toFixed(1) + '%')])
     }
     window.api.exportCsv(toCsv(rows), 'code-frequencies.csv').catch(reportExportFailure)
-  }, [columns, t, codeGuids, codeMap, grid])
+  }, [columns, percentOf, t, codeGuids, codeMap, values])
 
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -331,18 +338,12 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // its band's heading. As shares of the coding, there's no average to speak of.
   const chartColumns = useMemo(() => {
     const bands = headerGroups.flatMap((g) => new Array<string | null>(g.span).fill(g.label))
-    const label = (c: { label: string; sourceGuids: string[] }) => (percentOf === 'document' ? columnLabel(c) : c.label)
     const all = { sourceGuids: filteredSourceGuids, label: t('codeFreq.gridAll') }
     return [
-      { ...all, id: 'all', label: label(all), band: null, scope: surveyScope() },
-      ...columns.map((col, j) => ({ id: col.id, sourceGuids: col.sourceGuids, label: label(col), band: bands[j] ?? null, scope: surveyScope(col) }))
+      { ...all, id: 'all', label: columnLabel(all, percentOf), band: null, scope: surveyScope() },
+      ...columns.map((col, j) => ({ id: col.id, sourceGuids: col.sourceGuids, label: columnLabel(col, percentOf), band: bands[j] ?? null, scope: surveyScope(col) }))
     ]
   }, [columns, headerGroups, filteredSourceGuids, surveyScope, percentOf, t])
-  // In All, every document counts equally, as in a column of several.
-  const values = useMemo(() => {
-    const n = Math.max(1, filteredSourceGuids.length)
-    return chartValues(codeGuids.map((code, i) => [filteredSourceGuids.reduce((sum, sg) => sum + codeFrequencyInSource(data, sg, code), 0) / n, ...grid[i]]), percentOf)
-  }, [percentOf, codeGuids, data, filteredSourceGuids, grid])
   const chartAt = Math.max(0, chartColumns.findIndex((c) => c.id === chartColumn))
 
   const handleExportChart = useCallback(() => {
@@ -486,20 +487,18 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                   { value: 'grid', label: t('codeFreq.grid') }
                 ]}
               />
-              {chartView && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('codeFreq.percentOf')}</span>
-                  <SegmentedControl
-                    label={t('codeFreq.percentOf')}
-                    value={percentOf}
-                    onChange={setPercentOf}
-                    options={[
-                      { value: 'coding', label: t('codeFreq.codings'), title: t('codeFreq.codingTitle') },
-                      { value: 'document', label: t('codeFreq.documentLength'), title: t('codeFreq.documentTitle') }
-                    ]}
-                  />
-                </span>
-              )}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span aria-hidden="true" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{t('codeFreq.percentOf')}</span>
+                <SegmentedControl
+                  label={t('codeFreq.percentOf')}
+                  value={percentOf}
+                  onChange={setPercentOf}
+                  options={[
+                    { value: 'coding', label: t('codeFreq.codings'), title: t('codeFreq.codingTitle') },
+                    { value: 'document', label: t('codeFreq.documentLength'), title: t('codeFreq.documentTitle') }
+                  ]}
+                />
+              </span>
               {view === 'bars' && canNest && (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
                   <input type="checkbox" checked={nestSubcodes} onChange={(e) => setNestSubcodes(e.target.checked)} style={{ margin: 0 }} />
@@ -552,6 +551,8 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 6 }}>{t('codeFreq.howHeading')}</div>
+                    <div style={{ color: 'var(--text-secondary)', marginBottom: 8 }}>{t('codeFreq.howChart')}</div>
+                    <div style={{ fontWeight: 600, marginBottom: 2 }}>{t('codeFreq.documentLength')}</div>
                     <div style={{ color: 'var(--text-secondary)', marginBottom: 8 }}>
                       {t('codeFreq.howIntro')}
                     </div>
@@ -565,7 +566,6 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       <li><Trans i18nKey="codeFreq.howImage" components={{ b: <strong /> }} /></li>
                     </ul>
                     <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}><Trans i18nKey="codeFreq.howGroups" components={{ b: <strong /> }} /></div>
-                    <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}><Trans i18nKey="codeFreq.howChart" components={{ b: <strong /> }} /></div>
                     <div style={{ color: 'var(--text-secondary)' }}>{t('codeFreq.howEstimated')}</div>
                   </div>
                 </>
@@ -635,10 +635,10 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                         }}
                       >
                         <div
-                          title={isAverageColumn(col) ? `${col.label}: ${t('codeFreq.averageTitle')}` : col.label}
+                          title={percentOf === 'document' && isAverageColumn(col) ? `${col.label}: ${t('codeFreq.averageTitle')}` : col.label}
                           style={{ position: 'absolute', bottom: 6, left: '50%', transformOrigin: 'bottom left', transform: 'rotate(-20deg)', whiteSpace: 'nowrap', fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 170 }}
                         >
-                          {columnLabel(col, 24)}
+                          {columnLabel(col, percentOf, 24)}
                         </div>
                       </th>
                     ) })}
@@ -656,7 +656,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       {spacer(win.before)}
                       {shown.map((col, k) => {
                         const j = win.start + k
-                        const val = grid[i][j]
+                        const val = values[i][j + 1]
                         const ratio = val / maxVal
                         const box = val > 0 ? 5 + ratio * 15 : 3
                         return (

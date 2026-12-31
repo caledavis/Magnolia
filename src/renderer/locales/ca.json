@@ -1648,7 +1648,7 @@
     "howPdfMixed": "<b>PDF, totes dues:</b> si un codi té codificacions de text i rectangulars en un PDF, la mitjana dels dos percentatges.",
     "howImage": "<b>Imatge:</b> la seva àrea, de manera que un rectangle que cobreix la meitat de la imatge és el 50%.",
     "howGroups": "<b>Les columnes marcades «(mitjana)»</b> agrupen diversos documents i mostren la mitjana dels seus percentatges, de manera que cada document compta igual, sigui quina sigui la seva llargada.",
-    "howChart": "<b>Gràfic:</b> el 100% pot ser la codificació, de la qual cada codi té una part, de manera que sumen el 100%, o bé la longitud del document, com a la taula. A Tots, cada document compta igual.",
+    "howChart": "El 100% pot ser la codificació, de la qual cada codi té una part, de manera que sumen el 100%, o bé la longitud del document. A Tots, cada document compta igual.",
     "howEstimated": "Si la mida d’una imatge o pàgina, o la durada d’un enregistrament, no es pot llegir del fitxer, s’estima a partir del que s’ha codificat i s’indica sota la taula.",
     "estimatedNote": "No s’ha pogut llegir la mida de {{names}} (l’àrea d’una pàgina o imatge, o la durada d’un enregistrament), així que s’ha estimat a partir del que s’ha codificat.",
     "averageLabel": "{{label}} (mitjana)",
