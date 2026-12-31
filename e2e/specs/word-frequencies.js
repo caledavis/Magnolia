@@ -66,4 +66,22 @@ async function spec(t) {
   await open('saved', { docFilter: emptyDocumentFilter(), view: 'cloud', wordCount: 200 })
   await t.until(() => cloud().length > 0, 5000)
   t.check('one saved as a cloud opens as one', button('Word Cloud').getAttribute('aria-checked') === 'true' && cloud().length > 100, `${cloud().length}`)
+
+  // Count only these words: a stop word asked for is counted, and Leave out these words is greyed out.
+  t.press(button('Table'))
+  await t.until(() => table(), 5000)
+  const wordsBox = (label) => [...document.querySelectorAll(`textarea[aria-label="${label}"]`)].find(t.visible)
+  const only = (words) => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(wordsBox('Count only these words'), words)
+    wordsBox('Count only these words').dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const picker = () => wordsBox('Leave out these words').parentElement.querySelector('select')
+  t.check('Leave out these words is in use', !wordsBox('Leave out these words').disabled && !picker().disabled)
+  only('the, students')
+  await t.until(() => rows().length === 2, 5000)
+  t.check('only the words asked for are counted, stop words too', rows().map((r) => r[0]).sort().join() === 'students,the', rows().map((r) => r[0]).join())
+  t.check('and Leave out these words is greyed out', wordsBox('Leave out these words').disabled && picker().disabled)
+  only('')
+  await t.until(() => rows().length > 2, 5000)
+  t.check('until there are none', !wordsBox('Leave out these words').disabled && !rows().some((r) => r[0] === 'the'))
 }

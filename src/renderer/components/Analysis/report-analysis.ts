@@ -40,7 +40,7 @@ import {
   settingsRows,
   type IntercoderSnapshot
 } from './intercoder/intercoder-tables'
-import { countWords, sourceTexts, codedPassageTexts, queryPassageTexts, codeSet, wordFilter, countPhrases, wordAssociations } from './word-counts'
+import { countWords, sourceTexts, codedPassageTexts, queryPassageTexts, codeSet, frequencyFilter, wordFilter, countPhrases, wordAssociations } from './word-counts'
 import { runQueries, allResults } from './word-sources'
 import { combinationsPassages, defaultCombinationsConfig, effectiveFocus, phraseLengthOf } from './WordCombinations'
 import { buildWordTree, layoutWordTree, wordTreeSvg } from './word-tree'
@@ -519,7 +519,7 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
   const { data, docFilter } = scopedData('word-frequencies', config)
   const filtered = filteredSourcesOf(data, docFilter)
   const sourceMap = new Map<string, string>(data.sources.map((s) => [s.guid, s.name]))
-  const filter = wordFilter(config?.includeWords ?? '', config?.excludeWords ?? '')
+  const filter = frequencyFilter(config?.includeWords ?? '', config?.excludeWords ?? '')
   const wordCount: number = config?.wordCount ?? 30
   const groupBy = config?.groupBy ?? []
   let series: WordSeries[]

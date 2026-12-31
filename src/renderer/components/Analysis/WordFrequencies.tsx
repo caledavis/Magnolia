@@ -7,7 +7,7 @@ import { documentFilterFromConfig } from './documents-filter'
 import { toCsv, truncate, filteredSourcesOf, applySurveyCellScope, columnData, cellScopeOf } from './analysis-helpers'
 import { stopWordsText } from './stop-words'
 import { StopWordsPicker } from './StopWordsPicker'
-import { countWords, sourceTexts, codedPassageTexts, queryPassageTexts, wordFilter, type WordQueryCodes } from './word-counts'
+import { countWords, sourceTexts, codedPassageTexts, queryPassageTexts, frequencyFilter, type WordQueryCodes } from './word-counts'
 import {
   type TextSource,
   useCodeSets,
@@ -183,7 +183,7 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
     setGroupBy((p) => p.filter((e) => groupByKey(e) !== key))
   }, [dismissAutoGroup])
 
-  const filter = useMemo(() => wordFilter(includeWords, excludeWords), [includeWords, excludeWords])
+  const filter = useMemo(() => frequencyFilter(includeWords, excludeWords), [includeWords, excludeWords])
 
   const sourceMap = useMemo(() => {
     const m = new Map<string, string>()
@@ -471,21 +471,21 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
         {/* Include/Exclude words */}
         <div style={{ display: 'flex', gap: 14, marginBottom: 14 }}>
           <div className="analysis-section" style={{ flex: 1 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, color: 'var(--text-secondary)' }}>{t('analysis.onlyTheseWords')}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t('words.onlyHint')}</div>
-            <textarea aria-label={t('analysis.onlyTheseWords')}
+            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, color: 'var(--text-secondary)' }}>{t('words.countOnly')}</div>
+            <textarea aria-label={t('words.countOnly')}
               value={includeWords}
               onChange={(e) => setIncludeWords(e.target.value)}
               placeholder={t('analysis.wordsPlaceholder')}
               style={{ width: '100%', height: 60, resize: 'vertical' }}
             />
           </div>
-          <div className="analysis-section" style={{ flex: 1 }}>
+          {/* Greyed out while there are words to count: they alone are counted. */}
+          <div className="analysis-section" style={{ flex: 1, opacity: filter.include ? 0.5 : undefined }}>
             <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6, color: 'var(--text-secondary)' }}>{t('analysis.leaveOutWords')}</div>
-            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 6 }}>{t('words.stopWordsHint')}</div>
-            <StopWordsPicker value={excludeWords} onChange={setExcludeWords} />
+            <StopWordsPicker value={excludeWords} onChange={setExcludeWords} disabled={!!filter.include} />
             <textarea aria-label={t('analysis.leaveOutWords')}
               value={excludeWords}
+              disabled={!!filter.include}
               onChange={(e) => setExcludeWords(e.target.value)}
               style={{ width: '100%', height: 60, resize: 'vertical' }}
             />

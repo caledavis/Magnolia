@@ -33,6 +33,15 @@ export function wordFilter(includeWords: string, excludeWords: string): WordFilt
   return { exclude: parseWordList(excludeWords), include: include.size > 0 ? include : null }
 }
 
+/** Word Frequencies' filter: where there are words to include, they alone
+ *  are counted, and the words to leave out don't apply (one asked for is
+ *  counted though it's a stop word). Not so in Word Combinations, whose
+ *  phrases with a word would then be mostly "the word" and "of word". */
+export function frequencyFilter(includeWords: string, excludeWords: string): WordFilter {
+  const filter = wordFilter(includeWords, excludeWords)
+  return filter.include ? { ...filter, exclude: new Set() } : filter
+}
+
 /** Add the words of `texts` to `freq` (a new map when omitted). */
 export function countWords(texts: Iterable<string>, filter: WordFilter, freq = new Map<string, number>()): Map<string, number> {
   for (const text of texts) {

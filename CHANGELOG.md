@@ -17,6 +17,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Recolour child codes.** Right-click a code that has subcodes and choose **Recolour Child Codes** to give them all a lighter shade of its colour, lighter again at each level down.
 
 ### Changed
+- **Word Frequencies' Count only these words (was Only these words) counts exactly the words you list.** Leave out these words is greyed out meanwhile, as it no longer applies. A word on both lists, such as a stop word, used to be left out. An analysis saved with such a word now counts it.
 - **Drag a whole notebook onto the Document Selector.** It goes into a Documents box, or joins the box you drop it on, with its notes listed beneath it, newest first. Remove a note on its own, or the notebook with all of them.
 - **Arrange the Documents pane however you like.** Documents can now be dragged above folders, and folders and notebooks above, below or between documents and each other: drop on the top or bottom edge of a folder to put something beside it, or on its middle to put it inside. Surveys can be dropped beside too. Sorting puts folders back on top.
 - **Query a code with its subcodes.** A code's right-click menu, in the Codes pane and the Codebook, has a new **Query** menu in place of Show in All Documents and Show in Active Document. Tick **Include Subcodes** to query the code's subcodes as well, then choose the active document or all documents.

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { compareText } from '../../i18n'
 import { STOP_WORD_LANGUAGES, stopWordsLanguageOf, stopWordsText, type StopWordLanguage } from './stop-words'
 
-export function StopWordsPicker({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+export function StopWordsPicker({ value, onChange, disabled }: { value: string; onChange: (text: string) => void; disabled?: boolean }) {
   const { t, i18n } = useTranslation()
   const current = stopWordsLanguageOf(value)
   const options = useMemo(() => {
@@ -24,6 +24,7 @@ export function StopWordsPicker({ value, onChange }: { value: string; onChange: 
       {t('words.stopWordsLanguage')}
       <select
         value={current ?? ''}
+        disabled={disabled}
         onChange={(e) => { if (e.target.value) onChange(stopWordsText(e.target.value as StopWordLanguage)) }}
         style={{ padding: '2px 4px', fontSize: 11 }}
       >

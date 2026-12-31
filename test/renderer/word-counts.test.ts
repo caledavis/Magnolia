@@ -8,6 +8,7 @@ import {
   codeSet,
   sourceTexts,
   wordCondition,
+  frequencyFilter,
   wordFilter
 } from '../../src/renderer/components/Analysis/word-counts'
 import { executeQuery } from '../../src/renderer/utils/query-engine'
@@ -151,6 +152,8 @@ describe('countWords', () => {
   it('honours the include and exclude lists', () => {
     expect([...countWords(['The cows and the sheep'], wordFilter('', 'the, and')).keys()]).toEqual(['cows', 'sheep'])
     expect([...countWords(['The cows and the sheep'], wordFilter('sheep', '')).keys()]).toEqual(['sheep'])
+    // A word asked for is counted, though it's a stop word.
+    expect([...countWords(['The cows and the sheep'], frequencyFilter('the, sheep', 'the, and')).keys()]).toEqual(['the', 'sheep'])
   })
 
   it('keeps accented letters in their words', () => {
@@ -232,6 +235,8 @@ describe('countPhrases', () => {
   it('applies the include list and the minimum count', () => {
     const texts = ['mental health care', 'mental health care', 'school meals']
     expect(countPhrases(texts, 2, wordFilter('care', ''), 1)).toEqual([{ phrase: 'health care', count: 2 }])
+    // The words to leave out still apply.
+    expect(countPhrases(texts, 2, wordFilter('care', 'health'), 1)).toEqual([])
     expect(countPhrases(texts, 2, wordFilter('', ''), 2).map((r) => r.phrase)).toEqual(['health care', 'mental health'])
   })
 
