@@ -13,7 +13,7 @@ export const CHART_HEIGHT = 420
 export interface ChartColumn { id: string; label: string; band: string | null }
 
 /** How wide the box of `ref` is, as it changes. */
-export function useBoxWidth(): [RefObject<HTMLDivElement | null>, number] {
+export function useBoxWidth(): [RefObject<HTMLDivElement>, number] {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   useEffect(() => {
@@ -34,7 +34,7 @@ interface FrameProps {
   selected: number
   onSelect: (column: number) => void
   /** The chart's box (see useBoxWidth), and whether what's in it can be taller. */
-  boxRef: RefObject<HTMLDivElement | null>
+  boxRef: RefObject<HTMLDivElement>
   scrolls: boolean
   /** Shown in place of a chart with nothing in it. */
   empty: string | null
