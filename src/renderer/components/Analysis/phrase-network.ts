@@ -95,7 +95,7 @@ export interface NetworkLayout {
 
 const MARGIN = 16
 /** Space between a dot and its label. */
-export const LABEL_GAP = 3
+const LABEL_GAP = 3
 
 interface SimNode extends SimulationNodeDatum {
   index: number
@@ -103,6 +103,11 @@ interface SimNode extends SimulationNodeDatum {
   fontSize: number
   labelWidth: number
 }
+
+/** Where a label's baseline goes, for its letters to start just below its
+ *  dot. (As a number: not every program that opens an exported SVG knows
+ *  dominant-baseline, and the words would cover the dots.) */
+export const labelBaseline = (n: { y: number; r: number; fontSize: number }): number => n.y + n.r + LABEL_GAP + n.fontSize * 0.75
 
 /** Rough width of a label: SVG text can't be measured outside the DOM,
  *  and the report needs the same layout as the tool. */
@@ -195,7 +200,7 @@ export function phraseNetworkSvg(layout: NetworkLayout, colors: { text: string; 
   }).join('')
   const dots = layout.nodes.map((n) =>
     `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${colors.node}"/>` +
-    `<text x="${n.x.toFixed(1)}" y="${(n.y + n.r + LABEL_GAP).toFixed(1)}" text-anchor="middle" dominant-baseline="hanging" font-size="${n.fontSize.toFixed(1)}" fill="${colors.text}" stroke="${colors.background}" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${escXml(n.word)}</text>`
+    `<text x="${n.x.toFixed(1)}" y="${labelBaseline(n).toFixed(1)}" text-anchor="middle" font-size="${n.fontSize.toFixed(1)}" fill="${colors.text}" stroke="${colors.background}" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${escXml(n.word)}</text>`
   ).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" width="100%" style="max-width:${layout.width}px;height:auto" font-family="${escXml(SVG_FONT_FAMILY)}">${lines}${dots}</svg>`
 }

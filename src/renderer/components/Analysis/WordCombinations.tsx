@@ -52,7 +52,7 @@ import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
 import { SegmentedControl } from './SegmentedControl'
 import { buildWordTree, connectedNodes, flattenWordTree, layoutWordTree, svgTextDirection, type TreeLayout } from './word-tree'
 import { useChartFont, useThemeSvgColors } from '../../utils/use-theme-svg-colors'
-import { buildPhraseNetwork, layoutPhraseNetwork, linkTitle, neighbours, LABEL_GAP, type NetworkLayout } from './phrase-network'
+import { buildPhraseNetwork, layoutPhraseNetwork, linkTitle, neighbours, labelBaseline, type NetworkLayout } from './phrase-network'
 import { useTranslation } from 'react-i18next'
 import { formatPercent, formatFixed, formatNumber, currentLanguage } from '../../i18n'
 import type { CellScope } from '../../utils/narrow-query'
@@ -250,7 +250,7 @@ function PhraseNetworkChart({ layout, font, svgRef, onSearch, onWord }: {
             <title>{t('combos.nodeTimes', { word: n.word, count: n.count })}</title>
             <circle cx={n.x} cy={n.y} r={n.r} fill={colors.accent} />
             {/* Outlined in the background colour, so lines pass behind the words. */}
-            <text x={n.x} y={n.y + n.r + LABEL_GAP} textAnchor="middle" dominantBaseline="hanging" fontSize={n.fontSize} fill={on ? colors.accent : colors.textPrimary}
+            <text x={n.x} y={labelBaseline(n)} textAnchor="middle" fontSize={n.fontSize} fill={on ? colors.accent : colors.textPrimary}
               stroke={colors.bgPanel} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{n.word}</text>
           </g>
         )
