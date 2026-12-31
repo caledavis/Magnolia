@@ -50,6 +50,8 @@ async function spec(t) {
     ['Code Frequencies as a grid', tool('code-frequencies', { codeGuids: allCodes, view: 'grid' })],
     ['Code Co-Occurrences', tool('code-cooccurrences', { rowCodeGuids: allCodes, colCodeGuids: allCodes })],
     ['Word Frequencies', tool('word-frequencies', {})],
+    ['Word Frequencies as bars', tool('word-frequencies', { view: 'bars' })],
+    ['Word Frequencies as a cloud', tool('word-frequencies', { view: 'cloud' })],
     ['Framework Matrix', tool('framework-matrix', { codeGuids: allCodes, summaries: {}, collapsed: [], rows: docs.getState().sources.slice(0, 2).map((s) => ({ kind: 'doc', sourceGuid: s.guid })) })],
     ['Query Builder', tool('query-builder', {})]
   ]

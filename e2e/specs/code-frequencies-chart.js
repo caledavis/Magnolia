@@ -29,13 +29,17 @@ async function spec(t) {
   const table = () => [...document.querySelectorAll('table')].filter(t.visible).pop()
   let rows = []
   const percents = (j) => rows.map((r) => r[j]).filter((v) => v > 0)
-  // Reads the table, and goes back to the view that was open.
+  // Reads the table, as percentages of the documents, and goes back to the
+  // view that was open, and to what its 100% was.
   const readTable = async () => {
     const back = ['Table', 'Visual', 'Bar Chart', 'Grid'].find((v) => button(v).getAttribute('aria-checked') === 'true')
     t.press(button('Table'))
     await t.until(table, 3000)
+    const of = ['Codings', 'Document Length'].find((v) => button(v).getAttribute('aria-checked') === 'true')
+    t.press(button('Document Length'))
     await t.sleep(150)
     rows = [...table().querySelectorAll('tbody tr')].map((r) => [...r.children].slice(1).filter((c) => !c.hasAttribute('aria-hidden')).map((c) => parseFloat(c.textContent)))
+    t.press(button(of))
     t.press(button(back))
     await t.sleep(150)
   }
@@ -48,7 +52,7 @@ async function spec(t) {
 
   await open('grid', { codeGuids: names.map(guidOf), docFilter: emptyDocumentFilter() })
   const has = (label) => !!button(label)
-  t.check('it starts with the table, alone', button('Table')?.getAttribute('aria-checked') === 'true' && !!table() && listed().length === 0 && !has('Codings'))
+  t.check('it starts with the table, alone', button('Table')?.getAttribute('aria-checked') === 'true' && !!table() && listed().length === 0 && button('Codings')?.getAttribute('aria-checked') === 'true')
   const columnCount = table().querySelectorAll('thead tr:last-child th').length - 1
   // The table indents subcodes, as the other tools' do.
   const indents = [...table().querySelectorAll('tbody tr')].map((r) => parseFloat(getComputedStyle(r.children[0]).paddingLeft))
@@ -57,14 +61,21 @@ async function spec(t) {
   const cut = [...table().querySelectorAll('tbody tr')].filter((r) => r.children[0].scrollWidth > r.children[0].clientWidth + 1).map((r) => r.children[0].textContent)
   t.check('with room for the button that removes each', cut.length === 0, cut.join())
   await readTable()
+  // As shares of the codings, each column that has any adds up to 100%.
+  const cells = [...table().querySelectorAll('tbody tr')].map((r) => [...r.children].slice(1).filter((c) => !c.hasAttribute('aria-hidden')).map((c) => parseFloat(c.textContent)))
+  const uneven = rows[0].map((_, j) => j).filter((j) => !same(cells.map((r) => r[j]).filter((v) => v > 0), sharesOf(percents(j))))
+  t.check('the table shows each code\'s share of the codings', uneven.length === 0 && cells.flat().some((v) => v > 0) && cells.flat().join() !== rows.flat().join(), `columns ${uneven}`)
+  t.press(button('Document Length'))
+  await t.sleep(150)
   // Visual: the same table, each percentage a box sized by it.
   const height = table().offsetHeight
   t.press(button('Visual'))
   await t.sleep(150)
   const drawn = [...table().querySelectorAll('tbody tr')].flatMap((r, i) => [...r.querySelectorAll('[role="img"]')].map((b, j) => ({ value: rows[i][j], said: parseFloat(b.title), size: b.offsetWidth })))
   const [low, high] = [drawn.filter((d) => d.value > 0), Math.max(...drawn.map((d) => d.value))]
-  t.check('Visual draws the table as boxes sized by its percentages', drawn.length > 10 && drawn.every((d) => d.said === d.value) && low.every((d) => Math.abs(d.size - (5 + (d.value / high) * 15)) <= 1) && !has('Codings'), JSON.stringify(drawn.slice(0, 6)))
+  t.check('Visual draws the table as boxes sized by its percentages', drawn.length > 10 && drawn.every((d) => d.said === d.value) && low.every((d) => Math.abs(d.size - (5 + (d.value / high) * 15)) <= 1) && has('Codings'), JSON.stringify(drawn.slice(0, 6)))
   t.check('and its rows stay where they were', table().offsetHeight === height, `${height} to ${table().offsetHeight}`)
+  t.press(button('Codings'))
   t.press(button('Grid'))
   await t.until(() => options().length > 0, 5000)
   t.check('Grid takes the table\'s place, and lists its columns', !table() && has('Codings') && options().length === columnCount, `${options().length}`)

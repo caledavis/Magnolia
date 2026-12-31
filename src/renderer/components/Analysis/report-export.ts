@@ -316,7 +316,8 @@ export function fitWideTables(root: ParentNode): void {
       const scale = avail / w
       table.style.transformOrigin = getComputedStyle(wrap).direction === 'rtl' ? 'top right' : 'top left'
       table.style.transform = `scale(${scale})`
-      wrap.style.height = `${Math.ceil(table.scrollHeight * scale)}px`
+      // (The margin above it isn't part of its own height, nor scaled.)
+      wrap.style.height = `${Math.ceil(parseFloat(getComputedStyle(table).marginTop) + table.offsetHeight * scale)}px`
       wrap.style.overflow = 'hidden'
     }
   }
@@ -345,7 +346,7 @@ function buildExportScript(pageH: number, pageW: number): string {
       var scale = avail / w;
       table.style.transformOrigin = getComputedStyle(wrap).direction === 'rtl' ? 'top right' : 'top left';
       table.style.transform = 'scale(' + scale + ')';
-      wrap.style.height = Math.ceil(table.scrollHeight * scale) + 'px';
+      wrap.style.height = Math.ceil(parseFloat(getComputedStyle(table).marginTop) + table.offsetHeight * scale) + 'px';
       wrap.style.overflow = 'hidden';
     }
   }

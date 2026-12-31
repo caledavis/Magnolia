@@ -28,6 +28,7 @@ All notable changes to Magnolia are documented here. The format follows [Keep a 
 - **Autosave can no longer stop without a word.** If a project was changed in the instant after it opened, before its window was first drawn, nothing was saved automatically from then on, until it was saved by hand.
 - **Code Orders looks the same in a report as in the tool:** a stripe for each document, showing where its codes fall, in place of a list of code names.
 - **The information in Code Frequencies** no longer has the hint to drag codes showing through it.
+- **Wide tables in reports keep their bottom edge.** One shrunk to fit the page could lose its last line.
 - **No more blank last page in some PDFs.** One whose contents ended right at the foot of a page had an empty page after it.
 - **Codes' colours beside their names** are no longer missing from a report's PDF.
 - **Code Frequencies' table indents subcodes beneath their parent codes,** as Codes in Documents and Code Co-Occurrences do.

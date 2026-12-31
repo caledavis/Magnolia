@@ -90,6 +90,12 @@ async function spec(t) {
   }
   t.check('a wide table is shrunk to fit, whatever the preview\'s size', /scale/.test(wide().querySelector('table').style.transform) && sizes.every((s) => s.ok), sizes.map((s) => s.is).join(', '))
 
+  // The table's percentages are of what's chosen too, and it says so.
+  const { renderAnalysisItemHtml: tableOf } = await t.module('components/Analysis/report-analysis')
+  const cellsOf = (options) => { const el = document.createElement('div'); el.innerHTML = tableOf({ id: 'p', kind: 'analysis', refGuid: asTable.guid, toolType: 'code-frequencies', options }, 'p'); return { note: el.querySelector('.report-note').textContent, first: [...el.querySelectorAll('tbody tr')].map((r) => parseFloat(r.children[1].textContent)) } }
+  const [ofCoding, ofDocument] = [cellsOf({ percentOf: 'coding' }), cellsOf({})]
+  t.check('the table follows 100% =', Math.abs(ofCoding.first.reduce((a, b) => a + b, 0) - 100) < 1 && ofCoding.first.join() !== ofDocument.first.join() && /share of the coding/.test(ofCoding.note) && /How much of the document/.test(ofDocument.note), `${ofCoding.first} | ${ofDocument.first} | ${ofCoding.note}`)
+
   // The table can be drawn as boxes.
   const { renderAnalysisItemHtml: render } = await t.module('components/Analysis/report-analysis')
   const boxesIn = (options) => (render({ id: 'v', kind: 'analysis', refGuid: asTable.guid, toolType: 'code-frequencies', options }, 'v').match(/class="cw"/g) ?? []).length
