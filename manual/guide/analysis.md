@@ -22,7 +22,7 @@ The tools are grouped by what they work with.
 | [Framework Matrix](/guide/frameworkmatrix) | Write a summary of what each code looks like in each document. |
 | [Code Co-Occurrences](/guide/codecooccurrences) | See which codes overlap with each other. |
 | [Code Orders](/guide/codeorders) | See the order in which codes appear in each document. |
-| [Code Frequencies](/guide/codefrequencies) | See how much of each document is covered by each code. |
+| [Code Frequencies](/guide/codefrequencies) | See how much each code is used in each document, as a table, a bar chart or a grid. |
 
 ### Queries
 
@@ -34,7 +34,7 @@ The tools are grouped by what they work with.
 
 | Tool | Use it to… |
 | --- | --- |
-| [Word Frequencies](/guide/wordfrequencies) | See which words appear most often, as a list, a bar chart or a word cloud. |
+| [Word Frequencies](/guide/wordfrequencies) | See which words appear most often, as a table, a bar chart or a word cloud. |
 | [Word Combinations](/guide/wordcombinations) | See which words go together: the phrases that repeat, the words that appear alongside a word you choose, and every context a word appears in. |
 
 ### Team

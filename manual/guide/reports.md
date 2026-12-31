@@ -59,7 +59,11 @@ Some analyses have options that change how they appear in the report:
 | `Exclude Uncoded Segments` | Leaves out the parts of each document that aren't coded (Code Orders only) |
 | `Include Map` | Adds a map of where the query's results come from (saved queries only; see [Locations](/guide/locations#seeing-query-results-on-a-map)) |
 
-For the Code Frequencies charts, you can also choose which document or group they show, and [what 100% means](/guide/codefrequencies#what-100-means).
+For the Code Frequencies and Word Frequencies charts, you can also choose which document or group they show. For Code Frequencies, you can choose [what 100% means](/guide/codefrequencies#what-100-means), in the table as well as the charts.
+
+::: tip
+A table with many columns is made smaller to fit the page. If it becomes too small to read, group your documents in the analysis, or untick `Table` and include a chart instead.
+:::
 
 ::: info
 Analyses in a report are always worked out afresh when you export. If you have coded more since you added an analysis to your report, the exported report includes your latest coding.

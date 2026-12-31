@@ -1,6 +1,6 @@
 # Code Frequencies
 
-The Code Frequencies tool allows you to see how much of each document is covered by each code. Codes make up the rows of the table, and documents make up the columns. Each cell shows the percentage of that document that is coded with that code.
+The Code Frequencies tool allows you to see how much each code is used in each document. Codes make up the rows of the table, and documents make up the columns. Each cell shows a percentage: either the code's share of the coding in that document, or how much of the document the code covers.
 
 Where [Codes in Documents](/guide/codesindocuments) counts *how many times* a code is applied, Code Frequencies measures *how much* of a document it covers. A single long passage and ten short ones can count very differently, but cover the same amount.
 
@@ -31,11 +31,32 @@ The tool contains:
      <figcaption>The frequency table, grouped by the Student type tag category.</figcaption>
 </figure>
 
-Each cell shows the percentage of that document covered by that code. Where selections coded with the same code overlap, the overlapping part is only counted once.
+Each cell shows a percentage for that code in that document. What it is a percentage *of* is up to you.
 
-If you group your documents, a column that holds more than one document shows the average of its documents' percentages, and its heading is marked `(average)`. Each document counts equally, however long it is.
+### What 100% means
 
-How the percentage is calculated depends on the type of document:
+**To choose what the percentages are a percentage of:**
+
+1. Click one of the buttons beside `100% =`, above the results. Your choice applies to every view.
+
+| Option | Each percentage is |
+| --- | --- |
+| `Codings` | The code's share of the coding, among the codes in the analysis. In each document, the percentages add up to 100%. New analyses start on this option. |
+| `Document Length` | How much of the document the code covers. The percentages don't usually add up to 100%, because some of the document may not be coded, and codes can overlap. |
+
+Think of it as two different questions. `Codings` asks "of everything I coded here, how much was about this?", while `Document Length` asks "how much of this document was about this?"
+
+::: info
+If you saved an analysis in an earlier version of Magnolia, it stays on `Document Length`, so its percentages don't change.
+:::
+
+### How coverage is measured
+
+Both options begin with how much of each document a code covers. Where selections coded with the same code overlap, the overlapping part is only counted once.
+
+If you group your documents, a column that holds more than one document is worked out from the average of its documents' percentages. Each document counts equally, however long it is. When `100% =` is set to `Document Length`, the column's heading is marked `(average)`.
+
+How coverage is measured depends on the type of document:
 
 | Document type | Percentage of |
 | --- | --- |
@@ -92,21 +113,6 @@ The buttons beside `Results` change how the results are shown:
 2. Click `All`, at the top of the list, to see all of your documents together. Each document counts equally, however long it is.
 
 If your codes have subcodes, tick `Nest Subcodes` in the Bar Chart to place each subcode beneath its parent code.
-
-### What 100% means
-
-In the Bar Chart and Grid, you can choose what the percentages are a percentage of, using the buttons beside `100% =`:
-
-| Option | Each percentage is |
-| --- | --- |
-| `Codings` | The code's share of the coding, among the codes in the analysis. The percentages add up to 100%. |
-| `Document Length` | How much of the document the code covers, as in the table. The percentages don't usually add up to 100%, because some of the document may not be coded, and codes can overlap. |
-
-Think of it as two different questions. `Codings` asks "of everything I coded here, how much was about this?", while `Document Length` asks "how much of this document was about this?"
-
-::: info
-If you saved an analysis in an earlier version of Magnolia, its charts stay on `Document Length`, so its percentages don't change.
-:::
 
 ## Exploring the results
 
