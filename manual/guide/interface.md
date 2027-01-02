@@ -53,6 +53,8 @@ Only the tabs remain, which leaves more room for your work. While the ribbon is 
 
 2. Click the pane's button. A pane that is hidden has a faded button.
 
+The Documents and Codes panes have a sort button in their headings, to put your [documents](/guide/importing#sorting-your-documents) or [codes](/guide/coding#sorting-codes) in order.
+
 You can also close a pane with the `×` in its heading. The Query pane can be popped out into its own window with the button next to its `×`.
 
 ## Themes

@@ -1,6 +1,6 @@
 # Code Frequencies
 
-The Code Frequencies tool allows you to see how much of each document is covered by each code. Codes make up the rows of the table, and documents make up the columns. Each cell shows the percentage of that document that is coded with that code.
+The Code Frequencies tool allows you to see how much each code is used in each document. Codes make up the rows of the table, and documents make up the columns. Each cell shows a percentage: either the code's share of the coding in that document, or how much of the document the code covers.
 
 Where [Codes in Documents](/guide/codesindocuments) counts *how many times* a code is applied, Code Frequencies measures *how much* of a document it covers. A single long passage and ten short ones can count very differently, but cover the same amount.
 
@@ -16,13 +16,13 @@ The tool contains:
 
 ## Adding codes
 
-**To add codes to the table:**
+**To add codes:**
 
 1. Drag the codes from the Code Browser into the `Results` box.
 
-2. Each code appears as a row in the table, and a chart appears beneath it.
+2. The results appear as a bar chart. Click `Table` to see each code as a row in a table, with subcodes indented beneath their parent code.
 
-3. To remove a code, click the `x` beside its name.
+3. To remove a code, click the `x` beside its name. In the `Grid`, point at the code's block and click the `x` in its corner. Very small blocks don't have an `x`, so remove those codes in another view.
 
 ## Reading the results
 
@@ -31,11 +31,32 @@ The tool contains:
      <figcaption>The frequency table, grouped by the Student type tag category.</figcaption>
 </figure>
 
-Each cell shows the percentage of that document covered by that code. Where selections coded with the same code overlap, the overlapping part is only counted once.
+Each cell of the table shows a percentage for that code in that document. What it is a percentage *of* is up to you.
 
-If you group your documents, a column that holds more than one document shows the average of its documents' percentages, and its heading is marked `(average)`. Each document counts equally, however long it is.
+### What 100% means
 
-How the percentage is calculated depends on the type of document:
+**To choose what the percentages are a percentage of:**
+
+1. Click one of the buttons beside `100% =`, above the results. Your choice applies to every view.
+
+| Option | Each percentage is |
+| --- | --- |
+| `Codings` | The code's share of the coding, among the codes in the analysis. In each document, the percentages add up to 100%. New analyses start on this option. |
+| `Document Length` | How much of the document the code covers. The percentages don't usually add up to 100%, because some of the document may not be coded, and codes can overlap. |
+
+Think of it as two different questions. `Codings` asks "of everything I coded here, how much was about this?", while `Document Length` asks "how much of this document was about this?"
+
+::: info
+If you saved an analysis in an earlier version of Magnolia, it stays on `Document Length`, so its percentages don't change.
+:::
+
+### How coverage is measured
+
+Both options begin with how much of each document a code covers. Where selections coded with the same code overlap, the overlapping part is only counted once.
+
+If you group your documents, a column that holds more than one document is worked out from the average of its documents' percentages. Each document counts equally, however long it is. When `100% =` is set to `Document Length`, the column's heading is marked `(average)`.
+
+How coverage is measured depends on the type of document:
 
 | Document type | Percentage of |
 | --- | --- |
@@ -59,21 +80,50 @@ If Magnolia can't read the size of an image or a PDF's pages, or the length of a
      <figcaption>Clicking the ⓘ button explains how the percentages are calculated.</figcaption>
 </figure>
 
-The chart beneath the table shows the same results as a bar chart. Each code has a group of bars, with one bar for each document or group.
+## Changing the view
+
+The buttons beside `Results` change how the results are shown. New analyses start on `Bar Chart`.
+
+| View | Shows |
+| --- | --- |
+| `Table` | The percentages, as numbers |
+| `Visual` | The same table, with each percentage drawn as a coloured square. The higher the percentage, the larger and stronger the square. |
+| `Bar Chart` | A bar for each code, for one document or group at a time, longest first. Codes that aren't used there are at the bottom, at 0%. |
+| `Grid` | A rectangle divided between the codes, for one document or group at a time. The more a code is used, the more of the rectangle it fills. |
+
+<figure>
+     <img src="./images/CodeFrequenciesVisual.png" alt="The Code Frequencies Visual view.">
+     <figcaption>The Visual view.</figcaption>
+</figure>
 
 <figure>
      <img src="./images/CodeFrequenciesChart.png" alt="The Code Frequencies bar chart.">
-     <figcaption>The bar chart.</figcaption>
+     <figcaption>The Bar Chart view.</figcaption>
 </figure>
+
+<figure>
+     <img src="./images/CodeFrequenciesBlocks.png" alt="The Code Frequencies grid.">
+     <figcaption>The Grid view.</figcaption>
+</figure>
+
+When `100% =` is set to `Document Length`, the Grid also has a grey block showing how much of the document is `Not coded with the selected codes`. Anything you coded only with other codes counts as not coded here. There are no selections behind this block, so you can't click it.
+
+**To choose what the Bar Chart or Grid shows:**
+
+1. Click a document or group in the list on the left; or,
+
+2. Click `All`, at the top of the list, to see all of your documents together. Each document counts equally, however long it is.
+
+If your codes have subcodes, tick `Nest Subcodes` in the Bar Chart to place each subcode beneath its parent code.
 
 ## Exploring the results
 
-Click any cell, or any bar in the chart, to see the selections coded with that code in that document. The selections appear in the Query Results pane.
+Click any cell, or any bar or block in the charts, to see the selections coded with that code in that document. The selections appear in the Query Results pane.
 
 ## Saving and exporting
 
 You can save the analysis by clicking `Save Analysis`. It appears in the Saved Analyses Panel. If you make changes later, click `Update Analysis` to save them.
 
-You can export the table as a spreadsheet by clicking `Export CSV`, and the chart as an image by clicking `Export SVG`.
+You can export the table as a spreadsheet by clicking `Export CSV`, and the Bar Chart or Grid as an image by clicking `Export SVG`.
 
-You can also add the analysis to a [Report](/guide/reports) by dragging it from the Saved Analyses Panel into the report.
+You can also add the analysis to a [Report](/guide/reports) by dragging it from the Saved Analyses Panel into the report. The report can include the table, the Bar Chart and the Grid (see [Analysis options](/guide/reports#analysis-options)).
