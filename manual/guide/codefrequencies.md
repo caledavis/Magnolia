@@ -106,6 +106,8 @@ The buttons beside `Results` change how the results are shown. New analyses star
      <figcaption>The Grid view.</figcaption>
 </figure>
 
+When `100% =` is set to `Document Length`, the Grid also has a grey block showing how much of the document is `Not coded with the selected codes`. Anything you coded only with other codes counts as not coded here. There are no selections behind this block, so you can't click it.
+
 **To choose what the Bar Chart or Grid shows:**
 
 1. Click a document or group in the list on the left; or,
