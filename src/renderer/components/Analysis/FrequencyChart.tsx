@@ -125,8 +125,8 @@ export function ChartDrawing({ chart, font, label, titleOf, onOpen, onRemove }: 
         {chart.items.map((b) => {
           const { code } = b
           const title = titleOf(b)
-          // One that isn't used here has no passages to open.
-          const used = b.width > 0
+          // One that isn't used here has no passages to open; nor has what isn't coded.
+          const used = b.width > 0 && !b.notCoded
           const remove = onRemove && b.remove
           const removeName = t('docSelector.removeDoc', { name: code.name })
           // (The button is beside the item, not in it: one can't hold another.)
@@ -147,7 +147,7 @@ export function ChartDrawing({ chart, font, label, titleOf, onOpen, onRemove }: 
                 <title>{title}</title>
                 {/* A bar's whole row can be clicked. */}
                 {chart.ticks.length > 0 && <rect className="row" x={0} y={b.y - 2} width={chart.width} height={b.height + 4} fill="transparent" />}
-                <rect className="mark" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.radius} fill={paintOf(shades, b)} />
+                <rect className="mark" x={b.x} y={b.y} width={b.width} height={b.height} rx={b.radius} fill={b.notCoded ? 'color-mix(in srgb, var(--text-primary) 10%, var(--bg-panel))' : paintOf(shades, b)} />
                 {b.texts.map((l, i) => l.clear && <rect key={`clear-${i}`} x={l.clear.x} y={b.y} width={l.clear.width} height={b.height} fill="var(--bg-panel)" />)}
                 {b.texts.map((l, i) => (
                   <text

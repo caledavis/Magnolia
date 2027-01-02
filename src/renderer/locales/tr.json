@@ -1606,7 +1606,9 @@
     "documentCaption": "{{column}}: her kodun belgenin ne kadarını kapsadığı",
     "gridShare": "{{code}}: {{column}} içindeki kodlamanın {{value}} kadarı",
     "gridShareAll": "{{code}}: tüm kodlamanın {{value}} kadarı",
-    "gridEmpty": "Bu kodların hiçbiri burada kullanılmıyor"
+    "gridEmpty": "Bu kodların hiçbiri burada kullanılmıyor",
+    "notCoded": "Seçilen kodlarla kodlanmamış",
+    "notCodedTitle": "{{column}}: {{value}} bu kodların hiçbiriyle kodlanmamış"
   },
   "codeOrders": {
     "dragCodes": "Görselleştirmeyi oluşturmak için Kod tarayıcısından kodları sürükleyin",

@@ -1846,7 +1846,9 @@
     "documentCaption": "{{column}}: مقدار ما يغطيه كل رمز من المستند",
     "gridShare": "{{code}}: {{value}} من الترميز في {{column}}",
     "gridShareAll": "{{code}}: {{value}} من كل الترميز",
-    "gridEmpty": "لم يُستخدم أي من هذه الرموز هنا"
+    "gridEmpty": "لم يُستخدم أي من هذه الرموز هنا",
+    "notCoded": "غير مرمّز بالرموز المحددة",
+    "notCodedTitle": "{{column}}: {{value}} غير مرمّز بأي من هذه الرموز"
   },
   "codeOrders": {
     "dragCodes": "اسحب الرموز من لوحة الرموز لبناء التمثيل المرئي",

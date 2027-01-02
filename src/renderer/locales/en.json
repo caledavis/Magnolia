@@ -1606,7 +1606,9 @@
     "documentCaption": "{{column}}: how much of the document each code covers",
     "gridShare": "{{code}}: {{value}} of the coding in {{column}}",
     "gridShareAll": "{{code}}: {{value}} of all the coding",
-    "gridEmpty": "None of these codes are used here"
+    "gridEmpty": "None of these codes are used here",
+    "notCoded": "Not coded with the selected codes",
+    "notCodedTitle": "{{column}}: {{value}} isn’t coded with any of these codes"
   },
   "codeOrders": {
     "dragCodes": "Drag codes from the Code Browser to build the visualisation",

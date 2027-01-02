@@ -90,6 +90,9 @@ export interface ChartItem {
   /** Its colour at its top and at its foot. */
   shade: [string, string]
   texts: ChartText[]
+  /** The grid's block for what none of the codes cover: plain, with
+   *  nothing to open or remove. */
+  notCoded?: boolean
   /** Its name and percentage are shown whole. */
   labelled: boolean
   /** The middle of the button that removes it, where there's to be one. */
@@ -134,13 +137,13 @@ function shadeOf(hex: string): [string, string] {
 
 /** The gradients of a chart's items, one for each colour. */
 export function chartShades(items: ChartItem[]): { fill: string; shade: [string, string] }[] {
-  return [...new Map(items.map((b) => [b.fill, { fill: b.fill, shade: b.shade }] as const)).values()]
+  return [...new Map(items.filter((b) => !b.notCoded).map((b) => [b.fill, { fill: b.fill, shade: b.shade }] as const)).values()]
 }
 
 /** What fills an item: its gradient, whose id starts with the chart's own
  *  `prefix`. */
 export const shadeId = (prefix: string, fill: string): string => `${prefix}-${fill.slice(1)}`
-export const paintOf = (prefix: string, { fill }: ChartItem): string => `url(#${shadeId(prefix, fill)})`
+export const paintOf = (prefix: string, { fill, notCoded }: ChartItem): string => (notCoded ? fill : `url(#${shadeId(prefix, fill)})`)
 
 let ruler: CanvasRenderingContext2D | null = null
 function widthOf(text: string, size: number, font: string): number {
@@ -179,6 +182,11 @@ function wrap(text: string, size: number, width: number, max: number, font: stri
   return lines
 }
 
+/** What none of the codes cover: its name, and its percentage. */
+export interface NotCoded { name: string; value: number }
+/** Its block's colour on paper. (On screen it's the theme's.) */
+const NOT_CODED_FILL = '#e8e8e8'
+
 const isRtl = (text: string): boolean => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(text)
 
 /** Text whose left (or right) edge is at `x`, reading in its own direction. */
@@ -187,12 +195,15 @@ function textAt(edge: 'left' | 'right', name: string, rest: Omit<ChartText, 'dir
   return { ...rest, direction: rtl ? 'rtl' : 'ltr', anchor: (edge === 'right') === rtl ? 'start' : 'end' }
 }
 
-function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, font: string, removable: boolean): ChartItem[] {
+function blocks(codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, font: string, removable: boolean, notCoded?: NotCoded): ChartItem[] {
   // Each block's gap is after it, so the last ones' fall outside.
-  const placed = treemap(codes.map((code, i) => ({ code, value: values[i] ?? 0 })), (c) => c.value, width + GAP, height + GAP)
-  return placed.map(({ item: { code, value }, x, y, width: w, height: h }) => {
+  const all: { code: ChartCode; value: number; rest?: boolean }[] = codes.map((code, i) => ({ code, value: values[i] ?? 0 }))
+  // (Not one that would say 0.0%.)
+  if (notCoded && notCoded.value >= 0.05 && all.some((c) => c.value > 0)) all.push({ code: { guid: '', name: notCoded.name }, value: notCoded.value, rest: true })
+  const placed = treemap(all, (c) => c.value, width + GAP, height + GAP)
+  return placed.map(({ item: { code, value, rest }, x, y, width: w, height: h }) => {
     const [bw, bh] = [Math.max(w - GAP, w / 2), Math.max(h - GAP, h / 2)]
-    const fill = hexOf(code.color)
+    const fill = rest ? NOT_CODED_FILL : hexOf(code.color)
     const size = bw >= 110 && bh >= 60 ? 12 : 10
     const line = size * 1.3
     // The name, with its percentage beneath if there's room.
@@ -205,14 +216,15 @@ function blocks(codes: ChartCode[], values: number[], width: number, height: num
       radius: Math.min(RADIUS, bw / 4, bh / 4),
       texts: (both ? [...name, percent] : name).map((text, i) =>
         textAt(rtl ? 'right' : 'left', code.name, {
-          text, size, ink: textOn(fill),
+          text, size, ink: rest ? undefined : textOn(fill),
           x: rtl ? x + bw - PADDING : x + PADDING,
           y: y + PADDING + size * 0.8 + i * line,
           bold: i < name.length
         })
       ),
       labelled: both && !(name[name.length - 1].endsWith('…') && !code.name.endsWith('…')),
-      ...(removable && Math.min(bw, bh) >= REMOVE_SIZE + 4 && { remove: { x: rtl ? x + 2 + REMOVE_SIZE / 2 : x + bw - 2 - REMOVE_SIZE / 2, y: y + 2 + REMOVE_SIZE / 2 } })
+      ...(rest && { notCoded: true }),
+      ...(removable && !rest && Math.min(bw, bh) >= REMOVE_SIZE + 4 && { remove: { x: rtl ? x + 2 + REMOVE_SIZE / 2 : x + bw - 2 - REMOVE_SIZE / 2, y: y + 2 + REMOVE_SIZE / 2 } })
     }
   })
 }
@@ -295,9 +307,10 @@ export interface Chart { items: ChartItem[]; ticks: ChartTick[]; width: number; 
  *  high, the bars as high as they need. A right-to-left interface (`rtl`)
  *  has it the other way round. `font` is what it will be
  *  drawn in; with `counts`, bars' values are counts, not percentages; and
- *  `removable` ones have a button to remove them. */
-export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, { font = SVG_FONT_FAMILY, counts = false, removable = false }: { font?: string; counts?: boolean; removable?: boolean } = {}): Chart {
-  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl, font, removable), ticks: [], width, height }
+ *  `removable` ones have a button to remove them. The grid has a block for
+ *  what's `notCoded`, if it's given. */
+export function layoutChart(view: ChartView, codes: ChartCode[], values: number[], width: number, height: number, rtl: boolean, { font = SVG_FONT_FAMILY, counts = false, removable = false, notCoded }: { font?: string; counts?: boolean; removable?: boolean; notCoded?: NotCoded } = {}): Chart {
+  if (view === 'grid') return { items: blocks(codes, values, width, height, rtl, font, removable, notCoded), ticks: [], width, height }
   const { items, ticks } = bars(codes, values, width, rtl, font, counts, removable)
   return { items, ticks, width, height: items.length * ROW }
 }

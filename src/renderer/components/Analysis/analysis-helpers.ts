@@ -179,8 +179,26 @@ export function codeFrequencyInSource(
   sourceGuid: string,
   codeGuid: string
 ): number {
-  const sels = data.sourceSelections[sourceGuid] || []
-  const codeSels = selectionsWithCode(sels, codeGuid)
+  return coverageInSource(data, sourceGuid, (sels) => selectionsWithCode(sels, codeGuid))
+}
+
+/** The percentage of a source that none of the codes cover, measured as
+ *  codeFrequencyInSource does; where codes overlap, the overlap counts
+ *  once. It's never more than any one of them leaves: a PDF's text and
+ *  boxes are averaged, so together codes can come to less than one alone. */
+export function notCodedInSource(data: AnalysisInitData, sourceGuid: string, codeGuids: string[]): number {
+  const codes = new Set(codeGuids)
+  const together = coverageInSource(data, sourceGuid, (sels) => sels.filter((s) => s.codings.some((c) => codes.has(c.codeGuid))))
+  return Math.max(0, 100 - Math.max(together, ...codeGuids.map((g) => codeFrequencyInSource(data, sourceGuid, g))))
+}
+
+/** How much of a source the selections that `pick` takes from it cover. */
+function coverageInSource(
+  data: AnalysisInitData,
+  sourceGuid: string,
+  pick: (sels: PlainTextSelection[]) => PlainTextSelection[]
+): number {
+  const codeSels = pick(data.sourceSelections[sourceGuid] || [])
   if (codeSels.length === 0) return 0
 
   const source = sourceOf(data, sourceGuid)
@@ -189,7 +207,7 @@ export function codeFrequencyInSource(
   if (sourceType === 'survey') {
     // 100% of a survey = all codable (open-ended) answer text, NOT the
     // raw CSV. Computed per-cell to respect cell-relative offsets.
-    return surveyCodeFrequency(data, sourceGuid, codeGuid)
+    return surveyCoverage(data, sourceGuid, codeSels)
   }
 
   if (sourceType === 'audio' || sourceType === 'video') {
@@ -540,10 +558,10 @@ function cpLen(s: string): number {
  *  different cells must not be merged), summed, over the total length of
  *  the codable (open-ended) cells. This is the survey-correct denominator
  *  — "100%" means every codable answer fully coded, not the raw CSV. */
-function surveyCodeFrequency(
+function surveyCoverage(
   data: AnalysisInitData,
   sourceGuid: string,
-  codeGuid: string
+  sels: PlainTextSelection[]
 ): number {
   const cells = data.surveyCodableCells?.[sourceGuid] || []
   let totalCp = 0
@@ -554,7 +572,6 @@ function surveyCodeFrequency(
     totalCp += len
   }
   if (totalCp === 0) return 0
-  const sels = selectionsWithCode(data.sourceSelections[sourceGuid] || [], codeGuid)
   // Group coded ranges by cell, union within each cell, then sum.
   const byCell = new Map<string, { start: number; end: number }[]>()
   for (const s of sels) {

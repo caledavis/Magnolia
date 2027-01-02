@@ -1606,7 +1606,9 @@
     "documentCaption": "{{column}}: hoeveel van het document elke code beslaat",
     "gridShare": "{{code}}: {{value}} van de codering in {{column}}",
     "gridShareAll": "{{code}}: {{value}} van alle codering",
-    "gridEmpty": "Geen van deze codes wordt hier gebruikt"
+    "gridEmpty": "Geen van deze codes wordt hier gebruikt",
+    "notCoded": "Niet gecodeerd met de geselecteerde codes",
+    "notCodedTitle": "{{column}}: {{value}} is met geen van deze codes gecodeerd"
   },
   "codeOrders": {
     "dragCodes": "Sleep codes vanuit het paneel Codes om de visualisatie op te bouwen",

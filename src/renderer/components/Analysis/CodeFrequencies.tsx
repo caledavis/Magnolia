@@ -9,7 +9,7 @@ import { CodeFrequencyChart } from './CodeFrequencyChart'
 import { codeRowDepths } from '../../utils/code-tree'
 import { chartCodes, chartSvg, chartValues, layoutChart, percentOfConfig, viewOfConfig, type FrequencyView, type PercentOf } from './code-frequency-chart'
 import { documentFilterFromConfig } from './documents-filter'
-import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
+import { truncate, codeFrequencyInSource, notCodedInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
 import { usePageSizes } from '../../utils/region-sizes'
 import { useDocumentStore } from '../../stores/document-store'
 import { generateGuid } from '../../utils/guid'
@@ -197,10 +197,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     [filteredSourceGuids, data, sourceMap]
   )
 
-  // Grid: percentage values
-  const grid = useMemo(() => {
-    // Per-column survey-cell scope: a tag column counts only that tag's
-    // cells; a respondent column counts only that respondent's cells.
+  // Per-column survey-cell scope: a tag column counts only that tag's
+  // cells; a respondent column counts only that respondent's cells.
+  const colData = useMemo(() => {
     const colData = new Map<string, AnalysisInitData>()
     for (const col of columns) {
       colData.set(
@@ -212,6 +211,11 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
             : data
       )
     }
+    return colData
+  }, [columns, data])
+
+  // Grid: percentage values
+  const grid = useMemo(() => {
     return codeGuids.map((codeGuid) =>
       columns.map((col) => {
         if (col.sourceGuids.length === 0) return 0
@@ -223,7 +227,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
         return total / col.sourceGuids.length
       })
     )
-  }, [codeGuids, columns, data])
+  }, [codeGuids, columns, colData, data])
 
   // The percentages shown, of what 100% is: All's, which the charts have,
   // and then each column's. In All, every document counts equally, as in a
@@ -348,13 +352,22 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   }, [columns, headerGroups, filteredSourceGuids, surveyScope, percentOf, t])
   const chartAt = Math.max(0, chartColumns.findIndex((c) => c.id === chartColumn))
 
+  // The Grid of a document has a block for what none of the codes cover.
+  const notCoded = useMemo(() => {
+    if (view !== 'grid' || percentOf !== 'document') return undefined
+    const { id, sourceGuids } = chartColumns[chartAt]
+    if (sourceGuids.length === 0) return undefined
+    const cd = colData.get(id) ?? data
+    return { name: t('codeFreq.notCoded'), value: sourceGuids.reduce((sum, sg) => sum + notCodedInSource(cd, sg, codeGuids), 0) / sourceGuids.length }
+  }, [view, percentOf, chartColumns, chartAt, colData, data, codeGuids, t])
+
   const handleExportChart = useCallback(() => {
     if (!chartView) return
     const { band, label } = chartColumns[chartAt]
     const heading = t(percentOf === 'document' ? 'codeFreq.documentCaption' : 'codeFreq.gridCaption', { column: band ? `${band}, ${label}` : label })
-    const chart = layoutChart(chartView, shownCodes, values.map((row) => row[chartAt]), 800, 480, document.documentElement.dir === 'rtl')
+    const chart = layoutChart(chartView, shownCodes, values.map((row) => row[chartAt]), 800, 480, document.documentElement.dir === 'rtl', { notCoded })
     window.api.exportSvg(chartSvg(chart, heading), chartView === 'grid' ? 'code-frequencies-grid.svg' : 'code-frequencies-chart.svg').catch(reportExportFailure)
-  }, [chartColumns, chartAt, chartView, shownCodes, values, percentOf, t])
+  }, [chartColumns, chartAt, chartView, shownCodes, values, notCoded, percentOf, t])
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -586,6 +599,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
               codes={shownCodes}
               columns={chartColumns}
               values={values}
+              notCoded={notCoded}
               selected={chartAt}
               onSelect={(j) => setChartColumn(chartColumns[j].id)}
               onRemove={removeCode}

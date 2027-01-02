@@ -1383,6 +1383,8 @@
     "codeFreq.gridShare": "{{code}}: {{value}} of the coding in {{column}}",
     "codeFreq.gridShareAll": "{{code}}: {{value}} of all the coding",
     "codeFreq.gridEmpty": "None of these codes are used here",
+    "codeFreq.notCoded": "Not coded with the selected codes",
+    "codeFreq.notCodedTitle": "{{column}}: {{value}} isn’t coded with any of these codes",
     "codeOrders.dragCodes": "Drag codes from the Code Browser to build the visualisation",
     "codeOrders.selectDocuments": "Select documents using the Document Selector above",
     "codeOrders.excludeUncoded": "Exclude Uncoded Segments",

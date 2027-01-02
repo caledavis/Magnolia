@@ -186,6 +186,18 @@ async function spec(t) {
   const off = values.filter((v, i) => Math.abs(areas[i] / scale - v) > 0.2)
   t.check('sized in proportion', values.length > 1 && off.length === 0, `${values} | ${areas.map((a) => (a / scale).toFixed(1))}`)
 
+  // Of the document, there's a block for what none of the codes cover.
+  const notCoded = () => [...document.querySelectorAll('.frequency-chart-row [role="img"]')].filter((g) => g.getBoundingClientRect().width > 0)
+  t.check('as shares of the codings, nothing is left uncoded', notCoded().length === 0)
+  t.press(button('Document Length'))
+  await t.sleep(150)
+  const rest = parseFloat(notCoded()[0]?.getAttribute('aria-label').match(/: ([\d.]+)%/)?.[1])
+  // (Codes can overlap, so together they can cover less than they add up to.)
+  t.check('of the document, one block is what isn\'t coded', notCoded().length === 1 && rest >= 100 - percents(best).reduce((a, b) => a + b, 0) - 0.6 && rest <= 100 - Math.max(...percents(best)) + 0.1, `${rest} | ${percents(best)}`)
+  t.check('and has no button to remove it', !notCoded()[0]?.parentElement.querySelector('.frequency-chart-remove'))
+  t.press(button('Codings'))
+  await t.sleep(150)
+
   // The keyboard
   options()[best].focus()
   key(options()[best], 'Home')

@@ -1666,7 +1666,9 @@
     "documentCaption": "{{column}}: כמה מהמסמך מכסה כל קוד",
     "gridShare": "{{code}}: {{value}} מהקידוד ב-{{column}}",
     "gridShareAll": "{{code}}: {{value}} מכלל הקידוד",
-    "gridEmpty": "אף אחד מהקודים האלה אינו בשימוש כאן"
+    "gridEmpty": "אף אחד מהקודים האלה אינו בשימוש כאן",
+    "notCoded": "לא מקודד בקודים שנבחרו",
+    "notCodedTitle": "{{column}}: {{value}} לא מקודד באף אחד מהקודים האלה"
   },
   "codeOrders": {
     "dragCodes": "יש לגרור קודים מדפדפן הקודים כדי לבנות את ההדמיה",

@@ -1666,7 +1666,9 @@
     "documentCaption": "{{column}}: que parte do documento cada código cobre",
     "gridShare": "{{code}}: {{value}} da codificação em {{column}}",
     "gridShareAll": "{{code}}: {{value}} de toda a codificação",
-    "gridEmpty": "Nenhum destes códigos é utilizado aqui"
+    "gridEmpty": "Nenhum destes códigos é utilizado aqui",
+    "notCoded": "Não codificado com os códigos selecionados",
+    "notCodedTitle": "{{column}}: {{value}} não codificado com nenhum destes códigos"
   },
   "codeOrders": {
     "dragCodes": "Arraste códigos do painel Códigos para montar a visualização",

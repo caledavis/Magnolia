@@ -1606,7 +1606,9 @@
     "documentCaption": "{{column}}: kuinka suuren osan dokumentista kukin koodi kattaa",
     "gridShare": "{{code}}: {{value}} koodauksesta kohteessa {{column}}",
     "gridShareAll": "{{code}}: {{value}} kaikesta koodauksesta",
-    "gridEmpty": "Mitään näistä koodeista ei ole käytetty tässä"
+    "gridEmpty": "Mitään näistä koodeista ei ole käytetty tässä",
+    "notCoded": "Ei koodattu valituilla koodeilla",
+    "notCodedTitle": "{{column}}: {{value}} on koodaamatta millään näistä koodeista"
   },
   "codeOrders": {
     "dragCodes": "Rakenna visualisointi vetämällä koodeja Koodit-paneelista",

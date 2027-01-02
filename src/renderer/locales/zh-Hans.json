@@ -1546,7 +1546,9 @@
     "documentCaption": "{{column}}：每个代码覆盖文档的比例",
     "gridShare": "{{code}}：占“{{column}}”中编码的 {{value}}",
     "gridShareAll": "{{code}}：占全部编码的 {{value}}",
-    "gridEmpty": "此处未使用这些代码"
+    "gridEmpty": "此处未使用这些代码",
+    "notCoded": "未使用所选代码编码",
+    "notCodedTitle": "{{column}}：{{value}} 未使用这些代码中的任何一个编码"
   },
   "codeOrders": {
     "dragCodes": "从“代码”窗格拖入代码以构建可视化",

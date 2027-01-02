@@ -62,6 +62,15 @@ describe('Code Frequencies’ chart', () => {
     expect(layoutChart('grid', codes, [0, 0, 0, 0], 600, 400, false).items).toEqual([])
   })
 
+  it('has a block in the grid for what isn’t coded, with nothing to remove', () => {
+    const grid = (value: number, values = [20, 10, 0, 0]) => layoutChart('grid', codes, values, 600, 400, false, { removable: true, notCoded: { name: 'Not coded', value } }).items
+    const items = grid(70)
+    expect(items.map((b) => [b.code.name, !!b.notCoded, !!b.remove])).toEqual([['Not coded', true, false], ['Code a', false, true], ['Code b', false, true]])
+    expect((items[0].width * items[0].height) / (600 * 400)).toBeCloseTo(0.7, 1)
+    expect(grid(0.01).some((b) => b.notCoded)).toBe(false)
+    expect(grid(100, [0, 0, 0, 0])).toEqual([])
+  })
+
   it('is cut for paper between bars, none of them lost', () => {
     const many = Array.from({ length: 45 }, (_, i) => ({ guid: `g${i}`, name: `Code ${i}`, color: '#336699' }))
     const pages = barsPages(layoutChart('bars', many, many.map((_, i) => 45 - i), 600, 400, false))

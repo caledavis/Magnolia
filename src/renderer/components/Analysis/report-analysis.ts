@@ -15,6 +15,7 @@ import {
   filteredSourcesOf,
   countCodeInSource,
   codeFrequencyInSource,
+  notCodedInSource,
   sizeEstimated,
   isAverageColumn,
   countCoOccurrences,
@@ -406,7 +407,11 @@ function codeFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
     viz = views.map((view) => {
       // The bars have the codes not used too.
       if (view === 'grid' && !values.some((v) => v > 0)) return empty
-      const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl')
+      const inCol = (at >= 0 && colData.get(columns[at].id)) || data
+      const notCoded = view === 'grid' && percentOf === 'document'
+        ? { name: t('codeFreq.notCoded'), value: col.sourceGuids.reduce((sum, sg) => sum + notCodedInSource(inCol, sg, codeGuids), 0) / Math.max(1, col.sourceGuids.length) }
+        : undefined
+      const chart = layoutChart(view, codes, values, 698, 400, i18n.dir() === 'rtl', { notCoded })
       // On paper, what doesn't fit its block can't be pointed at.
       const rest = chart.items.filter((b) => !b.labelled)
       const names = rest.map((b) => `<span class="co-chip"><span class="dot" style="background:${b.fill}"></span>${escHtml(`${b.code.name}: ${b.label}`)}</span>`).join(' &nbsp; ')

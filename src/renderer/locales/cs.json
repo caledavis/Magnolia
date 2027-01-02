@@ -1726,7 +1726,9 @@
     "documentCaption": "{{column}}: jakou část dokumentu každý kód pokrývá",
     "gridShare": "{{code}}: {{value}} kódování v {{column}}",
     "gridShareAll": "{{code}}: {{value}} veškerého kódování",
-    "gridEmpty": "Žádný z těchto kódů tu není použit"
+    "gridEmpty": "Žádný z těchto kódů tu není použit",
+    "notCoded": "Nekódováno vybranými kódy",
+    "notCodedTitle": "{{column}}: {{value}} není kódováno žádným z těchto kódů"
   },
   "codeOrders": {
     "dragCodes": "Vizualizaci sestavíte přetažením kódů z prohlížeče kódů",

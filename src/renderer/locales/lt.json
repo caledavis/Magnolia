@@ -1726,7 +1726,9 @@
     "documentCaption": "{{column}}: kokią dokumento dalį apima kiekvienas kodas",
     "gridShare": "{{code}}: {{value}} kodavimo dokumente „{{column}}“",
     "gridShareAll": "{{code}}: {{value}} viso kodavimo",
-    "gridEmpty": "Nė vienas iš šių kodų čia nenaudojamas"
+    "gridEmpty": "Nė vienas iš šių kodų čia nenaudojamas",
+    "notCoded": "Nekoduota pasirinktais kodais",
+    "notCodedTitle": "{{column}}: {{value}} nekoduota nė vienu iš šių kodų"
   },
   "codeOrders": {
     "dragCodes": "Nutempkite kodus iš kodų naršyklės, kad sukurtumėte vizualizaciją",

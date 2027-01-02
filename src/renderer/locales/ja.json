@@ -1546,7 +1546,9 @@
     "documentCaption": "{{column}}: 各コードがドキュメントをカバーする割合",
     "gridShare": "{{code}}: {{column}}のコーディングの{{value}}",
     "gridShareAll": "{{code}}: コーディング全体の{{value}}",
-    "gridEmpty": "ここではこれらのコードは使われていません"
+    "gridEmpty": "ここではこれらのコードは使われていません",
+    "notCoded": "選択したコードではコード化されていません",
+    "notCodedTitle": "{{column}}：{{value}} はこれらのどのコードでもコード化されていません"
   },
   "codeOrders": {
     "dragCodes": "コードブラウザからコードをドラッグして図を作ります",

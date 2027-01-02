@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { codeFrequencyInSource, sizeEstimated } from '../../src/renderer/components/Analysis/analysis-helpers'
+import { codeFrequencyInSource, notCodedInSource, sizeEstimated } from '../../src/renderer/components/Analysis/analysis-helpers'
 import type { AnalysisInitData, PlainTextSelection } from '../../src/renderer/models/types'
 
 // Code Frequencies: % of a source covered by a code.
@@ -75,6 +75,19 @@ describe('code frequencies', () => {
     const both = data({ guid: 'p', name: 'Paper', sourceType: 'pdf' }, [box, sel(0, 50)], 'x'.repeat(100), sizes)
     // (25% of the area + 50% of the text) ÷ 2.
     expect(codeFrequencyInSource(both, 'p', 'x')).toBeCloseTo(37.5)
+  })
+
+  it('not coded: what none of the codes cover, overlaps counted once', () => {
+    const y = { codings: [{ guid: 'cy', codeGuid: 'y' }] } as Partial<PlainTextSelection>
+    const text = data({ guid: 't', name: 'Doc', sourceType: 'text' }, [sel(0, 30), sel(20, 40, y)], 'x'.repeat(100))
+    expect(notCodedInSource(text, 't', ['x', 'y'])).toBeCloseTo(60)
+    // Only the codes asked about count.
+    expect(notCodedInSource(text, 't', ['x'])).toBeCloseTo(70)
+    expect(notCodedInSource(text, 't', ['z'])).toBeCloseTo(100)
+    // A PDF's text (80%) and boxes (10%) average 45%, less than x alone.
+    const box = sel(0, 0, { ...y, guid: 'b', pdfRegion: { page: 1, x: 0, y: 0, width: 100, height: 10 } })
+    const pdf = data({ guid: 'p', name: 'Paper', sourceType: 'pdf' }, [sel(0, 80), box], 'x'.repeat(100), { pageSizes: { p: { p1: { w: 100, h: 100 } } } } as Partial<AnalysisInitData>)
+    expect(notCodedInSource(pdf, 'p', ['x', 'y'])).toBeCloseTo(20)
   })
 
   it('never passes 100% for codings past the end', () => {

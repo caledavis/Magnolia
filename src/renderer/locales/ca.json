@@ -1666,7 +1666,9 @@
     "documentCaption": "{{column}}: quina part del document cobreix cada codi",
     "gridShare": "{{code}}: {{value}} de la codificació de {{column}}",
     "gridShareAll": "{{code}}: {{value}} de tota la codificació",
-    "gridEmpty": "Aquí no s’utilitza cap d’aquests codis"
+    "gridEmpty": "Aquí no s’utilitza cap d’aquests codis",
+    "notCoded": "Sense codificar amb els codis seleccionats",
+    "notCodedTitle": "{{column}}: {{value}} sense codificar amb cap d’aquests codis"
   },
   "codeOrders": {
     "dragCodes": "Arrossegueu codis des del navegador de codis per construir la visualització",

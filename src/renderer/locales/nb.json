@@ -1606,7 +1606,9 @@
     "documentCaption": "{{column}}: hvor mye av dokumentet hver kode dekker",
     "gridShare": "{{code}}: {{value}} av kodingen i {{column}}",
     "gridShareAll": "{{code}}: {{value}} av all koding",
-    "gridEmpty": "Ingen av disse kodene er brukt her"
+    "gridEmpty": "Ingen av disse kodene er brukt her",
+    "notCoded": "Ikke kodet med de valgte kodene",
+    "notCodedTitle": "{{column}}: {{value}} er ikke kodet med noen av disse kodene"
   },
   "codeOrders": {
     "dragCodes": "Dra koder fra kodepanelet for å bygge visualiseringen",
